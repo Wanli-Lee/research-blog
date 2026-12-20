@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Blog · Wanli Li</title>
+<meta name="description" content="Wanli Li’s research notes on multimodal models, embodied intelligence and agents.">
+<link rel="canonical" href="https://wanli-lee.github.io/research-blog/">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f6;color:#162c35;font:16px/1.7 system-ui,-apple-system,"PingFang SC",sans-serif}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid #188273;outline-offset:5px}
+a:hover{color:#006758}
+.wrap{width:min(1080px,90%);margin:auto}
+header{border-bottom:1px solid #d6dfd9}
+header .wrap,footer,.metadata{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .wrap{padding:18px 0;font-size:14px}
+.name{font:600 22px Georgia,serif}
+h1,h2,p{margin:0}
+h1{font:normal clamp(44px,7vw,82px)/1.05 Georgia,serif;letter-spacing:-.05em;margin:14px 0 18px}
+.intro{padding:clamp(38px,7vw,80px) 0 42px}
+.intro p{color:#506762;max-width:610px;font-size:18px}
+.kicker,.metadata,footer{font:12px/1.6 ui-monospace,monospace;letter-spacing:.05em;color:#486360}
+.kicker{color:#036957;font-weight:bold;letter-spacing:.14em}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:34px 0 42px;border-block:1px solid #cad9d3}
+.story img{display:block;width:100%;height:auto}
+.story h2{font-size:clamp(22px,3vw,34px);text-wrap:balance;letter-spacing:-.025em;line-height:1.4;margin:13px 0;color:#162c35}
+.story:hover h2,.read{color:#006758}
+.story p{color:#48605e;font-size:16px}
+.read{display:inline-block;font-size:14px;font-weight:600;margin-top:18px;border-bottom:1px solid #99b8ae}
+footer{padding:25px 0 50px}
+@media(max-width:760px){.story{grid-template-columns:1fr;gap:20px;padding:24px 0 30px}.intro{padding:36px 0 26px}.intro p{font-size:16px}.metadata{font-size:11px}.story h2{margin:10px 0}footer{letter-spacing:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="name" href="/">Wanli Li</a><a href="/">← Homepage</a></div></header>
+<main class="wrap">
+  <div class="intro">
+    <div class="kicker">WANLI LI　/　研究手记</div>
+    <h1>Research Blog</h1>
+    <p>Notes on multimodal models, embodied intelligence and agents.</p>
+  </div>
+  <article>
+    <a class="story" href="posts/pi-series/">
+      <img src="assets/pi-series.svg" width="480" height="270" alt="A robot gripper moving a cup to a tray">
+      <div>
+        <div class="metadata"><span>EMBODIED INTELLIGENCE</span><time datetime="2026-12-20">2026.12.20</time></div>
+        <h2 lang="zh-CN">从 π0 到 π1：机器人如何生成动作</h2>
+        <p lang="zh-CN">语言模型一次写一个词，机械臂却要连续地动。从一次抓取出发，读懂动作专家、实时轨迹接力，以及 π1 为什么学着预测视频却不必在执行时生成视频。</p>
+        <span class="read" lang="zh-CN">阅读文章　→</span>
+      </div>
+    </a>
+  </article>
+</main>
+<footer class="wrap"><span>© 2026 Wanli Li</span><a href="https://github.com/Wanli-Lee/research-blog">GitHub ↗</a></footer>
+</body>
+</html>

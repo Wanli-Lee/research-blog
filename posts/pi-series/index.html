@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从 π0 到 π1：机器人如何生成动作 · Wanli Li</title>
+<meta name="author" content="Wanli Li">
+<meta name="description" content="从 π0 的动作专家到 π1 的动作与视频联合生成，结合论文、代码和交互实验，看机器人如何预测连续动作。">
+<link rel="canonical" href="https://wanli-lee.github.io/research-blog/posts/pi-series/">
+<link rel="stylesheet" href="article.css">
+<script src="article.js" defer></script>
+</head>
+<body id="top">
+<header><div class="wrap"><a class="brand" href="../../"><em>π</em><span>← Research Blog</span></a><div class="controls"><select class="menuSmall" aria-label="选择章节" id="menu"></select><a href="#sources">论文与代码 ↗</a></div></div><div id="progress"></div></header>
+<div class="wrap"><div class="landing"><div><div class="eyebrow">PHYSICAL INTELLIGENCE　 /　 模型架构研究</div><h1>从 <i>π0</i> 到 <i>π1</i><br>机器人如何生成动作</h1>
+<p>π0 让视觉语言模型学会控制机械臂。到 π1，机器人已经能一边更新计划，一边调整手上的动作。沿着这条研究路线，看动作如何表示、语言如何参与决策，以及新计划如何接上旧轨迹。</p>
+<small>Wanli Li　 ·　 2026.12.20　 ·　 代码推导　 /　 论文原图　 /　 交互实验</small></div>
+<img class="coverplot" alt="机械臂抓取杯子的动作轨迹" src="../../assets/pi-series.svg" width="480" height="270" style="height:auto"></div><section id="overview" aria-label="π 系列模型概览"><h2>从 π0 到 π1，动作专家读到了什么？</h2>
+<p>把动作预测拆成两步：主干先把图片和文字读成各层的 Key、Value（KV），动作专家再用自己的 Query 读取这些 KV，更新整段带噪轨迹。表中 <b>KV(…)</b> 表示把括号里的内容一起送入主干后得到的上下文。</p>
+<table><thead><tr><th scope="col">模型</th><th scope="col">动作预测时，主干提供的上下文</th><th scope="col">动作专家如何使用它</th></tr></thead><tbody>
+<tr><th scope="row"><a href="#q-3">π0</a></th><td><code>KV(当前画面, <b>原始指令</b>)</code></td><td>关节状态单独投影到动作侧，与带噪动作一起读取主干 KV。</td></tr>
+<tr><th scope="row"><a href="#q-2">π0.5</a></th><td><code>KV(当前画面, <b>子任务文本</b>, 离散状态)</code></td><td>子任务替换原始指令。状态也进了前缀，专家用这份低层 KV 生成轨迹。</td></tr>
+<tr><th scope="row"><a href="#quality">π*0.6</a></th><td>观察、子任务及<b>动作质量标记</b>（Advantage）</td><td>在相同情境下，用质量标记引导动作选择。</td></tr>
+<tr><th scope="row"><a href="#q-9">π0.7</a></th><td>视觉历史、任务与子任务、元数据、<b>可选目标图</b></td><td>参考目标图，在动作侧另给<b>已知动作前缀</b>，让新轨迹接上旧轨迹。</td></tr>
+<tr><th scope="row"><a href="#q-11">π1</a></th><td>视觉历史、文字记忆、任务推理和<b>最新运动计划</b>等</td><td>生成专家按最新计划出动作。训练时还预测未来视频，执行时不用先画出未来。</td></tr>
+</tbody></table>
+<div class="kv-guide"><h3>π0.5 的两次调用，中间传的是一句话</h3>
+<p>总指令是「收拾桌面」。第一轮模型选出「拿起橙色杯子」，第二轮就拿这句话当指令。两轮复用同一套主干权重，低层不用把两份 KV 拼起来。<a class="ref" href="#r4">[4]</a></p>
+<div class="kv-chain"><div><small>高层 · 选择子任务</small><b>图片 ＋ 收拾桌面</b><span>Prefill → 逐词 Decode</span></div><strong>→</strong><div class="kv-key"><small>传给低层的文本 S</small><b>拿起橙色杯子</b><span>可以复用多个动作块</span></div><strong>→</strong><div><small>低层 · 生成轨迹</small><b>最新图片 ＋ S ＋ 状态</b><span>Prefill → KV → 动作专家</span></div></div>
+<p class="kv-foot">π0.5 论文 §IV-A 写成 <b>P(S | O, L) · P(A | O, S)</b>。原指令 L 通过子任务 S 影响动作 A；第二项没有 L。这里描述的是信息依赖，不限定推理引擎怎么复用相同的计算。</p></div>
+<div class="ov-aux"><small>相关工作</small><a href="#fast">π0-FAST <span>压缩动作</span></a><a href="#q-8">RTC <span>衔接轨迹</span></a><a href="#mem">MEM <span>保存记忆</span></a></div>
+</section><div class="layout"><nav id="q-nav"><div class="tag">π 系列与代表工作</div><a href="#overview" class="closing" data-label="模型对照总览"><b>总览</b><em>动作预测条件</em></a><a href="#q-3" class="work" data-label="π0 · 从 VLM 到 Action Expert"><b>π0</b><em>Action Expert</em></a><a href="#q-4" class="subwork" data-label="π0 · 连续动作生成"><span>↳</span>连续动作生成</a><a href="#fast" class="work" data-label="π0-FAST · 动作分词"><b>π0-FAST</b><em>动作分词</em></a><a href="#q-2" class="work" data-label="π0.5 · 分层决策"><b>π0.5</b><em>分层决策</em></a><a href="#q-7" class="subwork" data-label="π0.5 · 子任务监督的消融"><span>↳</span>子任务监督的消融</a><a href="#q-8" class="work" data-label="RTC · 实时动作接力"><b>RTC</b><em>实时动作接力</em></a><a href="#quality" class="work" data-label="π*0.6 · RECAP"><b>π*0.6</b><em>RECAP</em></a><a href="#mem" class="work" data-label="MEM · 长短期记忆"><b>MEM</b><em>长短期记忆</em></a><a href="#q-9" class="work" data-label="π0.7 · 视觉子目标"><b>π0.7</b><em>视觉子目标</em></a><a href="#q-11" class="work" data-label="π1 · 异步分层推理"><b>π1</b><em>异步分层推理</em></a><a href="#q-12" class="subwork" data-label="π1 · 联合动作与视频生成"><span>↳</span>联合动作与视频生成</a><a href="#q-0" class="closing" data-label="对照 · π0 → π1"><b>对照</b><em>π0 → π1</em></a><a class="closing" href="#sources" data-label="论文与代码索引"><b>↗</b><em>论文与代码索引</em></a></nav><main><div id="essay"><section id="q-3"><div class="epoch">01　/　2024.10</div><h2><span>π0</span> · 从 VLM 到 Action Expert</h2><h3 class="subline">让动作专家读取视觉与语言 KV</h3><span id="q-1"></span><p>桌上有一只橙色杯子，右边是空托盘。把照片交给一个标准视觉语言模型，问「桌上有什么」，它能准确说出杯子和托盘。把问题改成「拿起杯子」，它也能描述抓取步骤。可机械臂需要的是接下来每隔 20 毫秒，关节怎么转、夹爪合多紧。</p>
+<p>从文字到动作，最自然的切入点在生成第一个词之前。看一遍标准 VLM 的推理过程：</p>
+<div class="frame"><div><span>PYTHON　/　伪代码</span><button class="copy">复制</button></div><pre tabindex="0"><code>visual = <span class="fn">projector</span>(<span class="fn">vision_encoder</span>(image))
+prompt = <span class="fn">embed</span>(<span class="fn">tokenize</span>(<span class="str">"桌上有什么？"</span>))
+hidden, kv = transformer.<span class="fn">prefill</span>(<span class="fn">concat</span>(visual, prompt))
+token = <span class="fn">sample</span>(<span class="fn">lm_head</span>(hidden[-1]))       <span class="cm"># 第一个输出词</span>
+<span class="kw">while</span> token != EOS:
+    hidden, kv = transformer.<span class="fn">decode</span>(token, kv)
+    token = <span class="fn">sample</span>(<span class="fn">lm_head</span>(hidden[-1]))</code></pre></div><p>前面三行把图像和问题读进 Transformer，留下各层的 Key 和 Value。后面的 Decode 循环每次写一个 token，都能回头查这份缓存。<strong>π0 保留前面三行，把读取缓存的工作交给一个动作专家。</strong></p>
+<p>在 π0 中，左边的 PaliGemma 主干接收图片和指令。右边的 Action Expert 有独立的参数，接收机器人自身状态和带噪的动作序列。两边通过每层的注意力联系起来。<a class="ref" href="#r1">[1]</a></p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>    图片 / 语言指令                       关节状态 / 带噪动作
+          │                                     │
+    ┌─────▼─────┐                      ┌────────▼────────┐
+    │ VLM 第 1 层│ ───── K₁, V₁ ──────▶ │ Expert 第 1 层  │
+    ├───────────┤                      ├─────────────────┤
+    │ VLM 第 2 层│ ───── K₂, V₂ ──────▶ │ Expert 第 2 层  │
+    ├───────────┤                      ├─────────────────┤
+    │     …     │                      │        …        │
+    ├───────────┤                      ├─────────────────┤
+    │ VLM 第18层│ ───── K₁₈,V₁₈ ─────▶ │ Expert 第18层   │
+    └───────────┘                      └────────┬────────┘
+      约 3B                                    │ 约 300M
+                                             Linear
+                                               ↓
+                                      整段轨迹的更新方向</code></pre></div><p>读这个图时，横着看一层就够了。动作一侧有自己的 Q、K、V 和 MLP。它的 Query 可以同时读两部分信息：左边是图片和指令，右边是其他动作位置。左边不用反过来读右边，因此在这一轮动作采样中，左边的 KV 可以一直复用。</p>
+<div class="frame"><div><span>PYTHON　/　伪代码</span><button class="copy">复制</button></div><pre tabindex="0"><code><span class="cm"># 一层注意力的示意，省略多头、位置编码、掩码和残差</span>
+K = <span class="fn">concat</span>(K_prefix, K_action)
+V = <span class="fn">concat</span>(V_prefix, V_action)
+out_action = <span class="fn">softmax</span>(Q_action @ K.T / <span class="fn">sqrt</span>(d_head)) @ V</code></pre></div><p>所以 Action Expert 虽然常被简称为「动作头」，实际是一套有多层注意力的 Transformer。真正的线性输出头在它的末端。</p>
+<figure class="image"><button aria-label="放大论文原图"><img src="figures/pi0.webp" alt="π0 · 图中蓝色为预训练 VLM，绿色为动作专家。来源：PI，π0 原论文，第 4 页。"></button><figcaption>π0 · 图中蓝色为预训练 VLM，绿色为动作专家。来源：PI，π0 原论文，第 4 页。 <a href="#r1">[1]</a>　点击放大</figcaption></figure></section>
+<section id="q-4"><div class="epoch">02　/　2024.10</div><h2><span>π0</span> · 连续动作生成</h2><h3 class="subline">一次预测 50 步的连续轨迹</h3><p>接下来要确定动作专家的输出形状。语言模型通常一次预测下一个词，π0 的动作专家则在一次前向计算中更新一整段轨迹。假设有两只机械臂，每只 6 个关节加 1 个夹爪量，那么每个控制步有 14 个数。连续 50 步就是一张 50 × 14 的表。</p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>                 左臂关节       夹爪      右臂关节       夹爪
+t +  0           q₁ … q₆        gL        q₁ … q₆        gR
+t +  1           q₁ … q₆        gL        q₁ … q₆        gR
+  ...                            ...                      ...
+t + 49           q₁ … q₆        gL        q₁ … q₆        gR
+
+一个时间位置 ≈ 一个动作向量。一个 chunk = 50 个这样的位置。</code></pre></div><p>这里的 14 是教学示例，不同机器人会映射或填充到统一维度。OpenPI 的默认配置是 50 × 32。更重要的是，<strong>轨迹的 50 个位置与去噪的 10 次迭代是两个不同的轴</strong>。</p>
+<h3>Flow Matching 如何更新整张动作表</h3>
+<p>训练时有专家轨迹 A，也能采样一张同样大小的高斯噪声 ε。选一个介于 0 和 1 之间的 τ，把它们混在一起。模型的练习题是：「看到现在这张半成品表和桌面图片，整张表应该往哪个方向变化？」</p>
+<div class="frame"><div><span>PYTHON　/　伪代码</span><button class="copy">复制</button></div><pre tabindex="0"><code><span class="cm"># 采用 OpenPI 代码的时间方向：τ = 1 是噪声，τ = 0 是数据</span>
+eps = <span class="fn">randn_like</span>(A)
+x_tau = (1 - tau) * A + tau * eps
+target_velocity = eps - A
+loss = <span class="fn">mse</span>(<span class="fn">expert</span>(x_tau, tau, state, kv), target_velocity)</code></pre></div><p>部署时没有正确轨迹，只有噪声。把学到的更新方向用十次，逐渐把噪声推向一段可执行的轨迹。下面对应 OpenPI 的 <a target="_blank" rel="noopener" href="https://github.com/Physical-Intelligence/openpi/blob/main/src/openpi/models/pi0.py#L217-L280">sample_actions()</a>，保留了它的时间方向。</p>
+<div class="frame"><div><span>PYTHON　/　伪代码</span><button class="copy">复制</button></div><pre tabindex="0"><code><span class="cm"># 每个新观察做一次，循环内不重复跑视觉主干</span>
+kv = <span class="fn">prefill</span>(image, instruction)
+x = <span class="fn">randn</span>(batch, 50, action_dim)
+
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(10):
+    tau = 1 - i / 10
+    velocity = <span class="fn">action_expert</span>(x, tau, state, kv)
+    x = x - 0.1 * velocity    <span class="cm"># 同时更新所有 50 个位置</span>
+
+<span class="kw">return</span> x                     <span class="cm"># shape: [B, 50, D]</span></code></pre></div><p><strong>为什么不一口气把这 50 步全执行完？</strong> 因为杯子可能被推歪。在 π0 的 50 Hz 配置里，50 步覆盖 1 秒，但先执行 25 步就重新观察；另外的 20 Hz 配置是执行 16 步再推理。50 Hz 描述控制器一秒执行多少条指令，跟大模型每秒跑几次是两码事。</p>
+</section>
+<section id="fast"><div class="epoch">03　/　2025.01</div><h2><span>π0-FAST</span> · 离散动作生成</h2><h3 class="subline">把轨迹压成更短的 token 序列</h3>
+<p>假设机械臂在一秒内把杯子从桌面抬起。把其中一个关节的位置每 20 毫秒记一次，会得到 50 个数。相邻的数通常只差一点。若把双臂的 14 个控制量都这样记下来，一秒就要写 <strong>50 × 14 = 700 个数</strong>。</p>
+<p>π0 的动作专家可以一次更新整张表。π0-FAST 想让语言模型像写句子一样逐个预测动作 token，于是换了一种记录方式：<strong>先描述整条曲线的形状，再把描述压短。</strong>这和 JPEG 压缩图片的思路很像，只是这里沿时间轴做变换。</p>
+<h3>从一个关节的 16 个采样点开始</h3>
+<p>把它想成一条平滑上升的曲线，加上一点细小的来回摆动。离散余弦变换（DCT）用一组从慢到快的波形拼出它。第一个系数代表整体水平，后面依次描述缓慢起伏和快速抖动。每个系数的大小，表示对应波形要加多少。</p>
+<figure class="fa-lab"><div class="label"><b class="tag">交互实验　/　一个关节</b><div class="tab" id="fast-tabs"><button>平稳抬起</button><button>中途抖动</button></div></div>
+<div class="fa-title">01　轨迹 <span><i></i>原始　<i class="fa-out"></i>还原</span></div>
+<svg id="fa-plot" viewBox="0 0 640 139" role="img" aria-label="十六个位置采样点和压缩还原后的轨迹"></svg>
+<div class="fa-ends"><span>开始</span><span>时间 →</span><span>结束</span></div>
+<div class="fa-title">02　DCT 系数 <span>短柱表示贡献小</span></div>
+<svg id="fa-bars" viewBox="0 0 640 82" role="img" aria-label="低频到高频的系数绝对值"></svg>
+<div class="fa-ends"><span>低频 · 整体走势</span><span>高频 · 快速变化</span></div>
+<div class="fa-title"><label for="fa-step">03　量化步长</label><output for="fa-step" id="fa-stepnum"></output></div>
+<input id="fa-step" type="range" min="1" max="45" value="12" class="slider">
+<div class="fa-ends"><span>更细，保留细节</span><span>更粗，更多系数归零</span></div>
+<div id="fa-ints" class="fa-chips"></div>
+<div class="fa-title">04　合并常见片段 <span>教学词表</span></div>
+<div id="fa-z" class="fa-chips"></div>
+<div id="fa-info" class="result" aria-live="polite"></div>
+<figcaption>图中 DCT、四舍五入和反变换由页面实时计算。为展示 BPE 如何缩短序列，这里只把相邻的 2、4、8 个零合成一组，一格算一个示意 token。正式 FAST 使用从数据中学到的词表，不能用本图的格数估计论文压缩率。</figcaption></figure>
+<p><strong>先看第 3 行。</strong>原来有 16 个点，DCT 之后仍有 16 个系数。真正损失细节的是量化：例如步长为 0.12，系数 0.03 除以 0.12 再取整就变成了 0。第 4 行把常见的数字组合换成一个短编号。合并本身可逆，四舍五入丢掉的细节则无法找回。</p>
+<p>切换到「中途抖动」，右侧的高频柱会升高。此时要保住抖动细节，通常得留下更多非零系数。同样长的一秒动作，压缩后的 token 数可以不同。</p>
+<figure class="image"><button aria-label="放大FAST 原论文 · 图 4"><img alt="FAST 原论文 · 图 4" src="figures/fast.webp"></button><figcaption><b>FAST 原论文 · 图 4</b>　沿上排从左向右看：各关节分别做 DCT、量化。再看下排：先把不同关节的低频系数放在一起，再用 BPE 合并常见片段。　点击放大</figcaption></figure>
+<h3>训练时压缩，执行时反过来</h3>
+<p>训练数据里已经有机器人走过的轨迹，FAST 把它编码成模型要学着写的答案。真正执行时，未来动作还不存在，模型根据图片和指令直接生成这串编号，再由解码器还原成控制量。</p>
+<div class="frame"><div><span>PYTHON　/　简化的编码与解码</span><button class="copy">复制</button></div><pre tabindex="0"><code><span class="cm"># 训练：按时间维度分别处理每个关节</span>
+coef = dct(normalize(actions), axis=0)
+numbers = round(coef * scale).flatten()
+target = bpe.encode(numbers)
+loss = next_token_loss(model, image, instruction, target)
+
+<span class="cm"># 推理：模型预测 token，不需要未来轨迹作为输入</span>
+tokens = model.generate(image, instruction)
+coef = bpe.decode(tokens).reshape(50, 14) / scale
+actions = denormalize(idct(coef, axis=0))</code></pre></div>
+<figure class="fa-stat"><div class="tag">FAST　/　TABLE I　·　双臂叠衣服</div><div class="fbar"><span>逐值分箱</span><div><i style="width:100%"></i></div><b>700</b></div><div class="fbar"><span>FAST</span><div><i style="width:7.57%"></i></div><b>53</b></div><figcaption>同样是 1 秒、50 Hz、14 维的动作块，平均 token 数缩短约 13.2 倍。对照组为逐值分箱，不是 π0 的连续动作专家。<a href="#r2">[2]</a></figcaption></figure>
+<p><strong>序列短了，为什么 π0.5 没直接用它来执行？</strong>在 FAST 论文的 RTX 4090 测试中，π0 生成一秒动作通常用不到 100 ms，π0-FAST 约需 750 ms。即使压缩过，主干仍要逐个解码几十个 token。π0.5 把两种方法用在了各自擅长的地方：训练时让语言主干学习离散动作，执行时让较小的动作专家并行更新整段轨迹。</p></section>
+<section id="q-2"><div class="epoch">04　/　2025.04</div><h2><span>π0.5</span> · 分层决策</h2><h3 class="subline">同一个模型，先选择子任务，再预测动作</h3><p>π0 和 π0-FAST 解决的是动作怎么表示。π0.5 把语言模型用在了动作之前的另一个决定上：从「拿起杯子」换成「收拾桌面」，机器人得先选出下一件事。π0.5 把这个决定明确写成一句话。可以把同一个模型想成有两种调用方式：<strong>先当语言模型，后当动作策略。</strong> <a class="ref" href="#r3">[3]</a><a class="ref" href="#r4">[4]</a></p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>① 高层：当前图 + "收拾桌面"
+                     ↓
+            Prefill → LM Head → Decode
+                     ↓
+                "拿起橙色杯子"
+                     │
+② 低层：新图 + 状态 + 这条子任务
+                     ↓
+            Prefill → 每层 KV
+                     ↓
+           Action Expert → 连续轨迹</code></pre></div><p>用条件概率写，会看得更清楚。设 O 是当前观察，L 是总指令，S 是子任务，A 是动作块。</p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>π0        P(A | O, L)
+
+π0.5      P(S | O, L)    先决定当前做什么
+          P(A | O, S)    再根据当前观察和子任务动手</code></pre></div><p>论文的分解里，低层直接以子任务 S 为语言条件，总指令 L 通过 S 影响动作。因此传下去的是生成的子任务文本 S。把第一轮 Decode 的缓存原样交给动作专家，会让它仍能直接读到总指令 L，这和论文的低层分解不同。两次调用共享参数；更早的 Hi Robot 则展示了高低层使用不同模型的做法。</p>
+<figure class="image"><button aria-label="放大论文原图"><img src="figures/pi05.webp" alt="π0.5 · 右半边展示了高层子任务怎样成为低层指令。来源：PI，π0.5 原论文，第 4 页。"></button><figcaption>π0.5 · 右半边展示了高层子任务怎样成为低层指令。来源：PI，π0.5 原论文，第 4 页。 <a href="#r4">[4]</a>　点击放大</figcaption></figure><h3>从开源代码辨认两条输入路径</h3>
+<div class="mdtable"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>π0</th>
+<th>π0.5</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主干 / 动作专家</td>
+<td>PaliGemma 约 3B / 300M</td>
+<td>同一量级</td>
+</tr>
+<tr>
+<td>本体状态</td>
+<td>连续向量投影到动作侧</td>
+<td>离散化后放进语言前缀</td>
+</tr>
+<tr>
+<td>去噪时间 τ</td>
+<td>与动作向量一起过 MLP</td>
+<td>经 MLP 后用 adaRMSNorm 调制专家各层</td>
+</tr>
+<tr>
+<td>动作训练</td>
+<td>连续 Flow Matching</td>
+<td>离散 FAST 监督和连续动作训练结合</td>
+</tr>
+</tbody></table></div>
+<p>在 <a target="_blank" rel="noopener" href="https://github.com/Physical-Intelligence/openpi/blob/main/src/openpi/models/pi0_config.py#L24-L41">pi0_config.py</a> 和 <a target="_blank" rel="noopener" href="https://github.com/Physical-Intelligence/openpi/blob/main/src/openpi/models/pi0.py#L140-L186">embed_suffix()</a> 能看到前两种输入路径。注意区分<strong>论文完整系统</strong>和<strong>开源低层策略入口</strong>：直接调用 <code>sample_actions()</code>，执行的是低层采样，不包括完整的高层规划循环。</p>
+<p>还有一个容易忽略的训练细节：如果 FAST 这条路已经给了正确轨迹的离散编码，连续专家会不会偷看答案？论文图 18 明确挡住了这条注意力路径。专家能读图片、提示和状态，却不能读 FAST 动作答案。</p>
+<h3 id="q-5">多出来的 Prefill 和 Decode，多久跑一次？</h3><p>把三种模型并排写出来，π0.5 的路径明显长了一截。</p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>VLM     Prefill → Autoregressive Decode
+π0      Prefill → Flow Matching
+π0.5    Prefill → Autoregressive Decode → Prefill → Flow Matching
+        └─────────── 高层 ───────────┘   └───── 低层 ──────┘</code></pre></div><p>如果每个动作块都要从头跑完最后一行，文字生成就会反复拖慢控制。π0.5 把更新子任务的频率降了下来。假设一句「拿起杯子」在接近、对准、合拢、抬升期间都有效，就可以在多次低层预测里复用这句话。</p>
+<div class="frame"><div><span>PYTHON　/　伪代码</span><button class="copy">复制</button></div><pre tabindex="0"><code>subtask = <span class="kw">None</span>
+<span class="kw">while</span> <span class="kw">not</span> finished:
+    obs = <span class="fn">observe</span>()
+    <span class="kw">if</span> subtask <span class="kw">is</span> <span class="kw">None</span> <span class="kw">or</span> <span class="fn">need_new_subtask</span>(obs):
+        subtask = vlm.<span class="fn">generate</span>(obs, <span class="str">"收拾桌面"</span>)  <span class="cm"># 偶尔更新</span>
+    kv = vlm.<span class="fn">prefill</span>(obs.images, subtask, obs.state)
+    chunk = <span class="fn">flow_matching</span>(kv)                  <span class="cm"># 每轮动作都算</span>
+    <span class="fn">execute_prefix</span>(chunk)</code></pre></div><p>这里的 need_new_subtask 是示意调度，论文没有说必须每隔固定的 N 轮更新。假设每 10 个动作块更新一次，记高层一次耗时为 H，低层一次耗时为 C。同步执行、忽略别的开销时，平均每块约为 C + H/10；需要新指令的那一轮仍可能花 C + H。平均延迟和那一次最慢的等待不能混为一谈。</p>
+<h3 id="q-6">文字可以复用，画面要重新看</h3><p>「Pick up」后面可能跟 cup，也可能跟 plate。按论文的两阶段分解，依赖新指令的第一段动作要先拿到完整子任务。一旦选定了杯子，接近、对准和合拢就能用同一句指令。</p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>高层输出    Pick → up → the → cup │
+                                 └─ S = "Pick up the cup"
+低层请求 1   O₁ + S → KV₁ → 轨迹 1    靠近杯子
+低层请求 2   O₂ + S → KV₂ → 轨迹 2    对准杯壁
+低层请求 3   O₃ + S → KV₃ → 轨迹 3    合拢夹爪</code></pre></div><p>这里有两种完全不同的复用。跨动作块复用的是<strong>子任务的内容</strong>。同一个动作块内，十次去噪可以复用<strong>同一观察的 KV</strong>。第二张图进来后，不能因为文字相同就假定整份多模态 KV 仍然相同。</p>
+<p>因此，流程图里的第二次 Prefill 表示低层要读入观察和子任务。至于部署引擎是否重算同一张图的视觉特征，取决于缓存实现。</p>
+<figure><div class="label"><span class="tag">FIG. 01　/　切换推理路径</span><div class="tab" id="models"><button aria-pressed="true">VLM</button><button aria-pressed="false">π0</button><button aria-pressed="false">π0.5</button></div></div><div id="route" class="diagram"></div><div id="routeText" class="note" aria-live="polite"></div></figure></section>
+<section id="q-7"><div class="epoch">05　/　2025.04</div><h2><span>π0.5</span> · 子任务监督的消融</h2><h3 class="subline">部署时能否省掉子任务文本？</h3><p>拿杯子、拿盘子、拿碗，写出来都像在给 “Pick up the …” 填空。既然句式这么短，能否在训练时教会模型拆任务，执行时却省掉这句文字？π0.5 的 <strong>Implicit HL</strong> 消融正好把这两个环节拆了开来。</p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>Full         训练学子任务 → 执行时写出 S → 用 S 出动作
+Implicit HL  训练学子任务 → 执行时不写 S → 直接出动作
+No HL        训练也去掉子任务预测       → 直接出动作</code></pre></div><figure class="image narrow"><button aria-label="点击放大论文图"><img alt="π0.5 图 13 · 左起为完整模型、Implicit HL、No HL。纵轴是 Average Task Progress。" src="figures/implicit-hl.webp"></button><figcaption>π0.5 图 13 · 左起为完整模型、Implicit HL、No HL。纵轴是 Average Task Progress。　点击放大</figcaption></figure><p><strong>怎么读这组结果？</strong> 纵轴是平均任务进度，不是整题成功率。按图读数，完整系统约 79%，Implicit HL 约 71%，No HL 约 62%。图中相对完整系统的比较分别标出 p = 0.144 与 p = 0.011。完整系统的均值最高，但这组实验没有把「部署时显式说出子任务」的独立收益估得很准。<a class="ref" href="#r4">[4]</a></p>
+<p>因此，有证据支持训练时加入子任务监督；不足以证明运行时永远需要这句话，也不足以证明它可以无损删除。把语言子任务换成一个 Skill Token 或隐状态，是值得测的新实验，原论文没有在这里给出等价性证明。</p>
+<p>文字规划即使能省掉，动作本身也要花时间算。相机拍下这一帧之后，机器人在哪儿等下一段轨迹？这才是实时控制的难点。</p></section>
+<section id="q-8"><div class="epoch">06　/　2025.06</div><h2><span>RTC</span> · 实时动作接力</h2><h3 class="subline">让新轨迹接上正在执行的动作</h3><p>PI 后来在 RTC 文章里回顾，π0、π0-FAST 和 π0.5 的正式实验都采用同步执行。机器人走完准备执行的那段轨迹，停下来等新预测，再继续走。端着一杯水时，反复刹停和起步尤其麻烦。<a class="ref" href="#r5">[5]</a></p><p>更自然的办法是让手沿旧轨迹继续动，同时计算下一段。困难在于交接的那一刻。</p>
+<p>在 50 Hz 的机器人上，t 时刻拍照，200 ms 后才算完，手已经走了 10 步。直接执行新预测的第 1 步，时间错了；跳到第 11 步，轨迹也可能接不上。想象旧计划从杯子左边绕过去，新计划从右边绕过去，把两条路线拦腰拼起来，手腕会突然拐向另一侧。</p>
+<figure><div class="label"><span class="tag">FIG. 04　/　拖动推理延迟</span><output id="ms" class="kpi" for="lag">200 ms</output></div>
+<label for="lag" class="note">控制频率固定为 50 Hz，动作块长 50 步。每条横轴表示 1 秒。</label>
+<input class="slider" type="range" id="lag" min="0" max="600" step="20" value="200"><div class="scale"><span>0 ms</span><span>300 ms</span><span>600 ms</span></div>
+<div class="rule"></div><strong>同步执行</strong><div class="timeline" id="sync"></div>
+<strong>RTC 异步接力</strong><div class="timeline" id="async"></div>
+<div class="legend"><span><i class="dot" style="background:#ba4d21"></i>等待</span><span><i class="dot" style="background:#547380"></i>延续上段动作</span><span><i class="dot" style="background:#006d61"></i>新预测接管</span></div>
+<div class="result" id="explain" aria-live="polite"></div><figcaption>机制示意，不是实测。两条时间轴都从新请求发出时开始；RTC 假设上一段仍有足够动作可用，且延迟估计准确。</figcaption></figure><p>初版 RTC 把它当作补全问题。已经决定要执行的旧动作是强约束，更远的重叠部分用逐渐减弱的引导保留连续性。Training-time RTC 则把不同长度的已知前缀放进训练样本，让模型学会直接接续。<a class="ref" href="#r5">[5]</a><a class="ref" href="#r6">[6]</a></p>
+<div class="frame"><div><span>PYTHON　/　伪代码</span><button class="copy">复制</button></div><pre tabindex="0"><code><span class="cm"># 以训练时 RTC 的前缀条件为例；时刻 t 对齐，数组从 0 编号</span>
+d = <span class="fn">ceil</span>(predicted_delay_seconds * control_hz)   <span class="cm"># 0.2 × 50 = 10</span>
+prefix = old_plan[t : t+d]                     <span class="cm"># 这 10 步已经承诺</span>
+future = <span class="fn">predict_async</span>(<span class="fn">observe</span>(), fixed=prefix)
+<span class="fn">execute</span>(prefix)                                <span class="cm"># 推理和执行重叠</span>
+plan = future.<span class="fn">result</span>()
+<span class="fn">switch_to</span>(plan[d:])                            <span class="cm"># 从第 11 步衔接</span></code></pre></div><p>这段伪代码假设推理按时返回，旧动作也够用。如果模型实际算了 400 ms，缓存里却只剩 200 ms，缺掉的控制信号不会凭空出现。RTC 能吸收一定范围的延迟，不能保证任意超时都不卡顿。</p>
+</section>
+<section id="quality"><div class="epoch">07　/　2025.11</div><h2><span>π*0.6</span> · 从经验中学习</h2><h3 class="subline">用 RECAP 区分同一任务里的好坏动作</h3>
+<p>RTC 缩短了动作之间的等待，但一条平滑的轨迹也可能把杯子碰倒。要改进抓法，得让模型从不同质量的经验中学会取舍。</p><p>π0.6 把主干换成 Gemma 3 4B，动作专家增到 860M。带星号的 π*0.6 引入 RECAP。想象两条最终都收好杯子的示范，一条直接抓稳，另一条先碰倒、后来扶正。模型该模仿每一步吗？</p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>观察 + 子任务 + Advantage: positive → 动作专家 → 一段动作
+观察 + 子任务 + Advantage: negative → 动作专家 → 另一段动作</code></pre></div><p>Advantage 衡量这一步相对于当前状态下预期表现的好坏。它不等于把整条成功轨迹都标成正例。π*0.6 用二元条件影响动作预测，推理时可以偏向较好的动作。这里改的是学习信号，Flow Matching 仍在。<a class="ref" href="#r7">[7]</a></p>
+<figure class="image narrow"><button aria-label="点击放大论文图"><img alt="π*0.6 图 3 · 顶部是带条件的策略，底部是训练价值函数的模型。" src="figures/pi06.webp"></button><figcaption>π*0.6 图 3 · 顶部是带条件的策略，底部是训练价值函数的模型。　点击放大</figcaption></figure></section>
+<section id="mem"><div class="epoch">08　/　2026.03</div><h2><span>MEM</span> · 长短期记忆</h2><h3 class="subline">跨过两次模型调用，程序要留下什么？</h3>
+<p>可以先把 MEM 想成两个变量：<b>一个只装最近画面的队列 <code>frames</code>，一个写着任务进度的字符串 <code>memory</code></b>。它们是同一次任务中下一轮还能读到的内容。前一轮 Transformer 算过的整份 KV 不需要充当长期记忆。<a class="ref" href="#r8">[8]</a></p>
+<div class="frame"><div><span>TEXT　/　抓碗前，保留的两份数据</span><button class="copy">复制</button></div><pre tabindex="0"><code>frames = [F₀, F₁, F₂, F₃, F₄, F₅]    <span class="cm"># 每个 F 是一次多相机观察</span>
+memory = <span class="str">"盘子已入柜，碗还在台面。"</span>   <span class="cm"># 上轮高层生成的文本</span></code></pre></div>
+<p>第一次抓空，手抬起，碗没动。<strong>短期记忆必须变，长期记忆却可以一个字都不改。</strong>夹爪刚才是从哪边擦过去的，影响下一次怎么抓；「碗还没收好」这个进度，失败前后都成立。</p>
+<figure class="mem-lab">
+<div class="label"><div class="tag">一次抓取　/　逐步查看两份记忆</div><div class="tab" id="mem-tabs"><button>① 抓空</button><button>② 抓稳</button><button>③ 放好</button><button>④ 转身</button></div></div>
+<div class="mem-head"><b>短期　·　最近的相机观察</b><small>左旧右新，绿色框是最新一帧</small></div>
+<div class="mem-scenes" id="mem-scenes"></div>
+<div class="mem-window" id="mem-window"></div>
+<div class="mem-line"><b>低层看见</b><span id="mem-seen"></span></div>
+<div class="mem-head"><b>长期　·　高层读写同一份进度</b></div>
+<div aria-live="polite"><div class="mem-line"><b>读入旧摘要</b><span id="mem-before"></span></div>
+<div class="mem-line chosen"><b id="write-type">保留原文</b><span id="mem-after"></span></div>
+<div class="mem-line"><b>发给低层</b><span id="mem-do"></span></div></div>
+<figcaption>依次点四个时刻。上一步写回的那句话，就是下一步读入的旧摘要。图里用 3 帧演示窗口的移动，画面与文字是教学示例。</figcaption></figure>
+<h3>短期：先保留图，再把变化编码进最新一帧</h3>
+<p>按论文的预训练配置，机器人读取当前和之前 5 次观察，采样间隔为 1 秒。新样本 F₆ 进来后，F₀ 移出。窗口里还是 6 次观察。下面只画一个相机，假设每张图分成 N 个小块。</p>
+<div class="frame"><div><span>TEXT　/　短期记忆的读取路径</span><button class="copy">复制</button></div><pre tabindex="0"><code>窗口更新前     F₀   F₁   F₂   F₃   F₄   F₅
+窗口更新后          F₁   F₂   F₃   F₄   F₅   F₆
+                    └──────── 6 × N 个图像块 ──┘
+                                  ↓
+                      Video Encoder 跨帧融合
+                                  ↓
+                只取最后一个时间位置的 N 个特征
+                                  ↓
+                  VLM 主干 → 这一轮的 KV → 动作专家</code></pre></div>
+<p>普通 ViT 在一张图内比较不同位置。MEM 的视觉编码器每隔 4 层还做一次时间注意力：例如 F₆ 上夹爪附近的一个图像块，可以回看 F₁ 到 F₅ 同一空间位置的内容。于是主干虽然只接收 N 个视觉特征，也有机会分辨夹爪刚才合上时有没有带起碗。</p>
+<p><b>只送最后一帧的特征，不等于窗口里只存最后一帧。</b>前者是这一次交给主干的输出，后者是下一次还需要读取的历史。论文给出这个信息流，没有规定部署时必须把历史存成哪一种文件或缓存格式。</p>
+<h3>长期：模型写一句进度，程序下次再把它放回输入</h3>
+<p>在 π0.5 的高层调用里，模型生成子任务。MEM 额外让高层再输出一份更新后的摘要。两份文字用途不同：<b>摘要留给下一轮高层，子任务交给当前低层。</b>以「碗刚拿稳」这一刻为例：</p>
+<div class="frame"><div><span>TEXT　/　高层的一次输入与输出</span><button class="copy">复制</button></div><pre tabindex="0"><code><span class="cm"># 这轮输入</span>
+总任务     收好桌上的餐具
+旧摘要     盘子已入柜，碗还在台面。
+观察       [夹爪合拢、碗跟着抬起的画面]
+
+<span class="cm"># 高层生成两项结果</span>
+新摘要     盘子已入柜，碗已拿稳。      → 下轮读回
+子任务     把碗放进柜子。              → 低层执行</code></pre></div>
+<p>高层不用把每次尝试都追加成聊天记录。比如已经收了三只碗，后续只需要知道它们在哪，就可以把三条记录合并成「三只碗都放在右上柜」。当放碗的画面早已移出短期窗口，这句话依然能让机器人知道不用回来再收一次。</p>
+<h3>把两条路径写进同一个控制循环</h3>
+<div class="frame"><div><span>PYTHON　/　概念伪代码，省略异步调度</span><button class="copy">复制</button></div><pre tabindex="0"><code>frames = deque(maxlen=6)      <span class="cm"># 教学窗口，按采样时刻更新</span>
+memory, subtask = "", None
+
+<span class="kw">while</span> task_running:
+    obs = observe()
+    <span class="kw">if</span> sample_due():
+        frames.append(obs.images)
+
+    <span class="kw">if</span> subtask <span class="kw">is</span> None <span class="kw">or</span> update_due():
+        <span class="cm"># 模型生成新摘要，程序保留下来，下一轮重新读入</span>
+        memory, subtask = high_level(goal, obs, memory)
+
+    history = recent_with_current(frames, obs.images)
+    features = video_encoder(history)[-1]
+    kv = prefill(features, goal, subtask, obs.state)
+    actions = action_expert.sample(kv)
+    execute_prefix(actions)</code></pre></div>
+<p>这也解释了 MEM 和 π0.5 的区别。MEM 论文 §III 的低层公式允许读取总任务和子任务；上面 π0.5 的分解则只把子任务作为低层语言条件。对 MEM 来说，长期摘要主要通过高层选出的子任务影响动作，短期视觉特征则直接参与低层预测。</p>
+<details><summary>训练时，谁提供「应该记住什么」的标签？</summary><p>PI 把演示中每段子任务及其成败交给预训练语言模型，请它提炼后续仍需保留的事实，删去无关细节。生成的摘要用于监督高层策略学习如何更新记忆。部署时由高层策略读入自己上一轮生成的摘要，再写下一版。</p></details>
+<figure class="image"><button aria-label="放大MEM 原论文 · 图 2"><img alt="MEM 原论文 · 图 2" src="figures/mem.webp"></button><figcaption><b>MEM 原论文 · 图 2</b>　左边是文字记忆的读写：旧摘要进去，新摘要和子任务出来。右边是低层：近期图像经过视频编码器，与子任务一起用于动作预测。　点击放大</figcaption></figure>
+<details><summary>展开论文图 3、4：为什么只把当前帧的特征传给主干？</summary><figure class="image"><button aria-label="放大MEM 原论文 · 图 3、4"><img alt="MEM 原论文 · 图 3、4" src="figures/mem-attention.webp"></button><figcaption><b>MEM 原论文 · 图 3、4</b>　左图比较四路相机下的推理时间。橙色曲线为 MEM，绿色为直接堆帧。右图的黑箭头连接不同时间的同一位置，只有最新帧输出继续往下传。　点击放大</figcaption></figure></details></section>
+<section id="q-9"><div class="epoch">09　/　2026.04</div><h2><span>π0.7</span> · 视觉子目标</h2><h3 class="subline">把希望达到的状态画给机器人看</h3><p>MEM 帮助模型看见刚刚发生的事。π0.7 把视觉条件向另一个方向延伸：给模型看一眼希望达到的状态。</p><p>再在桌上放一只托盘。指令变成了「把杯子放在右边托盘的左上角」。文字给出了两个方位关系；一张摆放完成的参考图，则把它们直接落在相机画面里。</p><p>π0.7 里负责画出这组目标图的是一套独立的、从 BAGEL 14B 初始化的世界模型。动作模型拿到的，是一张回答「这一步做完，应该看到什么」的参考图。这个分支是可选的，论文把使用生成目标图的版本标为 π0.7 (GC)。</p>
+<figure><div class="tag">FIG. 05　/　同一桌面，两种画面</div>
+<div style="display:flex;gap:10px;margin:14px 0"><div style="flex:1;min-width:0"><svg viewBox="0 0 300 174" role="img" aria-label="杯子位于托盘外"><rect width="300" height="174" rx="12" fill="#e9e5da"/><g fill="#b7cabe" stroke="#7e9f94" stroke-width="2"><rect x="21" y="19" width="114" height="86" rx="12"/><rect x="158" y="19" width="120" height="86" rx="12"/></g><g stroke="#f4faf4" fill="none" stroke-width="2"><rect x="28" y="26" width="100" height="72" rx="8"/><rect x="165" y="26" width="106" height="72" rx="8"/></g><g transform="translate(93 138)"><ellipse cx="5" cy="5" rx="22" ry="21" fill="#142e2d" opacity=".12"/><rect x="13" y="-6" width="18" height="13" rx="6" stroke="#b34b21" fill="none" stroke-width="5"/><circle r="21" fill="#d86a31"/><circle r="16" fill="#843d25" stroke="#ffa566" stroke-width="3"/></g></svg><div class="note">当前图：相机实际看到的状态</div></div><div style="flex:1;min-width:0"><svg viewBox="0 0 300 174" role="img" aria-label="杯子位于右侧托盘左上角"><rect width="300" height="174" rx="12" fill="#e9e5da"/><g fill="#b7cabe" stroke="#7e9f94" stroke-width="2"><rect x="21" y="19" width="114" height="86" rx="12"/><rect x="158" y="19" width="120" height="86" rx="12"/></g><g stroke="#f4faf4" fill="none" stroke-width="2"><rect x="28" y="26" width="100" height="72" rx="8"/><rect x="165" y="26" width="106" height="72" rx="8"/></g><g transform="translate(194 49)"><ellipse cx="5" cy="5" rx="22" ry="21" fill="#142e2d" opacity=".12"/><rect x="13" y="-6" width="18" height="13" rx="6" stroke="#b34b21" fill="none" stroke-width="5"/><circle r="21" fill="#d86a31"/><circle r="16" fill="#843d25" stroke="#ffa566" stroke-width="3"/></g><path d="M92 139Q187 160 193 81" stroke="#b84c24" stroke-width="2" stroke-dasharray="5 5" fill="none"/><path d="M185 88L194 77L200 90" fill="none" stroke="#b84c24" stroke-width="2"/></svg><div class="note">目标图：希望达到的状态</div></div></div>
+<div class="row"><div class="node green">两组图＋子任务<small>再加状态、历史、元数据</small></div><span class="arrow">→</span><div class="node">π0.7 主干</div><span class="arrow">→</span><div class="node warm">动作专家<small>接续已知前缀</small></div></div>
+<figcaption>俯视图为本文示意。原论文的世界模型接收三个相机视角，生成对应的三张目标图。虚线只标示物体位置的变化，不是模型给出的运动轨迹。</figcaption></figure><h3>第一步：从现成录像里找监督信号</h3>
+<p>给定一段标好起止时间的机器人演示。拿第 t 帧作为起点，拿当前子任务的末帧作为答案。同一段可以产生许多不同的训练对。</p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>时间          0        1        2        3        4
+真实录像      接近     抓住      抬起      移动     放好
+子任务        └────── 把杯子放到托盘里 ────────────┘
+
+WM 输入：O₀ + 子任务 + 元数据     标签：O₄
+WM 输入：O₂ + 子任务 + 元数据     标签：O₄
+WM 输入：O₃ + 子任务 + 元数据     标签：O₄</code></pre></div><p>实际样本用三个相机视角，预测对应的三张目标图。当前图片走两条路：ViT 抽取语义，VAE 保留细节。带噪目标图 latent 交给生成分支做 Flow Matching；BAGEL 的理解和生成主干各约 7B。训练还混入第一人称人类视频和开放的图像编辑、视频数据。标注的时间边界很重要：语句写得再对，片段如果截在松手之前，末帧也教不出「已经放好」。<a class="ref" href="#r9">[9]</a></p>
+<h3>第二步：让 VLA 也见过不完美的目标图</h3>
+<p>VLA 训练时既用真实未来图，也用世界模型预测图。<strong>只在选真实图时</strong>，25% 取片段末帧，75% 从未来 0–4 秒均匀采样。这个比例不是「真图 vs 生成图」的配比。为什么要混入生成图？实际使用时，生成器可能把杯把画偏，低层得学会同时参考真实观察。</p>
+<h3>第三步：让目标图在后台更新</h3>
+<p>子任务变化，或者距上次生成已经 4 秒，系统会触发视觉目标刷新。作者报告 4 张 H100 上一组子目标图需要约 1.25 秒。运行时两种条件由不同线程更新，VLA 取当前可用的最新结果。论文算法里先初始化首个目标；这里说的是<strong>后续刷新</strong>不阻塞已有动作循环。</p>
+<div class="frame"><div><span>PYTHON　/　伪代码</span><button class="copy">复制</button></div><pre tabindex="0"><code><span class="cm"># 对应 π0.7 Algorithm 1 的数据依赖，非真实 API</span>
+subtask = <span class="fn">high_level</span>(obs, task)
+goal = <span class="fn">world_model</span>(obs, subtask, metadata)
+<span class="kw">while</span> running:
+    obs = <span class="fn">observe</span>()
+    <span class="kw">if</span> <span class="fn">subtask_changed</span>() <span class="kw">or</span> <span class="fn">seconds_since_goal</span>() &gt;= 4:
+        <span class="fn">refresh_goal_async</span>(obs, <span class="fn">latest_subtask</span>(), metadata)
+    context = (task, <span class="fn">latest_subtask</span>(), <span class="fn">latest_goal</span>(), metadata)
+    next_chunk = <span class="fn">policy</span>(obs.history, context, action_prefix)</code></pre></div><h3>低层动作怎样接上新的目标</h3>
+<p>π0.7 的动作专家仍是 860M。它把历史观察、子任务、可选目标图和元数据作为上下文；训练时模拟 0–12 步延迟，在 50 Hz 下相当于 0–240 ms。论文算法 1 的配置是 5 次去噪得到 50 步，执行其中 15 或 25 步。三个数字分别对应计算次数、预测长度和实际执行长度。<a class="ref" href="#r9">[9]</a></p>
+<h3 id="q-10">从目标图到 World Action Model</h3><p>既然世界模型已经知道杯子应该放在哪，为什么还要把图交给另一套模型？关键在于训练数据。画出「橙色杯子在托盘里」这张图，与给出「这台机器人的两个腕关节接下来怎么转」用的监督不一样。人类第一视角录像能提供起点和终点，通常没有这台机械臂的关节控制标签。</p>
+<p>再看一个更直观的反例：用左手拿和用右手拿，最后桌面的照片可以完全相同。终点有助于把「哪个托盘」说清楚，却没有选定「哪只手、哪条轨迹」。这就是 π0.7 让两个模型分工的理由之一。</p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>A. π0.7 的视觉目标路径
+   当前画面 + 指令 → 世界模型 → 目标画面 G
+   当前观察 + G + 指令        → 动作策略 → A
+
+B. 共享主干的双头设计（设计选项）
+                          ┌→ 视频专家 → V
+   当前观察 + 指令 → 主干 ─┤
+                          └→ 动作专家 → A
+
+C. 联合生成专家
+   当前观察 + 指令 → 主干 → [带噪动作，带噪未来视频] → A, V
+                               谁能读谁，由掩码决定</code></pre></div><p>B 共享表征但不一定让动作和视频直接交互。C 可以让两组 token 彼此看见，也可以只让其中一组读另一组。<strong>仅仅说「这是 WAM」还不能判断部署时是否必须画图。</strong> π1 选择了第三条路径。要理解这次变化，可以先看运行时语言规划和动作预测的分工，再看训练时视频预测如何参与。</p>
+</section>
+<section id="q-11"><div class="epoch">10　/　2026.12</div><h2><span>π1</span> · 多层级异步推理</h2><h3 class="subline">任务、运动与动作预测各有自己的时钟</h3><p>在 π0.7 里，子任务和目标图都可以在后台刷新。π1 进一步把「下一步做什么」和「接下来几秒怎么动」拆成两种更新频率不同的推理。</p><p>假设杯子向右滑了两厘米。收桌面的任务没有变化，拿杯子的子任务也仍然有效；需要立刻修改的是手腕的移动方向。π1 把这一层单独建模为 <strong>Motion-level Reasoning</strong>，让它比全局计划更新得更快。</p><p>把三代模型写成同一种伪代码，就能看清动作专家在等什么。下方的 <code>latest</code> 表示读取最近一次已经完成的结果，不要求三层从头串行跑完。</p>
+<div class="frame"><div><span>PYTHON　/　伪代码</span><button class="copy">复制</button></div><pre tabindex="0"><code><span class="cm"># π0.5：高层指令是主要的语义桥梁</span>
+S = <span class="fn">generate_subtask</span>(image, task)
+A = <span class="fn">flow_match</span>(<span class="fn">prefill</span>(image, S, state))
+
+<span class="cm"># π0.7（带目标图）：异步维护 S、G，动作还接着上一段</span>
+G = <span class="fn">world_model</span>(image, S, metadata)
+C = <span class="fn">prefill</span>(history, task, <span class="fn">latest</span>(S), <span class="fn">latest</span>(G), state, metadata)
+A = <span class="fn">flow_match</span>(C, fixed_prefix=committed_actions)
+
+<span class="cm"># π1：主干里产生两层文字推理，动作专家读最新的运动计划</span>
+P, memory = <span class="fn">task_reasoning</span>(observations, task, memory)
+M = <span class="fn">motion_reasoning</span>(observations, <span class="fn">latest</span>(P))
+A = generation_expert.<span class="fn">actions</span>(<span class="fn">context</span>(observations, <span class="fn">latest</span>(M)))</code></pre></div><h3>从纯语言主干开始联合预训练</h3>
+<p>π0.5 和 π0.7 从现成视觉语言模型出发。π1 用<strong>纯语言版 Qwen3 8B</strong> 初始化语言主干，ViT-g/16 视觉编码器从头训练。动作、图文和语言任务从多模态预训练阶段就一起学。π1 所说的 action-native，关键在动作知识何时进入模型；不是把 Qwen3 8B 当成整个模型的总参数量。<a class="ref" href="#r10">[10]</a></p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code> 多视角历史 → ViT-g/16 ─┐
+ 文本、状态、记忆 ──────┴→ 共享 Backbone
+                              │
+               ┌──────────────┼─────────────────┐
+               ↓              ↓                 ↓
+            LM Head     Generation Expert   Value Expert
+          语言与推理     轨迹 / 视频 latent    训练时价值估计</code></pre></div><p>图里的两个专家拥有各自的参数，都可以读取主干 KV。π*0.6 在外面单独学价值函数；π1 让 Value Expert 和策略共享主干，联合学习 V、Q，把二元好坏改为连续的优势分位数。它不是每次执行动作前都必须跑一遍的在线裁判。</p>
+<h3>一句命令，两个推理层级</h3>
+<p>把杯子滑动后的状态写成中间表示，可以看到两层文字分工的区别。</p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>任务层 · Task-level
+  记录：已收好白盘。橙杯还在桌上，右侧托盘空着。
+  子任务：把橙杯移到右侧托盘。
+
+运动层 · Motion-level
+  状态：杯子在右夹爪中心右侧，尚未接触。
+  目标：杯壁进入两指之间，再闭合。
+  动作意图：手腕右移，降低高度，暂缓夹紧。
+
+动作层 · Action Expert
+  输出：一整段连续控制量，不再输出一句说明。</code></pre></div><figure><div class="label"><span class="tag">FIG. 06　/　三个时钟</span><small>同一段约 1 秒的时间</small></div>
+<div class="rate"><b>任务层</b><span><i>把杯子放进右侧托盘</i></span></div>
+<div class="rate motion"><b>运动层</b><span><i>靠近</i><i>右移</i><i>合拢</i><i>提起</i></span></div>
+<div class="rate act"><b>动作层</b><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+<div class="rule"></div><div class="tab" id="case"><button aria-pressed="true">杯子未动</button><button aria-pressed="false">杯子右滑</button></div>
+<div id="react" aria-live="polite"></div><figcaption>按论文 §3.5 重绘。任务推理示例间隔 1–2 秒，运动推理约 250 ms，动作预测更频繁。橙色格子仅示意快慢关系，不代表 16 Hz。切换内容是教学示例，非模型实测。</figcaption></figure><h3>三种不同的更新时间</h3>
+<p>π1 第 3.5 节给出的例子是：任务层约每 1–2 秒更新，运动层约每 250 ms 更新，动作预测频率更高。三个过程异步服务，并尽可能共享计算。<strong>250 ms 是运动推理的示例更新周期，不是关节控制周期，也不是生成完整计划的硬截止时间。</strong></p>
+<p>模型能通过 reasoning-effort token 在快慢两种思考量之间切换，并使用 DFlash 投机解码加速推理。视觉记忆则保存当前多视角观察和按 1 Hz 采样的前五次观察，滚动维护缓存。任务计划与物体状态写入长期文字记忆。「过去五次按 1 Hz 采样」不表示眼前的画面每秒才更新一次。</p>
+<h3>论文实例：整理工作台</h3>
+<p>图 4 里不是杯子，而是整理工作台。螺丝刀已在托盘，迷你钢锯还握在左夹爪，抽屉未关。任务层更新物体状态，决定先把钢锯放进灰色托盘，再关抽屉。运动层的描述更细：右夹爪还在上方，没有接触，下一步需要左移、下降、夹紧。读这幅图，重点看两层文字分别回答的问题。<a class="ref" href="#r10">[10]</a></p>
+</section>
+<section id="q-12"><div class="epoch">11　/　2026.12</div><h2><span>π1</span> · 动作与视频联合生成</h2><h3 class="subline">训练时预测未来，部署时只生成动作</h3><p>沿着 π1 的运动计划再往下看，负责生成轨迹的专家也变了。π0.7 把目标图作为动作模型的输入。到了 π1，未来画面换到了训练目标这一侧。作者把动作专家扩展成 <strong>Generation Expert</strong>，在同一次训练前向里联合预测动作与未来视频的流场。按联合学习世界变化与动作的定义，这是一种 WAM 式设计。</p>
+<h3>联合训练的两种预测目标</h3>
+<p>动作是在连续动作空间里加噪，未来视频先用冻结的 Video VAE 编成 latent，再加噪。两组带噪 token 送进同一个专家。一次 forward 给出两组更新方向，不是一次 forward 就从纯噪声变出一整段成片。</p>
+<div class="frame"><div><span>PYTHON　/　伪代码</span><button class="copy">复制</button></div><pre tabindex="0"><code><span class="cm"># 概念性训练步骤：省略噪声权重、语言及价值分支</span>
+C = <span class="fn">backbone</span>(observations, prompt, state).kv
+A = demonstration.actions
+V = frozen_video_vae.<span class="fn">encode</span>(demonstration.future_frames)
+
+a_t, target_a = <span class="fn">flow_training_pair</span>(A, tau_a)
+v_t, target_v = <span class="fn">flow_training_pair</span>(V, tau_v)
+pred_a, pred_v = <span class="fn">generation_expert</span>(C, a_t, v_t, mask=asymmetric)
+loss = <span class="fn">action_loss</span>(pred_a, target_a) + <span class="fn">video_loss</span>(pred_v, target_v)</code></pre></div><figure><div class="label"><span class="tag">FIG. 07　/　切换训练与部署</span><div class="tab" id="mode"><button aria-pressed="true">训练</button><button aria-pressed="false">部署 · 只出动作</button></div></div>
+<div class="node green">共享主干 · 视觉、语言、状态与记忆<small>为不同专家提供可读取的 KV</small></div>
+<div class="arrow">↓</div><div class="row"><div class="node">LM Head<small>任务与运动推理</small></div><div class="node warm" style="flex:1.4">Generation Expert<small id="gent">连续动作＋视频 latent</small></div><div class="node" id="value">Value Expert<small>训练时估计价值</small></div></div>
+<table class="mask"><thead><tr><th>谁在读 ↓</th><th>主干 KV</th><th>动作</th><th class="video">未来视频</th></tr></thead><tbody><tr><td>动作</td><td class="yes">可读</td><td class="yes">可读</td><td class="no video">屏蔽</td></tr><tr class="video"><td>未来视频</td><td class="yes">可读</td><td class="yes">可读</td><td class="yes">可读</td></tr></tbody></table>
+<div class="result" id="maskText" aria-live="polite"></div><figcaption>这是动作与视频之间的依赖简图，省去主干内部掩码与其他训练目标。注意力方向按「行读取列」理解。依据 π1 图 3 及 §3.3–3.4。</figcaption></figure><h3>删掉 Video Tokens，为什么还能出动作？</h3>
+<p>只盯着动作 token 的那一行。它从每一层起都只能读主干和动作侧。给它相同的上下文、动作噪声和时间步，拿走视频那一列，并不会拿走它原本能读的任何内容。反方向不成立：视频侧可以参考动作。</p>
+<div class="frame"><div><span>PYTHON　/　伪代码</span><button class="copy">复制</button></div><pre tabindex="0"><code><span class="cm"># 执行时，只保留动作路径</span>
+C = <span class="fn">backbone</span>(current_context, latest_motion_plan).kv
+A = <span class="fn">sample_action_flow</span>(C)   <span class="cm"># 无需先 sample_video() 或解码像素</span></code></pre></div><p>为什么屏蔽之后，视频训练还能帮动作？<strong>前向时能读取什么，与训练时哪些参数被更新，是两个问题。</strong> 未来视频损失可以训练生成专家里共享的参数；动作侧在部署时仍不需要未来视频输入。论文还采用 Knowledge Insulation，使专家对主干 KV 的读取不把这条梯度传回主干。<a class="ref" href="#r10">[10]</a></p>
+<div class="mdtable"><table>
+<thead>
+<tr>
+<th>比较维度</th>
+<th>π0.7 的目标图版本</th>
+<th>π1</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>图像回答什么？</td>
+<td>这一步做完希望看到什么？</td>
+<td>这段动作对应什么未来变化？</td>
+</tr>
+<tr>
+<td>谁生成？</td>
+<td>外部 BAGEL 世界模型</td>
+<td>同一个 Generation Expert</td>
+</tr>
+<tr>
+<td>动作能不能读它？</td>
+<td>可以，它是条件</td>
+<td>不能，未来视频列被屏蔽</td>
+</tr>
+<tr>
+<td>部署一定画图吗？</td>
+<td>选用 GC 时生成参考图</td>
+<td>普通动作推理可省掉视频</td>
+</tr>
+</tbody></table></div>
+<p>决定部署成本的是注意力方向。即使把联合分布写成 <i>P(A,V | C) = P(A | C) P(V | A,C)</i>，这条概率链式法则也无法说明程序先算完哪一支。真正的依据是 π1 第 3.3 节的掩码：动作一侧从训练时起就不依赖未来视频。</p>
+</section>
+<section id="q-0"><div class="epoch">12　/　回顾</div><h2><span>π0 → π1</span> · 实时控制的演进</h2><h3 class="subline">哪些计算已经可以同时进行？</h3>
+<p>贯穿这些模型的其实是四种工作：读入观察、生成语言、预测轨迹、执行控制。它们可以按不同节奏推进。下面的时间轴只展示依赖关系，不代表某一代模型的实测频率。</p><div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>相机观察        O₀             O₁             O₂
+语言推理        ├─── 选择子任务 ───┤
+轨迹预测                       ├── 算下一段 ──┤
+控制器输出      · · · · · · · · · · · · · · · ·
+                         时间向右 →</code></pre></div><p>在执行时看见新画面，和在同一段推理中用上新画面，差别就在这些时间线之间。把论文明确描述的重叠关系逐项列出，就能看清 PI 解决了哪一部分。</p>
+<div class="frame"><div><span>TEXT　/　结构与时序</span><button class="copy">复制</button></div><pre tabindex="0"><code>已公开的重叠关系
+  RTC      执行旧动作        ∥  预测新轨迹
+  π0.7     生成目标图        ∥  依据已有条件控制
+  π1       任务层推理        ∥  运动层推理  ∥  动作预测
+
+另一种更强的并发假设
+  同一序列接收新图并 Prefill ∥  当前文本 Decode 继续
+  或：同一段动作去噪到一半，换入新的视觉 KV</code></pre></div><p>后两件事不能由前面三行推出。π1 报告没有披露同一条活跃序列如何合并新 KV、是否抢占正在进行的 Decode，以及新画面最早能影响哪个动作采样步。</p>
+<p>如果把这条思路迁回桌面操作，想象用户说「照着发票填好表单，先别提交」。读发票、理解字段属于慢决策；弹窗是否挡住输入框需要快速更新；已经发出的点击则不能靠改写下一条计划撤回。可以借鉴的具体做法，是给每个决定标明它依赖哪一帧、到哪个时刻仍有效。这是从论文出发的设计推论，并非对某款桌面产品内部架构的断言。</p>
+<p class="quote">杯子滑了一点，手需要改方向。至于「收拾桌面」这个决定，还能再用很久。</p></section></div>
+<section id="sources"><div class="tag">REF　/　READING LIST</div><h2>原论文与阅读路标</h2><p class="footnote">文中的橙色杯子、时间轴和操作文本为贯穿示例。白底论文原图来自对应论文，其余图解按作者描述重绘。以下链接联网打开。</p>
+<ol class="refs"><li id="r1"><div><a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener">π0: A Vision-Language-Action Flow Model for General Robot Control ↗</a><small>§III、附录 A · 两套 Transformer、动作块长度与执行周期。</small></div></li><li id="r2"><div><a href="https://arxiv.org/abs/2501.09747" target="_blank" rel="noopener">FAST: Efficient Action Tokenization for Vision-Language-Action Models ↗</a><small>DCT、量化和 BPE 如何压缩机器人轨迹。</small></div></li><li id="r3"><div><a href="https://www.pi.website/research/hirobot" target="_blank" rel="noopener">Hi Robot: Open-Ended Instruction Following with Hierarchical VLAs ↗</a><small>高层语言规划与低层动作策略的早期分工。</small></div></li><li id="r4"><div><a href="https://arxiv.org/abs/2504.16054" target="_blank" rel="noopener">π0.5: A Vision-Language-Action Model with Open-World Generalization ↗</a><small>§IV、图 13 / 17 / 18 · 两段推理、Implicit HL 消融与掩码。</small></div></li><li id="r5"><div><a href="https://www.pi.website/research/real_time_chunking" target="_blank" rel="noopener">Real-Time Action Chunking with Large Models ↗</a><small>Thinking while moving · 原始同步策略、推理延迟与轨迹补全。</small></div></li><li id="r6"><div><a href="https://arxiv.org/abs/2512.05964" target="_blank" rel="noopener">Training-Time Action Conditioning for Efficient Real-Time Chunking ↗</a><small>将延迟前缀从推理时约束带入训练。</small></div></li><li id="r7"><div><a href="https://arxiv.org/abs/2511.14759" target="_blank" rel="noopener">π*0.6: A VLA That Learns From Experience ↗</a><small>§V、图 3 · 区分基础模型与带优势条件的策略。</small></div></li><li id="r8"><div><a href="https://www.pi.website/research/memory" target="_blank" rel="noopener">MEM: VLAs with Long and Short-Term Memory ↗</a><small>短期视觉历史、文本记忆和反复抓取筷子的案例。</small></div></li><li id="r9"><div><a href="https://www.pi.website/download/pi07.pdf" target="_blank" rel="noopener">π0.7: A Steerable Generalist Robotic Foundation Model with Emergent Capabilities ↗</a><small>§V–VII、算法 1、附录 C/D · 目标图训练、异步刷新、RTC。</small></div></li><li id="r10"><div><a href="https://www.pi.website/download/pi1.pdf" target="_blank" rel="noopener">π1: Action-native pre-training for long-horizon reasoning and dexterous control ↗</a><small>图 3 / 4、§3.1–3.5 · 非对称注意力、联合训练与实时推理。</small></div></li><li id="r11"><div><a target="_blank" href="https://github.com/Physical-Intelligence/openpi/blob/main/src/openpi/models/pi0.py#L217-L280">OpenPI · Pi0.sample_actions() ↗</a><small>第 217–280 行 · 前缀缓存、去噪循环及输出投影。参看同目录 pi0_config.py。</small></div></li></ol></section></main></div>
+<footer class="mono"><a href="../../">← Research Blog</a><a href="#top">回到开头 ↑</a></footer></div>
+<dialog id="zoom"><button onclick="this.parentElement.close()">关闭 ×</button><img alt="论文原图放大"></dialog>
+</body></html>
