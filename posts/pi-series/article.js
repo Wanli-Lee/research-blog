@@ -1,6 +1,10 @@
 const $=s=>document.getElementById(s);
 function tabs(id,fn){let bs=[...$(id).querySelectorAll('button')];function pick(i){bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));fn(i)}bs.forEach((b,i)=>b.onclick=()=>pick(i));pick(0)}
 function flow(items){return '<div class="row">'+items.map((v,i)=>'<div class="node '+['','green','warm'][i]+'">'+v+'</div>').join('<span class="arrow">→</span>')+'</div>'}
+tabs('goal-toggle',i=>{
+  document.querySelectorAll('[data-goal]').forEach(el=>el.hidden=!!i);
+  $('goal-desc').textContent=i?'不生成目标图。主干仍能读到真实画面、状态和子任务，低层照常输出连续动作。':'世界模型只提供目标图。动作专家同时参考实际观察和目标，生成机器人能执行的轨迹。';
+});
 tabs('models',i=>{
  $('route').innerHTML=[flow(['画面＋问题','VLM<small>Prefill → Decode</small>','文字回答']),
  flow(['画面＋指令','VLM<small>Prefill → KV</small>','动作专家<small>结合状态出轨迹</small>']),
