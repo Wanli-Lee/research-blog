@@ -291,6 +291,29 @@ memory, subtask = "", None
 <section id="q-9"><div class="epoch">09　/　2026.04</div><h2><span>π0.7</span> · 多条件动作生成</h2><h3 class="subline">把一条低层动作路径和两路上游条件分开看</h3>
 <p>先从 π0.5 那条熟悉的路径开始：图片和子任务进入主干，动作专家读取 KV，输出一段轨迹。π0.7 保留了这条路径，变化主要在于<strong>哪些信息进入 KV、这些信息由谁提供，以及上一段动作怎么接过来</strong>。</p>
 <p>例如，桌上有两个托盘，总任务是「收拾桌面」，当前子任务是「把杯子放到右侧托盘的左上角」。高层策略给出这句话；可选的世界模型把目的地画出来；机械臂自己每一刻的位置，还得从相机和关节传感器里读。<a class="ref" href="#r9">[9]</a></p>
+<h3 id="pi07-kv">目标图怎么传给 Action Expert？</h3>
+<p><strong>Goal Images 先进入 VLM，Action Expert 通过每一层的 KV 读取目标信息。</strong>沿图里的竖线看，目标图和真实画面在主干里汇合；右边横着进来的，才是动作专家直接处理的轨迹。</p>
+<div class="frame"><div><span>π0.7 (GC)　/　从目标图到动作</span><button class="copy">复制</button></div><pre tabindex="0"><code>Current Images + Subtask + Metadata
+              ↓
+     World Model (BAGEL)
+              ↓
+        <span class="str">Goal Images</span> ──────────────┐
+                                  ↓
+   [Current Images + History] [<span class="str">Goal Images</span>]
+   [Instruction] [Subtask] [Robot State]
+   [Metadata] [Control Mode]
+              ↓
+     VLM Prefill (Gemma 3)
+              ↓
+       <span class="fn">KV Cache</span>  <span class="cm"># 每层的 K、V</span>
+              ↓
+       Action Expert  ←  <span class="kw">Action Prefix</span>
+              │          + <span class="kw">Noisy Actions</span>
+              ↓
+       Flow Matching
+              ↓
+        Action Chunk</code></pre></div>
+<p>比如，目标图标出杯子最终要放在哪；已知动作前缀记录新轨迹算好前，手将继续执行的那几步。前者通过 KV 提供目标，后者约束新轨迹的起点。<strong>关掉目标图，只需去掉 BAGEL 分支和主干里的 Goal Images</strong>，其余路径仍然成立。下图可以切换这两种配置。</p>
 <figure class="arch07">
 <div class="label"><span class="tag">π0.7　/　推理路径</span><div class="tab" id="goal-toggle"><button aria-pressed="true">带目标图</button><button aria-pressed="false">仅用文字目标</button></div></div>
 <div class="a7sources">
