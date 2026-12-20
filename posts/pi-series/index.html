@@ -445,7 +445,10 @@ A = generation_expert.<span class="fn">actions</span>(<span class="fn">context</
 <figure class="image pi-one-tall"><button aria-label="放大 π1 论文图 4"><img src="figures/pi1-reasoning.webp" alt="π1 整理工作台时的任务与运动推理、记忆更新和动作块"></button><figcaption><b>π1 原论文 · 图 4</b>　从上向下读：上方的任务、画面和旧记忆先更新计划；中间的运动描述把「放好钢锯」拆成双手动作，底部才是连续轨迹。 <a href="https://www.pi.website/download/pi1.pdf#page=6" target="_blank" rel="noopener">原文第 6 页 ↗</a>　点击放大</figcaption></figure>
 <p>图 4 里不是杯子，而是整理工作台。螺丝刀已在托盘，迷你钢锯还握在左夹爪，抽屉未关。任务层更新物体状态，决定先把钢锯放进灰色托盘，再关抽屉。运动层的描述更细：右夹爪还在上方，没有接触，下一步需要左移、下降、夹紧。读这幅图，重点看两层文字分别回答的问题。<a class="ref" href="#r10">[10]</a></p>
 </section>
-<section id="q-12"><div class="epoch">11　/　2026.12</div><h2><span>π1</span> · 动作与视频联合生成</h2><h3 class="subline">训练时预测未来，部署时只生成动作</h3><p>沿着 π1 的运动计划再往下看，负责生成轨迹的专家也变了。π0.7 把目标图作为动作模型的输入。到了 π1，未来画面换到了训练目标这一侧。作者把动作专家扩展成 <strong>Generation Expert</strong>，在同一次训练前向里联合预测动作与未来视频的流场。按联合学习世界变化与动作的定义，这是一种 WAM 式设计。</p>
+<section id="q-12"><div class="epoch">11　/　2026.12</div><h2><span>π1</span> · 动作与视频联合生成</h2><h3 class="subline">训练时预测未来，部署时只生成动作</h3>
+<p class="quote"><strong>π1 可以理解为 Train as WAM，Inference as AM。</strong></p>
+<p>这句话概括的是 π1 的 <strong>Generation Expert</strong>。π0.7 把目标图作为动作模型的可选输入；到了 π1，未来视频变成了训练目标。</p>
+<p><b>训练时（World Action Model）</b>，同一个专家在一次前向计算中联合预测动作和未来视频 latent 的流场。<b>执行时（Action Model）</b>，动作侧只需读取主干 KV 和动作侧的输入，就能生成轨迹，无需先生成未来画面。<a class="ref" href="#r10">[10]</a></p>
 <h3>联合训练的两种预测目标</h3>
 <p>动作是在连续动作空间里加噪，未来视频先用冻结的 Video VAE 编成 latent，再加噪。两组带噪 token 送进同一个专家。一次 forward 给出两组更新方向，不是一次 forward 就从纯噪声变出一整段成片。</p>
 <div class="frame"><div><span>PYTHON　/　伪代码</span><button class="copy">复制</button></div><pre tabindex="0"><code><span class="cm"># 概念性训练步骤：省略噪声权重、语言及价值分支</span>
