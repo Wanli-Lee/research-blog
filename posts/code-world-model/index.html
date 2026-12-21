@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code World Model：把世界写成一段程序 · Wanli Li</title>
+<meta name="description" content="桌上的杯子连续被推了两次。用一个可交互的 Python 示例理解 Code World Model 如何表示状态、执行动作和推演不同结果。">
+<link rel="canonical" href="https://wanli-lee.github.io/research-blog/posts/code-world-model/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#152f32;font:17px/1.87 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}a{color:#00695c;text-underline-offset:4px}header{border-bottom:1px solid #d7dfda}header div,main,footer{width:min(760px,90%);margin:auto}header div,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header div{padding:17px 0;font-size:14px}header a{text-decoration:none}header a:last-child{font:600 19px Georgia,serif;color:inherit}main{padding:58px 0 32px}small,.num,footer{font:13px/1.6 ui-monospace,monospace;color:#46635e}.num{letter-spacing:.09em;color:#00695c;font-weight:650}h1,h2{font-family:"Songti SC",STSong,Georgia,serif;line-height:1.35;letter-spacing:-.03em}h1{font-size:clamp(32px,5.8vw,57px);margin:16px 0 24px}h1 span{display:block;font-family:Georgia,serif;font-weight:400}h2{font-size:clamp(26px,4vw,34px);margin:48px 0 18px}p{margin:0 0 18px}.intro{font-size:20px;color:#375852}figure{margin:28px 0}.lab{background:#e6f0eb;border:1px solid #c9ddd4;border-radius:14px;padding:22px}.lab svg{display:block;width:100%;height:auto}.lab svg text{font:15px ui-monospace,monospace;fill:#23554f}#cup{transition:transform .45s ease}button,input{font:inherit;cursor:pointer;accent-color:#00695c}button{background:#fff;color:#165c52;border:1px solid #acc9be;border-radius:7px;padding:7px 16px;font-size:15px;font-weight:600}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #dc7338;outline-offset:3px}#push{background:#00695c;color:white;border-color:#00695c}#distance{width:100%;margin:9px 0 18px}output{font-family:ui-monospace,monospace;color:#00695c}#status{font-size:15px;line-height:1.65;margin:14px 0 0;padding-top:12px;border-top:1px solid #bdd4ca}.buttons{display:flex;gap:8px;flex-wrap:wrap}.paths{display:grid;grid-template-columns:1fr 1fr;gap:14px}.paths div,aside{border:1px solid #d6dfdb;background:#fff;padding:20px;border-radius:10px}.paths b,.paths span{display:block}.paths span{padding:9px 0;border-bottom:1px solid #e4ebe8}.paths strong{display:block;padding-top:10px;color:#00695c}.paths b{font-family:Georgia,serif;font-size:20px}figcaption{margin:9px 0;color:#506663;font-size:14px}code{font: .92em ui-monospace,monospace}pre{overflow:auto;margin:14px 0 22px;padding:22px;border-radius:10px;background:#123437;color:#e3f6ee;font:15px/1.75 ui-monospace,monospace}pre code{font:inherit}.eq{font:italic 22px/1.8 Georgia,serif;text-align:center;padding:15px;background:#edf3f0;border-radius:8px;margin:16px 0}.eq sub{font-size:.7em}.eq span{font-style:normal}aside{border-left:4px solid #cb6536}footer{border-top:1px solid #d6dfdb;padding:23px 0 60px}#trace{font:14px/1.65 ui-monospace,monospace;overflow-wrap:anywhere;margin:14px 0 0;color:#385953}
+@media(max-width:560px){body{font-size:16px}main{padding-top:32px}.intro{font-size:18px}.paths{grid-template-columns:1fr}.lab{padding:14px}button{padding:6px 12px;font-size:14px}pre{font-size:13px;padding:15px}.lab svg text{font-size:20px}.eq{font-size:19px}.num{font-size:12px}.row{gap:6px}small{font-size:12px}h2{margin-top:36px}}@media(prefers-reduced-motion:reduce){#cup{transition:none}}
+</style></head>
+<body id="top">
+<header><div><a href="../../">← Research Blog</a><a href="/">Wanli Li</a></div></header>
+<main>
+<div class="num">WORLD MODELS　 /　 01　 ·　 2026.12.21</div>
+<h1><span>Code World Model</span>把世界写成一段程序</h1>
+<p class="intro">桌上有一只杯子。往右推 40 厘米，它停在桌上。再推同样的距离，它掉了下去。两次动作完全一样，为什么结果不同？</p>
+<p>因为第二次推的时候，杯子已经不在原来的位置了。要回答“再推一下会怎样”，世界模型既要记住上一次动作留下的状态，也要知道这个世界的规则。</p>
+<figure>
+<div class="lab">
+<div class="row"><span class="num">试一试　/　推杯子</span><small id="step">STEP 00</small></div>
+<svg viewBox="0 0 600 235" role="img" aria-label="桌沿在一米处，杯子的初始位置是零点三米">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".95" fill="#afcec0"/></pattern><g id="mug"><path d="M16 1 Q48 -6 32 16 L15 24" stroke="#a74b22" stroke-width="6" fill="none"/><path d="M-23 0L-20 38Q0 48 20 38L23 0" fill="#e6814b" stroke="#9b4825" stroke-width="2"/><ellipse rx="23" ry="7" fill="#ffbf83" stroke="#9b4825" stroke-width="2"/><ellipse rx="17" ry="4.5" fill="#8c4126"/></g></defs>
+<rect y="12" width="600" height="208" fill="url(#grid)"/>
+<path d="M25 126H425V140H25Z" fill="#275a52"/><path d="M425 24V214" stroke="#23665b" stroke-dasharray="4 5"/>
+<path d="M25 140v8m100-8v8m100-8v8m100-8v8m100-8v8" stroke="#275a52" stroke-width="2"/>
+<text x="25" y="173">0</text><text x="225" y="173" text-anchor="middle">0.50</text><text x="410" y="173" text-anchor="end">1.00 m</text><text x="438" y="43">桌沿</text>
+<use id="ghost" href="#mug" opacity=".18" x="145" y="83"/><g id="cup" transform="translate(145 83)"><use href="#mug"/></g>
+</svg>
+<div class="row"><label for="distance">向右推多远？</label><output id="dist" for="distance">0.40 m</output></div>
+<input type="range" min="5" max="60" value="40" step="5" id="distance">
+<div class="buttons"><button id="push">推一下 →</button><button id="undo" disabled>退一步</button><button id="reset">重置</button></div>
+<p id="trace">x = 0.30 m　·　fallen = False</p>
+<p id="status" aria-live="polite">先按两次「推一下」，再退一步，改成推 0.20 m 试试。</p>
+</div>
+<figcaption>这是一个简化世界。杯子用一个点表示，横坐标超过 1 米就算掉落。滑块设定的是位移，画面里的下落只是状态示意。</figcaption>
+</figure>
+<h2>01　同一个问题，两种预测方式</h2>
+<p>假设我们想知道杯子掉下去之后，桌面会变成什么样。一个动作条件视频模型可以根据当前画面和这次推动，直接生成后续视频。另一条路线是先写出杯子遵循的规则，执行一次动作，最后根据新状态画出杯子。</p>
+<figure class="paths">
+<div><b>Video World Model</b><span>输入当前画面与动作</span><span>视频模型预测后续画面</span><strong>看到杯子滑落的视频</strong></div>
+<div><b>Code World Model</b><span>输入当前状态与动作</span><span>程序执行 world.step(action)</span><strong>得到新状态，再按需渲染</strong></div>
+</figure>
+<p>这里讨论的是<strong>可执行的 Code World Model</strong>。Coding Agent 根据演示视频、操作记录、环境描述或物理参数写出程序。之后，每次推动杯子都可以直接运行这段程序。杯子的位置存在变量里，判断是否掉落的规则写在代码里。</p>
+<h2>02　世界模型的代码长什么样？</h2>
+<p>先把桌面压缩成一条数轴。我们只追踪两个变量：<code>x</code> 表示杯子的位置，<code>fallen</code> 表示它是否已经掉落。下面的 Python 程序可以直接运行，和上面的交互示例采用相同的规则。</p>
+<pre><code>class World:
+    def __init__(self):
+        self.x = 0.30
+        self.edge = 1.00
+        self.fallen = False
+
+    def step(self, action):
+        if self.fallen:
+            raise RuntimeError("杯子已掉落")
+        if action["type"] != "push" or action["distance"] &lt; 0:
+            raise ValueError("只接受向右推动")
+
+        self.x = round(self.x + action["distance"], 2)
+        self.fallen = self.x &gt; self.edge
+        return self.get_observation()
+
+    def get_observation(self):
+        return {"x": self.x, "fallen": self.fallen}
+
+
+world = World()
+push = {"type": "push", "distance": 0.40}
+print(world.step(push))  # {'x': 0.7, 'fallen': False}
+print(world.step(push))  # {'x': 1.1, 'fallen': True}</code></pre>
+<p>第一次调用后，程序把 <code>x</code> 从 0.30 改成 0.70。第二次调用从 0.70 出发，得到 1.10，越过桌沿。两次调用都没有让模型重新猜测杯子的位置。</p>
+<p>代码还区分了两件事。<code>step</code> 改变世界，<code>get_observation</code> 决定观察者能看到什么。这里直接返回数字；如果换成机器人模拟器，内部状态可以包含接触力和关节速度，而机器人只看到相机画面和传感器读数。</p>
+<h2>03　模型在哪一步参与？</h2>
+<p>把当前状态记为 <i>s</i><sub>t</sub>，动作记为 <i>a</i><sub>t</sub>。为方便比较，先只看确定性的单步转移。神经世界模型把规律学进参数 θ：</p>
+<div class="eq">s<sub>t+1</sub> = f<sub>θ</sub>(s<sub>t</sub>, a<sub>t</sub>)</div>
+<p>Code World Model 把同一个问题拆成两个阶段。第一阶段，Coding Agent 阅读材料 <i>D</i>，归纳出一段可以执行的程序 <i>P</i>：</p>
+<div class="eq">P = <span>CodingAgent</span>(D)</div>
+<p>第二阶段，运行程序，用它推演动作的后果：</p>
+<div class="eq">s<sub>t+1</sub> = P(s<sub>t</sub>, a<sub>t</sub>)</div>
+<p>在杯子的例子里，第一阶段要确定“桌沿在哪里，推过桌沿会怎样”。第二阶段只要做加法和比较。程序可以重复运行，也可以在真实观察与预测不符时被重新修改。</p>
+<h2>04　换一个动作，程序还算得对吗？</h2>
+<p>把杯子退回 0.70 米处。若向右推 0.20 米，它停在 0.90 米；若推 0.40 米，它就掉下去。这叫<strong>反事实推演</strong>：保持起点不变，只换动作，看结果如何变化。</p>
+<aside>更难的是：假如演示视频里杯子从来没有掉下来，模型怎么知道桌沿恰好在 1 米处？仅凭桌内的移动轨迹，许多不同的边界都能解释已有记录。需要额外的几何信息，或新的边界测试，才能把这些规则区分开。</aside>
+<p style="margin-top:20px">这也是判断一个代码世界模型是否有用的办法：给它一个没在演示里出现过的动作，检查预测是否和真实世界一致。<a href="#top">回到杯子，再试一次 ↑</a></p>
+<h2>延伸阅读</h2>
+<p><a href="https://arxiv.org/abs/2402.12275">WorldCoder</a> 从交互记录归纳 Python 规则，再用它做规划。<a href="https://arxiv.org/abs/2405.15383">Generating Code World Models with Large Language Models</a> 研究怎样通过轨迹和测试反馈搜索、修复环境程序。</p>
+<p><a href="https://arxiv.org/abs/2608.25927">Coding Agent as World Brain</a> 则把两条路线结合起来：代码负责维护事件与状态，视频模型根据粗略的场景轨迹生成高质量画面。</p>
+</main><footer><span>© 2026 Wanli Li</span><a href="../../">← Research Blog</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+const historyX=[30];
+const position=()=>historyX[historyX.length-1];
+const metres=cm=>(cm/100).toFixed(2);
+function render(message){
+  const x=position(),fallen=x>100;
+  const previous=historyX.at(-2)??x;
+  el('step').textContent='STEP '+String(historyX.length-1).padStart(2,'0');
+  el('cup').setAttribute('transform',fallen?'translate(535 191) rotate(62)':'translate('+(25+4*x)+' 83)');
+  el('ghost').setAttribute('x',25+4*previous);
+  el('ghost').setAttribute('visibility',x===previous?'hidden':'visible');
+  el('trace').textContent='x = '+metres(x)+' m　·　fallen = '+(fallen?'True':'False');
+  el('status').textContent=message;
+  el('push').disabled=fallen;
+  el('undo').disabled=historyX.length===1;
+}
+el('distance').oninput=()=>el('dist').textContent=metres(el('distance').value)+' m';
+el('push').onclick=()=>{
+  if(position()>100)return;
+  const old=position(),delta=Number(el('distance').value);
+  historyX.push(old+delta);
+  render(metres(old)+' + '+metres(delta)+' = '+metres(position())+' m。'+(position()>100?'越过桌沿，杯子掉落。退一步，换个距离试试。':position()===100?'刚好在边界上，按这里的规则还没掉落。':'杯子还在桌上。'));
+};
+el('undo').onclick=()=>{if(historyX.length>1)historyX.pop();render('回到 '+metres(position())+' m。现在可以从同一个位置尝试另一种动作。')};
+el('reset').onclick=()=>{historyX.splice(1);el('distance').value=40;el('distance').oninput();render('已恢复初始状态。再推两次，观察每次的状态变化。')};
+</script></body></html>

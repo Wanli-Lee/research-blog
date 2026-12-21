@@ -25,6 +25,7 @@ h1{font:normal clamp(44px,7vw,82px)/1.05 Georgia,serif;letter-spacing:-.05em;mar
 .kicker{color:#036957;font-weight:bold;letter-spacing:.14em}
 .story{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:34px 0 42px;border-block:1px solid #cad9d3}
 .story img{display:block;width:100%;height:auto}
+article+article .story{border-top:0}
 .story h2{font-size:clamp(22px,3vw,34px);text-wrap:balance;letter-spacing:-.025em;line-height:1.4;margin:13px 0;color:#162c35}
 .story:hover h2,.read{color:#006758}
 .story p{color:#48605e;font-size:16px}
@@ -41,6 +42,17 @@ footer{padding:25px 0 50px}
     <h1>Research Blog</h1>
     <p>Notes on multimodal models, embodied intelligence and agents.</p>
   </div>
+  <article>
+    <a class="story" href="posts/code-world-model/">
+      <img src="assets/code-world-model.svg" width="480" height="270" alt="杯子被连续推了两次，第二次越过桌沿">
+      <div>
+        <div class="metadata"><span>WORLD MODELS</span><time datetime="2026-12-21">2026.12.21</time></div>
+        <h2 lang="zh-CN">Code World Model：把世界写成一段程序</h2>
+        <p lang="zh-CN">同一只杯子，同样推两次，为什么只有第二次会掉下去？动手改一次动作，看看程序如何记住状态、推演后果。</p>
+        <span class="read" lang="zh-CN">阅读文章　→</span>
+      </div>
+    </a>
+  </article>
   <article>
     <a class="story" href="posts/pi-series/">
       <img src="assets/pi-series.svg" width="480" height="270" alt="A robot gripper moving a cup to a tray">
