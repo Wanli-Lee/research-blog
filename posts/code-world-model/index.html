@@ -7,8 +7,9 @@
 <meta name="description" content="桌上的杯子连续被推了两次。用一个可交互的 Python 示例理解 Code World Model 如何表示状态、执行动作和推演不同结果。">
 <link rel="canonical" href="https://wanli-lee.github.io/research-blog/posts/code-world-model/">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#152f32;font:17px/1.87 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}a{color:#00695c;text-underline-offset:4px}header{border-bottom:1px solid #d7dfda}header div,main,footer{width:min(760px,90%);margin:auto}header div,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header div{padding:17px 0;font-size:14px}header a{text-decoration:none}header a:last-child{font:600 19px Georgia,serif;color:inherit}main{padding:58px 0 32px}small,.num,footer{font:13px/1.6 ui-monospace,monospace;color:#46635e}.num{letter-spacing:.09em;color:#00695c;font-weight:650}h1,h2{font-family:"Songti SC",STSong,Georgia,serif;line-height:1.35;letter-spacing:-.03em}h1{font-size:clamp(32px,5.8vw,57px);margin:16px 0 24px}h1 span{display:block;font-family:Georgia,serif;font-weight:400}h2{font-size:clamp(26px,4vw,34px);margin:48px 0 18px}p{margin:0 0 18px}.intro{font-size:20px;color:#375852}figure{margin:28px 0}.lab{background:#e6f0eb;border:1px solid #c9ddd4;border-radius:14px;padding:22px}.lab svg{display:block;width:100%;height:auto}.lab svg text{font:15px ui-monospace,monospace;fill:#23554f}#cup{transition:transform .45s ease}button,input{font:inherit;cursor:pointer;accent-color:#00695c}button{background:#fff;color:#165c52;border:1px solid #acc9be;border-radius:7px;padding:7px 16px;font-size:15px;font-weight:600}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #dc7338;outline-offset:3px}#push{background:#00695c;color:white;border-color:#00695c}#distance{width:100%;margin:9px 0 18px}output{font-family:ui-monospace,monospace;color:#00695c}#status{font-size:15px;line-height:1.65;margin:14px 0 0;padding-top:12px;border-top:1px solid #bdd4ca}.buttons{display:flex;gap:8px;flex-wrap:wrap}.paths{display:grid;grid-template-columns:1fr 1fr;gap:14px}.paths div,aside{border:1px solid #d6dfdb;background:#fff;padding:20px;border-radius:10px}.paths b,.paths span{display:block}.paths span{padding:9px 0;border-bottom:1px solid #e4ebe8}.paths strong{display:block;padding-top:10px;color:#00695c}.paths b{font-family:Georgia,serif;font-size:20px}figcaption{margin:9px 0;color:#506663;font-size:14px}code{font: .92em ui-monospace,monospace}pre{overflow:auto;margin:14px 0 22px;padding:22px;border-radius:10px;background:#123437;color:#e3f6ee;font:15px/1.75 ui-monospace,monospace}pre code{font:inherit}.eq{font:italic 22px/1.8 Georgia,serif;text-align:center;padding:15px;background:#edf3f0;border-radius:8px;margin:16px 0}.eq sub{font-size:.7em}.eq span{font-style:normal}aside{border-left:4px solid #cb6536}footer{border-top:1px solid #d6dfdb;padding:23px 0 60px}#trace{font:14px/1.65 ui-monospace,monospace;overflow-wrap:anywhere;margin:14px 0 0;color:#385953}
-@media(max-width:560px){body{font-size:16px}main{padding-top:32px}.intro{font-size:18px}.paths{grid-template-columns:1fr}.lab{padding:14px}button{padding:6px 12px;font-size:14px}pre{font-size:13px;padding:15px}.lab svg text{font-size:20px}.eq{font-size:19px}.num{font-size:12px}.row{gap:6px}small{font-size:12px}h2{margin-top:36px}}@media(prefers-reduced-motion:reduce){#cup{transition:none}}
+*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#152f32;font:17px/1.87 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}a{color:#00695c;text-underline-offset:4px}header{border-bottom:1px solid #d7dfda}header div,main,footer{width:min(760px,90%);margin:auto}header div,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header div{padding:17px 0;font-size:14px}header a{text-decoration:none}header a:last-child{font:600 19px Georgia,serif;color:inherit}main{padding:58px 0 32px}small,.num,footer{font:13px/1.6 ui-monospace,monospace;color:#46635e}.num{letter-spacing:.09em;color:#00695c;font-weight:650}h1,h2{font-family:"Songti SC",STSong,Georgia,serif;line-height:1.35;letter-spacing:-.03em}h1{font-size:clamp(32px,5.8vw,57px);margin:16px 0 24px}h1 span{display:block;font-family:Georgia,serif;font-weight:400}h2{font-size:clamp(26px,4vw,34px);margin:48px 0 18px}p{margin:0 0 18px}.intro{font-size:20px;color:#375852}figure{margin:28px 0}.lab{background:#e6f0eb;border:1px solid #c9ddd4;border-radius:14px;padding:22px}.lab svg{display:block;width:100%;height:auto}.lab svg text{font:15px ui-monospace,monospace;fill:#23554f}#cup{transition:transform .45s ease}button,input{font:inherit;cursor:pointer;accent-color:#00695c}button{background:#fff;color:#165c52;border:1px solid #acc9be;border-radius:7px;padding:7px 16px;font-size:15px;font-weight:600}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #dc7338;outline-offset:3px}#push{background:#00695c;color:white;border-color:#00695c}#distance{width:100%;margin:9px 0 18px}output{font-family:ui-monospace,monospace;color:#00695c}#status{font-size:15px;line-height:1.65;margin:14px 0 0;padding-top:12px;border-top:1px solid #bdd4ca}.buttons{display:flex;gap:8px;flex-wrap:wrap}.flow h3{margin:22px 0 10px;font-size:20px}.flow pre{background:#fff;border:1px solid #d6dfd9;color:#192f32;margin:0;padding:14px 16px 20px}.flow code{display:block;width:max-content;text-align:center;margin:10px 0 0;line-height:1.65}.flow pre::before{content:"text";display:block;color:#546860;font-size:13px}figcaption{margin:9px 0;color:#506663;font-size:14px}code{font: .92em ui-monospace,monospace}pre{overflow:auto;margin:14px 0 22px;padding:22px;border-radius:10px;background:#123437;color:#e3f6ee;font:15px/1.75 ui-monospace,monospace}pre code{font:inherit}.eq{font:italic 22px/1.8 Georgia,serif;text-align:center;padding:15px;background:#edf3f0;border-radius:8px;margin:16px 0}.eq sub{font-size:.7em}.eq span{font-style:normal}aside{border-left:4px solid #cb6536}footer{border-top:1px solid #d6dfdb;padding:23px 0 60px}#trace{font:14px/1.65 ui-monospace,monospace;overflow-wrap:anywhere;margin:14px 0 0;color:#385953}
+@media(max-width:560px){body{font-size:16px}main{padding-top:32px}.intro{font-size:18px}.flow pre{font-size:clamp(12px,3.6vw,15px);padding:12px}.lab{padding:14px}button{padding:6px 12px;font-size:14px}pre{font-size:13px;padding:15px}.lab svg text{font-size:20px}.eq{font-size:19px}.num{font-size:12px}.row{gap:6px}small{font-size:12px}h2{margin-top:36px}}@media(prefers-reduced-motion:reduce){#cup{transition:none}}
+.flow{margin-bottom:22px}
 </style></head>
 <body id="top">
 <header><div><a href="../../">← Research Blog</a><a href="/">Wanli Li</a></div></header>
@@ -36,12 +37,28 @@
 </div>
 <figcaption>这是一个简化世界。杯子用一个点表示，横坐标超过 1 米就算掉落。滑块设定的是位移，画面里的下落只是状态示意。</figcaption>
 </figure>
-<h2>01　同一个问题，两种预测方式</h2>
+<h2 id="world-model">01　Code World Model 到底在做什么？</h2>
 <p>假设我们想知道杯子掉下去之后，桌面会变成什么样。一个动作条件视频模型可以根据当前画面和这次推动，直接生成后续视频。另一条路线是先写出杯子遵循的规则，执行一次动作，最后根据新状态画出杯子。</p>
-<figure class="paths">
-<div><b>Video World Model</b><span>输入当前画面与动作</span><span>视频模型预测后续画面</span><strong>看到杯子滑落的视频</strong></div>
-<div><b>Code World Model</b><span>输入当前状态与动作</span><span>程序执行 world.step(action)</span><strong>得到新状态，再按需渲染</strong></div>
-</figure>
+<div class="flow">
+<h3>Video World Model</h3>
+<pre><code>当前画面 + Action
+↓
+Video Diffusion Model
+↓
+生成杯子移动的未来视频</code></pre>
+<h3>Code World Model</h3>
+<pre><code>当前画面 / 交互轨迹 / 环境描述
+↓
+Coding Agent
+↓
+构建可执行的世界程序
+↓
+world.step(action)
+↓
+更新世界内部状态
+↓
+Render / Observation</code></pre>
+</div>
 <p>这里讨论的是<strong>可执行的 Code World Model</strong>。Coding Agent 根据演示视频、操作记录、环境描述或物理参数写出程序。之后，每次推动杯子都可以直接运行这段程序。杯子的位置存在变量里，判断是否掉落的规则写在代码里。</p>
 <h2>02　世界模型的代码长什么样？</h2>
 <p>先把桌面压缩成一条数轴。我们只追踪两个变量：<code>x</code> 表示杯子的位置，<code>fallen</code> 表示它是否已经掉落。下面的 Python 程序可以直接运行，和上面的交互示例采用相同的规则。</p>
