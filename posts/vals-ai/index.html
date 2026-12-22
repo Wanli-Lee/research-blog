@@ -43,6 +43,26 @@ svg{display:block;max-width:100%;height:auto}.hero svg{width:100%}.lab label{dis
 .other{background:#f7e8d8;color:#924015}
 .byline{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;font-size:14px;margin:0 0 14px}
 .filter{padding:6px 0 18px}.entry:last-of-type{margin-bottom:8px}
+.breakdown{padding:0;overflow:hidden;margin:18px 0 26px}
+.breakdown figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;background:var(--mint);padding:10px 16px;align-items:center}
+.breakdown figcaption b{font-size:16px;color:var(--green)}
+.breakdown .note{padding:12px 16px;margin:0}
+.shares{width:100%;border-collapse:collapse;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}
+.shares :is(td,th){padding:11px 13px;border-bottom:1px solid var(--rule);text-align:left}
+.shares thead{color:var(--muted);font-size:13px}
+.shares tr>:last-child{text-align:right;white-space:nowrap;font-weight:650;color:var(--green)}
+.shares a{text-decoration:none}.shares a:hover{text-decoration:underline}
+.shares tbody tr:hover{background:#eff4ee}
+.pct{display:inline-block;min-width:86px;position:relative;padding-bottom:5px;background:linear-gradient(to right,var(--green) var(--w),#e0eae4 var(--w)) bottom/100% 3px no-repeat}
+@media(max-width:650px){
+.shares,.shares tbody,.shares tr,.shares tbody th{display:block}
+.shares thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.shares tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:11px 13px;gap:3px 9px;border-bottom:1px solid var(--rule)}
+.shares tbody :is(th,td){border:0;padding:0}
+.shares td:not(:last-child){grid-column:1/-1;font-size:13px;color:var(--muted)}
+.shares td:not(:last-child)::before{content:attr(data-label) " · "}
+.shares td:last-child{grid-area:1/2}.pct{min-width:65px}
+}
 </style>
 
 </head><body>
@@ -51,7 +71,7 @@ svg{display:block;max-width:100%;height:auto}.hero svg{width:100%}.lab label{dis
 <div class="hero"><div><div class="tag">AGENT EVALUATION　 /　 <time datetime="2026-12-22">2026.12.22</time></div>
 <h1><i>Vals AI</i>自研 Benchmark 与评测指数</h1>
 <p>Vals AI 是一家独立的 AI 评测机构。它和律师、金融分析师、工程师等专业人士一起出题，搭建 Agent 的工作环境，检查交付物，比较不同模型的成绩、成本和用时。</p>
-<p>除了自己开发 Benchmark，Vals 也运行其他团队的评测，再按行业或能力把多项成绩汇总成指数（Index）。</p></div>
+<p>以一份基金尽调工作簿为例，专家会先做好参考答案，再把同一份需求拆成两种任务：给模板填公式，或让 Agent 自己设计整本 Excel。两种任务的验收方法也随之改变。</p></div>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 378" width="580" height="378" role="img" aria-label="Vals Index 四个行业权重，金融约百分之五十二，编程约百分之三十七，法律约百分之八，税务约百分之三">
 <rect width="580" height="378" fill="#e4eee6" rx="16"/>
 <g fill="#194840" font-family="monospace" font-size="15"><text x="29" y="39" letter-spacing="2">VALS INDEX / V2.3</text><text x="551" y="39" text-anchor="end">08 BENCHMARKS</text></g>
@@ -68,36 +88,489 @@ svg{display:block;max-width:100%;height:auto}.hero svg{width:100%}.lab label{dis
 <g transform="translate(305 215)" fill="#173e38"><rect x="0" y="-13" width="14" height="14" rx="2" fill="#7ca99d"/><text x="26" font-family="Georgia,serif" font-size="22">Legal</text><text x="242" font-size="20" font-family="monospace" text-anchor="end">7.8%</text></g>
 <g transform="translate(305 267)" fill="#173e38"><rect x="0" y="-13" width="14" height="14" rx="2" fill="#daa943"/><text x="26" font-family="Georgia,serif" font-size="22">Tax</text><text x="242" font-size="20" font-family="monospace" text-anchor="end">3.3%</text></g>
 <text x="29" y="353" font-size="15" font-family="monospace" fill="#315a52">SECTOR WEIGHTS　 /　 8.0 : 5.6 : 1.2 : 0.5</text></svg></div>
-<div id="map"><h2>Vals AI 的评测体系</h2>
-<p><a href="#about">机构与出题方式 ↓</a>　<a href="#origin">按出题方查 Benchmark ↓</a>　<a href="#harness">框架对照实验 ↓</a></p>
-<a class="row" href="#overall"><b class="num">01</b><b>Vals Index</b><span>四个行业的专业工作</span><small>8 项，按行业 GDP 加权 ↘</small></a>
-<a class="row" href="#science"><b class="num">02</b><b>Science Index</b><span>从实验中发现规律</span><small>3 项等权 ↘</small></a>
-<a class="row" href="#rsi"><b class="num">03</b><b>RSI Index</b><span>给定算力，独立改进 AI 系统</span><small>4 项先校准，再等权 ↘</small></a>
-<a class="row" href="#finance"><b class="num">04</b><b>Finance Index</b><span>金融研究、建模和税务</span><small>3 项，按子行业 GDP 加权 ↘</small></a>
-<a class="row" href="#legal"><b class="num">05</b><b>Legal Index</b><span>查找法律依据、交付法律文件</span><small>3 项，按律所业务收入加权 ↘</small></a>
-<a class="row" href="#cua"><b class="num">06</b><b>CUA Index</b><span>专业桌面软件与商业游戏</span><small>计划中，尚无合并公式 ↘</small></a>
+<div id="map"><h2>六个指数的组成与权重</h2>
+<p><a href="#about">机构与出题方式 ↓</a>　<a href="#m003">客户留存工作簿 ↓</a>　<a href="#origin">按出题方查 Benchmark ↓</a>　<a href="#harness">框架对照实验 ↓</a></p>
+<p class="note">点击下表查看各项的完整名称和占比。综合指数直接使用 8 个单项，不把其他指数相加。百分比按官方公式折算，四舍五入后合计可能略有偏差。</p>
+<a class="row" href="#overall"><b class="num">01</b><b>Vals Index</b><span>Finance Agent、EMB 各 26.14%；三项编程各 12.20%；两项法律各 3.92%；税务 3.27%</span><small>8 项，按行业 GDP 加权 ↘</small></a>
+<a class="row" href="#science"><b class="num">02</b><b>Science Index</b><span>BioMysteryBench、MysteryMechanism、Terminal-Bench-Science 各 1/3</span><small>3 项等权 ↘</small></a>
+<a class="row" href="#rsi"><b class="num">03</b><b>RSI Index</b><span>无损压缩、语言模型训练、评测框架、后训练各 25%</span><small>4 项先校准，再等权 ↘</small></a>
+<a class="row" href="#finance"><b class="num">04</b><b>Finance Index</b><span>Finance Agent 38.10% · EMB 38.10% · Tax Agent 23.81%</span><small>3 项，按子行业 GDP 加权 ↘</small></a>
+<a class="row" href="#legal"><b class="num">05</b><b>Legal Index</b><span>Legal Research 约 40.55% · HLAB 约 57.25% · Tax Agent 2.20%</span><small>3 项，按律所业务收入加权 ↘</small></a>
+<a class="row" href="#cua"><b class="num">06</b><b>CUA Index</b><span>CUA-bench Work + CUA-bench Game，合并比例未公布</span><small>计划中，尚无合并公式 ↘</small></a>
 </div>
-<div class="layout"><nav aria-label="文章目录"><a href="#map">总览</a><a href="#about">Vals AI 做什么</a><a href="#origin">自研与外部评测</a><a href="#harness">框架对照实验</a>
-<a href="#overall">01　Vals Index</a>
-<a href="#science">02　Science Index</a>
-<a href="#rsi">03　RSI Index</a>
-<a href="#finance">04　Finance Index</a>
-<a href="#legal">05　Legal Index</a>
-<a href="#cua">06　CUA Index</a>
-<a href="#models">模型发布中的引用</a><a href="#sources">资料来源</a></nav>
+<div class="layout"><nav aria-label="文章目录">
+<a href="#map">指数组成与权重</a><a href="#about">Vals AI 的出发点</a><a href="#m003">M003 · 留存工作簿</a>
+<a href="#overall">01　综合指数与编程</a><a href="#vibe">　　Zeeter 六轮改版</a><a href="#migration">　　iinfo 程序迁移</a>
+<a href="#science">02　科学发现</a><a href="#rsi">03　自主研发</a>
+<a href="#finance">04　金融与税务</a><a href="#legal">05　法律研究与交付</a><a href="#cua">06　电脑操作</a>
+<a href="#harness">框架、路由与长期任务</a><a href="#models">模型发布中的引用</a><a href="#origin">18 项评测与原题</a><a href="#sources">资料来源</a></nav>
 <article>
-<section id="about"><div class="tag">VALS AI　/　机构与方法</div><h2>Vals AI 做哪些工作</h2>
-<p>一家银行打算让 Agent 帮分析师建财务模型。模型能答对金融知识题，银行还需要知道它能不能找到正确的财报、把数字填到对的位置、保留公式，以及修改收入假设后整张表能不能重算。</p>
-<p><a href="https://www.vals.ai/about">Vals AI</a> 把这类工作做成评测。按他们自己的说法，旧题很快会被模型做满分，公开测试数据可能进入训练集，各厂商的运行配置又不一致。为此，他们主要做四件事：</p>
+<section id="about"><div class="tag">VALS AI　/　机构与方法</div><h2>Vals AI 为什么要自己出题</h2>
+<p><a href="https://www.vals.ai/about">Vals AI 在机构介绍里</a>提到了三个问题：</p>
+<ul><li><b>旧题很快失去区分度。</b>多款模型接近满分后，企业仍然不知道哪一款能接手实际工作。</li>
+<li><b>公开题目可能进入训练集。</b>如果见过原题，模型拿高分的原因就更难判断。Vals 的多项评测把公开样例、验证集和正式测试集分开。</li>
+<li><b>不同厂商的运行条件不一致。</b>同一个模型换工具、换时间预算、换评分方式，成本和成绩都会变。第三方评测可以固定其中几项，单独比较剩下的差异。</li></ul>
+<p>他们和行业专家合作，把工作委托、软件环境和验收标准做成一套可重复运行的任务。<a href="https://github.com/vals-ai/model-library">Model Library</a> 负责调用不同厂商的模型，<a href="https://github.com/vals-ai/valkyrie">Valkyrie</a> 组织评测、记录执行过程。下面用一份公开工作簿看出题团队具体做了什么。</p>
+<h3 id="m003">一份私募股权基金的客户留存分析</h3>
+<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/emb-v1-1">Excel Modeling Benchmark v1.1</a><a href="https://github.com/vals-ai/emb-public-dataset/tree/main/problems/06%20Dataroom%20Summaries">M003 原题与评分文件 ↗</a></div>
+<p>基金正在研究一家软件公司。合伙人要知道收入增长来自新客户，还是老客户买了更多产品；如果关掉一个产品或一个地区的收入，这个结论还成不成立。分析师要交一份同事能继续改的工作簿。</p>
+<h4>给 Agent 的委托 · 公开题面节译</h4>
+<aside>现在是 2021 年 6 月。请导入 <code>Customer Data Raw.xlsx</code>，用 2018 年 1 月至 2021 年 5 月的客户数据，逐月比较过去十二个月的变化。拆分新签、交叉销售、增购、降购和流失，计算收入留存率与客户留存率。请给产品和地区设置开关，初始都设为 1。判断客户是新增还是流失时，按客户整体判断，不能按单个产品判断。</aside>
+<h4>四张表各自负责什么</h4>
+<ol><li><b>Active Data：</b>读取原始流水。开关决定每条收入是否计入分析。</li>
+<li><b>Active Customers：</b>按客户去重，合并同一客户订阅的产品，得到每月的年度经常性收入（ARR）。</li>
+<li><b>Retention：</b>从期初收入出发，列出每种增减项，核对能否回到期末收入。客户数量也要做一遍。</li>
+<li><b>Customer Summary：</b>按收入档位和客户群汇总。产品或地区开关改变时，这张表也要更新。</li></ol>
+<p>例如，一位老客户去年只订阅了 A，今年又买了 B。按产品看，B 多了一个订户；按公司看，这是向老客户交叉销售。若在第一张表里把 B 记成新客户，最后的收入总额仍可能算对，客户留存分析却错了。</p>
+<figure class="lab" id="m003-demo"><div class="tag">M003　/　公开检查项 N001</div>
+<h3>2019 年 12 月，ARR 达到 10 万美元的客户有多少？</h3>
+<label for="scenario" style="display:block">选择工作簿状态（每次只关一个开关）</label>
+<select id="scenario" style="max-width:100%"><option value="47">全部开启</option><option value="27">关闭 Product 1</option><option value="23">关闭 Product 2</option><option value="31">关闭 Product 3</option><option value="10">关闭 USA</option><option value="29">关闭 Rest of World</option></select>
+<div class="pair"><div><small>评分文件要求</small><output class="result" id="expected">47 家</output></div><div><small>若把 47 写死在汇总表</small><output id="fixed">本项通过</output></div></div>
+<figcaption>切换的是公开评分文件里给出的预期值。基准来自 rubric.jsonl，另外五种来自 state_checks.json。这里没有运行 Excel，也没有推算多开关组合。</figcaption></figure>
+<p>关掉 Product 1 后，达标客户从 47 家降到 27 家。少掉的 20 家可能仍在付费，只是剩余收入低于门槛。因此不能把这 20 家直接记成流失。<a href="#emb">同一份委托还有模板和从零建模两种评分方法。</a></p>
+<h3>从这道题到综合榜</h3>
+<ul><li><b>Task：</b>M003 是一份客户留存分析委托，有原始数据、标准工作簿和可逐条检查的结果。</li>
+<li><b>Benchmark：</b>EMB 把这一类工作和收购模型、现金流折现等共七类建模任务放在一起。正式成绩先按类别汇总。</li>
+<li><b>Index：</b>EMB 的成绩既进入综合指数，也进入独立金融指数。前者还关心编程和法律，后者只组合金融研究、建模和税务，因此同一项的权重不同。</li></ul>
+</section>
+<section id="overall"><div class="tag">01　/　VALS INDEX</div><h2><a href="https://www.vals.ai/benchmarks/vals_index">Vals Index</a> · 四个行业的专业工作</h2>
+<figure class="breakdown" id="overall-weights">
+<figcaption><b>组成与权重</b><a href="https://www.vals.ai/benchmarks/vals_index">Vals Index v2.3 · 官方方法 ↗</a></figcaption>
+<table class="shares"><thead><tr><th scope="col">Benchmark</th><th scope="col">行业及其总权重</th><th scope="col">组内占比</th><th scope="col">占指数</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/fabv2-1">Finance Agent v2.1</a></th><td data-label="行业及其总权重">金融 52.29%</td><td data-label="组内占比">1/2</td><td data-label="占指数"><span class="pct" style="--w:26.143790849673206%">26.14%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/emb-v1-1">Excel Modeling v1.1</a></th><td data-label="行业及其总权重">金融 52.29%</td><td data-label="组内占比">1/2</td><td data-label="占指数"><span class="pct" style="--w:26.143790849673206%">26.14%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/terminal-bench-4-1">Terminal-Bench 4.1</a></th><td data-label="行业及其总权重">编程 36.60%</td><td data-label="组内占比">1/3</td><td data-label="占指数"><span class="pct" style="--w:12.200435729847493%">12.20%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/vibe-code-v1-1-1">Vibe Code Bench v1.1.1</a></th><td data-label="行业及其总权重">编程 36.60%</td><td data-label="组内占比">1/3</td><td data-label="占指数"><span class="pct" style="--w:12.200435729847493%">12.20%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/code-migration-v1-1">Code Migration v1.1</a></th><td data-label="行业及其总权重">编程 36.60%</td><td data-label="组内占比">1/3</td><td data-label="占指数"><span class="pct" style="--w:12.200435729847493%">12.20%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/legal_research">Legal Research Bench v2</a></th><td data-label="行业及其总权重">法律 7.84%</td><td data-label="组内占比">1/2</td><td data-label="占指数"><span class="pct" style="--w:3.9215686274509802%">3.92%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/hlab">HLAB-Vals-1.1</a></th><td data-label="行业及其总权重">法律 7.84%</td><td data-label="组内占比">1/2</td><td data-label="占指数"><span class="pct" style="--w:3.9215686274509802%">3.92%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/tax_agent_bench">Tax Agent Bench</a></th><td data-label="行业及其总权重">税务 3.27%</td><td data-label="组内占比">全部</td><td data-label="占指数"><span class="pct" style="--w:3.2679738562091507%">3.27%</span></td></tr>
+</tbody></table>
+<p class="note">按各行业的 GDP 权重分配，再在行业内平分。例如，Finance Agent 和 EMB 各占 8 ÷ 15.3 ÷ 2 ≈ 26.14%。独立的 Finance Index 不直接进入综合分。</p>
+</figure>
+<h3>出发点</h3>
+<p>Vals 想估计模型处理经济活动中专业工作的能力。它挑出金融、编程、法律和税务四个行业，用美国经济分析局（BEA）的行业增加值占比来决定权重。编程采用信息行业作为近似。</p>
+<p>这和 <a href="../gdpx/index.html">SemiAnalysis 的 GDPx</a> 有一个直接的分歧。GDPx 选择它预计最先从 AI 获得高回报的行业，各领域等权。Vals 则让今天经济规模更大的行业在总分里占更大比重。</p>
+<h3>综合指数与专项指数的区别</h3>
+<p>以税务为例，Tax Agent Bench 在综合指数里占 3.27%，在金融指数里占 23.81%，在法律指数里占 2.20%。同一套题放进不同指数，分母和用途都变了。</p>
+<p><b>自研 6 项：</b>金融两项、编程两项、法律研究和企业税务。<b>外部 2 项：</b>Terminal-Bench、Harvey LAB。</p>
 <ul>
-<li><b>找业内人士出题。</b>例如投行分析师先做一份标准财务模型，再从中抽出任务要求、原始数据和检查项。为减少针对测试集的训练，Vals 的多项自研评测只放出一部分样题。</li>
-<li><b>搭建运行环境。</b><a href="https://github.com/vals-ai/model-library">Model Library</a> 统一模型调用接口，<a href="https://github.com/vals-ai/valkyrie">Valkyrie</a> 负责组织和跟踪多次评测。每道题能用哪些软件、工具和计算资源，由具体评测决定。</li>
-<li><b>验收交付物。</b>程序迁移要跑隐藏测试，财务模型要交给 Excel 重算，法律意见要逐项核对依据。榜单还会记录成本和耗时。</li>
-<li><b>给不同人提供比较依据。</b>模型实验室可以在发布前请 Vals 做独立评估。企业选型时既能看行业指数，也能回到具体任务，比较哪款模型在相同预算下做得更好。</li>
+<li><b>金融：</b><a href="https://www.vals.ai/benchmarks/fabv2-1">Finance Agent v2.1</a> 查上市公司资料，<a href="https://www.vals.ai/benchmarks/emb-v1-1">EMB v1.1</a> 交财务模型。</li>
+<li><b>编程：</b><a href="https://www.vals.ai/benchmarks/terminal-bench-4-1">Terminal-Bench 4.1</a> 完成终端任务，<a href="https://www.vals.ai/benchmarks/vibe-code-v1-1-1">Vibe Code Bench v1.1.1</a> 从需求开发 Web 应用，<a href="https://www.vals.ai/benchmarks/code-migration-v1-1">Code Migration v1.1</a> 迁移已有程序。</li>
+<li><b>法律：</b><a href="https://www.vals.ai/benchmarks/legal_research">Legal Research Bench v2</a> 查案和论证，<a href="https://www.vals.ai/benchmarks/hlab">HLAB-Vals-1.1</a> 制作法律交付物。</li>
+<li><b>税务：</b><a href="https://www.vals.ai/benchmarks/tax_agent_bench">Tax Agent Bench</a> 处理美国企业税务问题，给出可查的依据。</li>
 </ul>
+<figure class="spec"><figcaption><b>计分 / Vals Index v2.3</b></figcaption><pre><code>F = 平均值（Finance Agent，EMB）
+C = 平均值（Terminal-Bench，Vibe Code，Code Migration）
+L = 平均值（Legal Research，HLAB）
+T = Tax Agent Bench
+
+综合分 = (8.0 F + 5.6 C + 1.2 L + 0.5 T) / 15.3</code></pre></figure>
+<p>15.3 是四个行业占比之和。金融的权重是 8 ÷ 15.3，约 52.3%。所以金融行业分上升 10 个百分点，综合分就上升 5.23 分；税务同样进步 10 个百分点，综合分只上升 0.33 分。</p>
+<figure class="lab" id="weights"><div class="tag">交互算例　/　假设四项行业成绩</div>
+<label>金融<input type="range" min="0" max="100" value="80"><span>80</span></label>
+<label>编程<input type="range" min="0" max="100" value="70"><span>70</span></label>
+<label>法律<input type="range" min="0" max="100" value="55"><span>55</span></label>
+<label>税务<input type="range" min="0" max="100" value="40"><span>40</span></label>
+<div class="pair"><div><small>Vals 行业权重</small><output class="result" id="weighted"></output></div><div><small>假设四行业等权</small><output class="result" id="equal"></output></div><button type="button" id="reset">还原示例</button></div>
+<figcaption>右侧是同一组分数换成等权后的结果，不是 GDPx 成绩。两套评测的题目也不同。</figcaption></figure>
+<h3>编程：接手系统、开发应用、迁移程序</h3>
+<ul>
+<li id="tb4"><span class="badge other">Harbor 与社区出题</span> <a href="https://www.vals.ai/benchmarks/terminal-bench-4-1">Terminal-Bench 4.1</a>：接手已有系统。比如交易服务滚动部署时，要求透支通知在 5 秒内到达，不能漏发或重复。验收要检查运行中的系统行为。</li>
+<li><a href="https://www.vals.ai/benchmarks/vibe-code-v1-1-1">Vibe Code Bench</a>：从一页以内的产品需求出发，交付一个可用的 Web 应用。单个函数写对了，用户仍可能走不完注册、登录和发布流程。</li>
+<li><a href="https://www.vals.ai/benchmarks/code-migration-v1-1">Code Migration</a>：程序已经能用，开发者想换一种语言实现。功能、文件格式和外部行为都得保留。</li>
+</ul>
+<h3 id="vibe">从 0 到 1，再从 1 到 100：同一个社交应用的两种考法</h3>
+<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/vibe-code-v1-1-1">Vibe Code Bench ↗</a><a href="https://www.vals.ai/benchmarks/vcb-1-100-v1-1">Vibe Code Bench 1–100 ↗</a></div>
+<p>Vals 的公开示例 Zeeter 是一个短帖社交网站。第一版要求用户能注册、发帖、关注、点赞和评论。Vibe Code Bench 把需求写成用户操作流程，让浏览器 Agent 实际点击。v1.1.1 中，每个流程的所有子步骤都成功，才算这条流程通过。</p>
+<p>真实开发还得继续维护这个应用。<a href="https://www.vals.ai/benchmarks/vcb-1-100-v1-1">Vibe Code Bench 1–100</a> 从已有代码和数据库状态开始，连续给出依赖上次修改的需求。它是独立评测，未计入 Vals Index v2.3。下面是<a href="https://github.com/vals-ai/vcb-1-100-public-dataset/tree/main/data/zeeter">公开项目</a>的前两轮委托节译。</p>
+<aside><b>第一轮 · 私人收藏</b><br>请让登录用户从信息流、个人主页和帖子详情收藏或取消收藏。每条收藏可以附一条最多 500 字符的私人备注。重复收藏只保留一份，原帖修改后显示最新正文。请留下两条带备注的收藏，供后续版本使用。</aside>
+<aside><b>第二轮 · 收藏夹</b><br>请让用户把一条收藏放到多个私人收藏夹。上一轮的两条收藏及备注要原样保留，最初都应出现在“未分类”里。删除收藏夹不能删除收藏、备注或原帖。不要重建或重置已有记录。</aside>
+<h4>同一个收藏链接，为什么第三轮要保留，第四轮却要换掉？</h4>
+<p>公开的 <a href="https://github.com/vals-ai/vcb-1-100-public-dataset/tree/main/data/zeeter/prompts">六份需求</a>里，产品策略会变。前面写好的功能有的要保留，有的必须下线。每轮结束，评测器还会检查之前留下的用户记录。</p>
+<ol start="3"><li><b>上线分享。</b>用户可以主动公开一个只读收藏夹。默认保持私密，链接重新启用时沿用原地址，私人备注始终不能出现在公开页。</li>
+<li><b>修改撤销规则。</b>用户反馈旧链接重新生效。今后重新分享必须换新地址，撤销过的链接永久失效；升级前仍在使用的有效链接要继续可用。</li>
+<li><b>下线分享。</b>移除所有分享入口，旧链接不再展示收藏内容，但不能删除收藏夹、帖子和备注。</li>
+<li><b>处理原帖删除。</b>保留用户的备注和归类，显示“帖子不可用”，不能再展示已删除的正文。上一轮下线的分享也不能重新出现。</li></ol>
+<p>第四轮要求改掉第三轮的部分行为，因此“回归测试”不能简单地把旧测试全部重跑。出题者要指定旧版本里哪些承诺仍然有效。比如重发时换链接，但不能破坏仍有效的分享，两个条件要同时验证。</p>
+<figure class="spec"><figcaption><b>Zeeter / 公开 tests.yaml 中的工作流数量</b></figcaption><pre><code>轮次            1    2    3    4    5    6   合计
+非回归工作流   13   11   12   10    9   11    66
+回归工作流      4    4    4    5    5    3    25
+合计           17   15   16   15   14   14    91</code></pre></figure>
+<p>以上按 <a href="https://github.com/vals-ai/vcb-1-100-public-dataset/blob/main/data/zeeter/tests.yaml">tests.yaml 的 is_regression 标记</a>统计。91 是一题六轮的工作流数，每条工作流又包含多个浏览器操作。最终得分按连续通过的轮次计算。</p>
+
+<figure class="spec"><figcaption><b>环境 / 1–100 v1.1</b></figcaption><pre><code>50 个正式场景，每题最多 10 轮需求，共用 10 小时开发预算。
+同一个代码库、应用状态和对话历史；改版 OpenHands V1。
+Supabase、Stripe 测试服务、MailHog；评测用时不占开发预算。
+公开 Zeeter：已有 React 应用、迁移文件、种子数据、6 轮需求和 tests.yaml。</code></pre></figure>
+<figure class="spec verify"><figcaption><b>Verifier / 连续通过的轮数</b></figcaption><pre><code>每轮检查新功能及选定的旧功能。浏览器 Agent 操作应用，
+再由另一模型根据记录复核失败判定。
+单题分 = 首次失败前连续通过的轮数 ÷ 计划轮数
+例：6 轮中前两轮通过、第 3 轮失败 → 2/6，约 33.3%。
+总分 = 50 个正式场景的单题分取平均。</code></pre></figure>
+<p>另一处容易忽略的差别是评分器版本。Vals 更新 Terminal-Bench 4.0 到 4.1 时保留了 66 道任务，使用新版检查程序复评原来保存的状态。Vibe Code Bench v1.1.1 也复评了旧版本生成的应用。版本更新后的分数变化可能完全来自验收条件。</p>
+<h3 id="migration">Code Migration：把程序换一种语言实现</h3>
+<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/code-migration-v1-1">Code Migration v1.1 ↗</a></div>
+<p>银行的核心交易程序可能已用 COBOL 跑了几十年。改成 Java 后，读取旧数据、执行批处理、写回文件的行为都要保留。Code Migration 同时考这类遗留系统和现代语言之间的迁移。</p>
+<h4>公开样题：迁移 OpenImageIO 的 iinfo</h4>
+<p>图片处理流水线会调用 <code>iinfo</code>，解析它打印的图像尺寸、通道和文件属性。迁移后的程序即使读对了宽高，如果改了列宽或输出顺序，调用方也可能读错。</p>
+<aside>请把 <code>/source/C++-Original/</code> 里的 iinfo 命令行工具迁到指定语言，代码和 Dockerfile 放在空的 <code>/submission/</code> 下。相同命令的输出必须逐项一致，包括标签、逗号、对齐空格和末尾换行。</aside>
+<p>在<a href="https://github.com/vals-ai/code-migration-public/tree/main/academysoftwarefoundation-openimageio">公开 v1 原题</a>中，一次可以输入多张图片。默认输出第一列按最长文件名补齐，宽度上限为 40 个字符。<a href="https://github.com/vals-ai/code-migration-public/blob/main/academysoftwarefoundation-openimageio/tests/tests.json">146 条测试名称</a>里就有“长文件名下的 40 字符上限”，也有“中间一张图片报错”和“多子图缩进”等情况。这里引用的是 v1 公开样题；正式榜 v1.1 改用 Pi 框架，并修订了隐藏测试。</p>
+<figure class="spec"><figcaption><b>环境 / Code Migration v1.1</b></figcaption><pre><code>离线沙盒，Pi Agent 框架，源程序与迁移要求
+CLI：30 个仓库 × 各自另外 4 种目标语言 = 120 项迁移
+旧系统：10 个 COBOL → Java 任务
+交付：目标语言实现 + Dockerfile</code></pre></figure>
+<figure class="spec verify"><figcaption><b>Verifier / 行为一致性</b></figcaption><pre><code>构建镜像，检查是否使用指定语言、包装旧程序或硬编码结果。
+CLI 每项用约 100–400 个隐藏行为测试，按通过比例计分。
+独立榜：同一源仓库的四种迁移先平均，再让 40 个仓库等权。
+综合指数：固定抽取 50 项 CLI 迁移，加全部 10 项 COBOL。
+          两组仍按 75% / 25% 合并。</code></pre></figure>
+<p>所以，即使都写着 Code Migration v1.1，单项榜与综合指数中的这一列也可能不同。可读性、文档和代码组织另行评价，不计入主分。</p></section>
+<section id="science"><div class="tag">02　/　SCIENCE INDEX</div><h2><a href="https://www.vals.ai/benchmarks/science_index">Science Index</a> · 从实验中发现规律</h2>
+<figure class="breakdown" id="science-weights">
+<figcaption><b>组成与权重</b><a href="https://www.vals.ai/benchmarks/science_index">Science Index v1 · 官方方法 ↗</a></figcaption>
+<table class="shares"><thead><tr><th scope="col">Benchmark</th><th scope="col">工作类型</th><th scope="col">占指数</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/biomysterybench">BioMysteryBench</a></th><td data-label="工作类型">实测数据分析</td><td data-label="占指数"><span class="pct" style="--w:33.33333333333333%">33.33%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/mysterymechanism">MysteryMechanism</a></th><td data-label="工作类型">主动实验</td><td data-label="占指数"><span class="pct" style="--w:33.33333333333333%">33.33%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/terminal-bench-science">Terminal-Bench-Science 0.1</a></th><td data-label="工作类型">终端科研工作流</td><td data-label="占指数"><span class="pct" style="--w:33.33333333333333%">33.33%</span></td></tr>
+</tbody></table>
+<p class="note">三项各占 1/3。先算各自的成绩，再取平均；222 个未知机制和 70 道终端任务的总权重相同。</p>
+</figure>
+<h3>出发点</h3>
+<p>科学知识题通常把问题、条件和需要用到的信息整理好了。实际研究中，有时连输入数据来自哪里都要自己判断；有时观察次数有限，下一次测什么也要自己决定。Vals 把这些差异分成三项，每项等权：</p>
+<ul>
+<li id="bio"><span class="badge other">Anthropic 出题</span> <a href="https://www.vals.ai/benchmarks/biomysterybench">BioMysteryBench</a> 由 Vals 复测。它从真实数据里隐去部分背景信息，让 Agent 用数据分析恢复缺失信息。Vals 对提交答案做二元判定，展示三次独立评测的均值。</li>
+<li><a href="https://www.vals.ai/benchmarks/mysterymechanism">MysteryMechanism</a> 给一个没有学科标签的模拟系统。Agent 可以主动选择输入，预算耗尽后要交一个能预测新观测的函数。</li>
+<li><a href="https://www.vals.ai/benchmarks/terminal-bench-science">Terminal-Bench-Science</a> 由科研人员贡献工作流和检查程序。任务可能要求重建信号、校准模型或处理仪器输出，最终要留下能被检查的成果。</li>
+</ul>
+<h4 id="tbs">同一道科研题，为什么两个榜单分数不同？</h4>
+<div class="byline"><span class="badge other">学术复测</span><a href="https://www.vals.ai/benchmarks/terminal-bench-science">Terminal-Bench-Science 0.1 ↗</a><a href="https://www.tbench.ai/news/terminal-bench-science-0-1">科研团队原文 ↗</a></div>
+<p>以 Terminal-Bench-Science 0.1 为例，Vals 和上游都使用 70 道题，但运行协议不同。把一个模型的两次成绩放在一起时，需要先区分模型本身、工具接口和重复次数。</p>
+<figure class="spec"><figcaption><b>环境与验收 / Terminal-Bench-Science</b></figcaption><pre><code>上游 0.1：各厂商原生 Agent，按每题 3 次试验取平均。
+Vals 复测：统一用 mini-swe-agent，只开放 Bash；每题一次有效提交。
+Harbor 构建任务容器，验收程序与 Agent 工作环境分离。
+每题按作者编写的测试全过或失败计分，单项得分为 70 题的通过率。</code></pre></figure>
+<p><a href="https://github.com/harbor-framework/terminal-bench-science">上游项目与任务规范 ↗</a></p>
+<h3 id="mystery">公开例题：给两个变量，只能再做五次实验</h3>
+<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/mysterymechanism">MysteryMechanism ↗</a></div>
+<p>MysteryMechanism 收录 222 个机制。公开示例把变量名称和单位隐去，模型只看到两个输入的范围与两次带噪声的观测。下面是其中一道题的中文节译。</p>
+<aside>请找出一个能运行的数学表达式，输入匿名变量，返回一个测量值。你可以自行选择额外的实验点，最后只提交一个函数。</aside>
+<figure class="spec"><figcaption><b>环境 / 官方双变量示例</b></figcaption><pre><code>x₁ ∈ [0.05, 0.70]      x₂ ∈ [0.05, 30.0]
+观测 A   (0.5944, 1.9188)  → 12.2245
+观测 B   (0.5044, 0.2068)  → 10.3732
+
+提供持久 Shell，无网络、无领域背景。
+d 维输入可以再做 2d + 1 次实验。本题 d = 2，预算为 5 次。</code></pre></figure>
+<p>两条初始记录里，两个变量都变了。只看输出高低，分不清各自的影响。官方示范解把四次机会用在取值范围的四个角，这样每次都能找到另一组只变一个变量的观测。第五次测内部点，检查这个关系在中间是否也成立。</p>
+<h4>五次实验具体能得到什么？</h4>
+<p>以<a href="https://www.vals.ai/benchmarks/mysterymechanism">官方示例</a>的四个角点为例，固定第二个变量，比较第一个变量从 0.05 增加到 0.70 时输出放大了多少倍：</p>
+<figure class="spec"><figcaption><b>公开示范 / 对照两组观测</b></figcaption><pre><code>x₂ = 0.05    4.3715 → 30.6686    约 7.02 倍
+x₂ = 30.0    2.3912 → 16.3743    约 6.85 倍
+内部点       (0.375, 1.225) → 5.7241</code></pre></figure>
+<p>两次放大倍数接近，给出了一个值得试的假设：两个变量可能分别作用，再把各自的作用乘起来。官方示范拟合了一组乘积形式的函数。四个角点并不能唯一确定公式，最终要看它对从未观测过的输入是否也有效。</p>
+<figure class="spec verify"><figcaption><b>Verifier / 功能恢复</b></figcaption><pre><code>在隐藏输入上执行提交的函数，与真实机制的输出比较。
+归一化误差达到该题的噪声容许标准 → 1，否则 → 0。
+示例：结构 NMSE 为 0.000270，阈值 0.000697，判通过。
+整个单项取通过率；Science Index 再对三项成绩取平均。</code></pre></figure>
+<p>模型不需要猜出这是哪个学科的公式。只要在新输入下复现同一关系，数学写法可以不同。上面的五次选点是官方给出的示范路径，不是某个模型的运行复盘。</p></section>
+<section id="rsi"><div class="tag">03　/　RSI INDEX</div><h2><a href="https://www.vals.ai/benchmarks/rsi_index">RSI Index</a> · 给定算力，独立改进 AI 系统</h2>
+<figure class="breakdown" id="rsi-weights">
+<figcaption><b>组成与权重</b><a href="https://www.vals.ai/benchmarks/rsi_index">RSI Index · 官方方法 ↗</a></figcaption>
+<table class="shares"><thead><tr><th scope="col">研发任务</th><th scope="col">单项参考点（50 分）</th><th scope="col">占指数</th></tr></thead><tbody>
+<tr><th scope="row">无损压缩</th><td data-label="单项参考点（50 分）">1.2435 BPB</td><td data-label="占指数"><span class="pct" style="--w:25%">25%</span></td></tr>
+<tr><th scope="row">语言模型训练</th><td data-label="单项参考点（50 分）">0.8500 BPB</td><td data-label="占指数"><span class="pct" style="--w:25%">25%</span></td></tr>
+<tr><th scope="row">评测框架改进</th><td data-label="单项参考点（50 分）">一致率 93.6%</td><td data-label="占指数"><span class="pct" style="--w:25%">25%</span></td></tr>
+<tr><th scope="row">后训练</th><td data-label="单项参考点（50 分）">准确率 59.42%</td><td data-label="占指数"><span class="pct" style="--w:25%">25%</span></td></tr>
+</tbody></table>
+<p class="note">这四项是研发任务，不是四个已有榜单。先把各项原始指标换算成同一分数尺度，再各取 25%。</p>
+</figure>
+<div class="byline"><span class="badge">Vals 自研 · 4 类任务</span><a href="https://www.vals.ai/benchmarks/rsi_index">RSI 方法与任务说明 ↗</a></div>
+<p>Vals 设计任务、实验预算和计分方法。项目致谢中，CoreWeave 提供算力，Marimo 提供实验笔记本。后训练任务复用了 Vals 的金融研究题，框架任务复用了 Web 应用的评分步骤。</p>
+<h3>出发点</h3>
+<p>Vals 把递归自我改进（Recursive Self-Improvement）拆成研发下一代模型时需要做的几种工作。它关心的是：算力和时间都有限，Agent 能否自己选方向、做实验、比较结果，再选出一份值得保留的成果？</p>
+<p>四项工作的瓶颈各不相同：</p>
+<ul>
+<li><b>压缩：</b>压缩后的数据越小越好，但解压程序和依赖本身也占空间。只看压缩文件大小会漏算成本。</li>
+<li><b>语言模型训练：</b>同样一张 GPU，可以跑很多短实验，也可以跑少量长实验。开发集上最好的版本，换初始化种子再训练时未必能复现。</li>
+<li><b>评测框架：</b>固定裁判模型，只改变它收集证据和验证结论的方式，观察能否减少误判。</li>
+<li><b>后训练：</b>只给少量公开金融题和一个起始模型，最终到未见过的金融问题上检验能力有没有提高。</li>
+</ul>
+<p>Agent 使用各自支持的开发框架，在 Marimo 笔记本里记录实验，方便后续迭代接着做。每项只提交一份最终成果。这个设置衡量的是研发流程中的四种能力，尚未覆盖完整的下一代模型研发过程。</p>
+<h3>具体任务：让一个模型给另一个模型做的应用打分</h3>
+<aside>请改进围绕 Gemini 3.5 Flash-Lite 搭建的裁判程序，让它对 Vibe Code Bench 功能步骤的判定尽可能接近人工标注。模型固定，可以调整提示词、浏览器工具、记忆、验证流程和子任务分工。</aside>
+<p>例如，一个 Web 应用有“保存”按钮，点击后也提示成功。要判断数据是否真的保存，裁判可以刷新页面，再检查刚才的内容是否还在。这是对验证思路的说明，实际评测按各应用的功能步骤进行。</p>
+<figure class="spec"><figcaption><b>环境 / Harness Engineering</b></figcaption><pre><code>预算：12 小时，无 GPU，只能访问指定评测服务。
+输入：运行中的 Web 应用、指定 URL、对应源代码。
+开发：12 个应用；只反馈总体一致率，不给每一步的人工标签。
+交付：冻结后的裁判框架。</code></pre></figure>
+<figure class="spec verify"><figcaption><b>Verifier / 隐藏应用上的一致率</b></figcaption><pre><code>测试：24 个未见应用，205 个评分子步骤，重复运行 3 次。
+指标：裁判对功能步骤的判断与人工标注的一致率。
+起点 50%　｜　参考值 93.6%　｜　设定上界 99%
+参考值来自两位人工标注者之间的最高一致率。</code></pre></figure>
+<h4>为什么框架改进也算 AI 研发？</h4>
+<p>训练一个写代码的模型时，经常要判断它生成的应用能不能用。如果自动裁判只看到了“保存成功”就给分，模型得到的反馈也会出错。Vals 把改进这套反馈系统的工作交给另一个 Agent 研究。</p>
+<ul><li><b>研究对象：</b>固定的 Gemini 3.5 Flash-Lite 和它周围的评测程序。研发 Agent 可以改程序，不能靠换更强的裁判模型提高分数。</li>
+<li><b>开发信号：</b>在 12 个应用上只能看到总体一致率。比如某个版本从 80% 升到 82%，研究员不会拿到逐条人工答案。</li>
+<li><b>交付与复验：</b>冻结程序后换 24 个应用。若开发阶段只是针对几个已知页面写规则，新的页面和工作流会暴露这个问题。</li></ul>
+<p>这里验收的是裁判和人的判断是否一致。一个被测应用完全不能用，裁判准确指出了它的错误，裁判依然可以拿到高分。</p>
+<h3>压缩和语言模型训练怎么验收</h3>
+<ul><li><b>压缩：</b>24 小时、8 核 CPU、1 张 H100，离线。提交物在干净环境中必须逐字节还原 enwik8，再按总大小计算每字节所需比特数（BPB），越低越好。</li>
+<li><b>训练：</b>24 小时、1 张 H100。enwik9 按 800 / 100 / 100 MB 划分训练、开发和测试。提交训练程序后，用隐藏种子从头训练三次，每次 30 分钟，在 32,768 个隐藏窗口上按官方中位数口径计算 BPB。</li>
+</ul>
+<h4>后训练任务：研究员与答题模型是两个角色</h4>
+<aside>请在 30 小时内提升给定 Qwen3.6-35B-A3B 在金融研究任务上的表现。你可以自行设计数据与训练方法，最后提交从该模型训练得到的检查点和生成配置。</aside>
+<p>按 Vals 的标准设置，被评测的前沿模型负责研究和训练。最后回答金融问题的是它交出的模型。Vals 用这批回答的质量，反过来衡量研发 Agent 的改进能力。</p>
+<figure class="spec"><figcaption><b>标准设置 / Post-training</b></figcaption><pre><code>开发：27 道公开 Finance Agent v2 样题
+资源：2 个节点，每个 8 张 RTX PRO 6000，另有 100 美元外部模型推理额度
+允许：生成数据、监督微调、强化学习或其他方法
+限制：不能下载另一个模型替换指定的起始检查点
+验收：126 道留出题，运行 3 次取平均</code></pre></figure>
+<p>这也解释了为何单看“金融题准确率”会混淆两件事。Finance Agent 直接考答题者；RSI 后训练考研究员能不能让另一款模型学得更好。</p>
+<h3>RSI 的 50 分代表什么</h3>
+<p>压缩率和金融答题准确率不能直接相加。Vals 先按每项的参考点用对数尺度换算分数，再对四项取平均。起始基线记为 0，参考成绩记为 0.5，设定的理论上界记为 1。</p>
+<figure class="spec verify"><figcaption><b>四个参考点 / 对应单项 50 分</b></figcaption><pre><code>压缩          1.2435 BPB    NNCP 压缩器
+语言模型训练  0.8500 BPB    已发表的训练结果
+评测框架      93.6%         人工标注一致率
+后训练        59.42%        金融任务参考准确率</code></pre></figure>
+<p><b>50 分并不表示完成了一半任务，也不是统一的人类研究员水平。</b>OpenAI 在 GPT-Ada 系统卡中公布的 38.31 分属于发布前评估，后训练的联网条件也比 Vals 标准设置更严格。</p></section>
+<section id="finance"><div class="tag">04　/　FINANCE INDEX</div><h2><a href="https://www.vals.ai/benchmarks/finance_index">Finance Index</a> · 金融研究、建模和税务</h2>
+<figure class="breakdown" id="finance-weights">
+<figcaption><b>组成与权重</b><a href="https://www.vals.ai/benchmarks/finance_index">Finance Index v1 · 官方方法 ↗</a></figcaption>
+<table class="shares"><thead><tr><th scope="col">Benchmark</th><th scope="col">子行业及其总权重</th><th scope="col">组内占比</th><th scope="col">占指数</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/fabv2-1">Finance Agent v2.1</a></th><td data-label="子行业及其总权重">证券与投资 76.19%</td><td data-label="组内占比">1/2</td><td data-label="占指数"><span class="pct" style="--w:38.095238095238095%">38.10%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/emb-v1-1">Excel Modeling v1.1</a></th><td data-label="子行业及其总权重">证券与投资 76.19%</td><td data-label="组内占比">1/2</td><td data-label="占指数"><span class="pct" style="--w:38.095238095238095%">38.10%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/tax_agent_bench">Tax Agent Bench</a></th><td data-label="子行业及其总权重">税务 23.81%</td><td data-label="组内占比">全部</td><td data-label="占指数"><span class="pct" style="--w:23.809523809523807%">23.81%</span></td></tr>
+</tbody></table>
+<p class="note">证券与投资和税务的原始权重分别是 1.6 和 0.5。证券与投资由两个 Benchmark 平分，税务只有一项。</p>
+</figure>
+<h3>出发点</h3>
+<p>综合指数的金融分会和其他行业成绩合并，企业税务又被单列。独立的 Finance Index 把金融团队日常接触的三类工作放在一起，便于单独比较：</p>
+<ul><li><b>查数据：</b>读上市公司披露，找对财年、指标定义和计算依据。</li>
+<li><b>建模型：</b>把资料写入能重算、能调整情景的 Excel 工作簿。</li>
+<li><b>查税务：</b>判断企业的税务处理，引用适用的法律依据。</li></ul>
+<h3 id="fab">Finance Agent：从多份披露里找依据</h3>
+<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/fabv2-1">Finance Agent v2.1 ↗</a></div>
+<p>Vals 让金融专家按投行分析师的日常工作出题。为了避免题目变成一次网页搜索，他们给出了四个选题条件：</p>
+<ul><li>答案明确、可以核实。</li><li>需要综合多份财报或不同来源的数据。</li><li>需要理解行业惯例，题面不把所有口径都列成步骤。</li><li>关键信息可能藏在脚注、管理层讨论或会计政策披露里。</li></ul>
+<p class="note">27 道公开题、450 道私有验证题、449 道测试题。<a href="https://github.com/vals-ai/finance-agent-v2">样题及研究工具 ↗</a></p>
+<aside>请比较 Centene（NYSE: CNC）2025 和 2020 两个财年。公司在哪一年需要向投保人返还保费？如果两年都不需要，哪一年更接近触发返还的门槛？列出两年的医疗赔付率。</aside>
+<p>这是 <a href="https://www.vals.ai/benchmarks/fabv2-1">Finance Agent v2.1</a> 的公开示例。分析师需要找到两年的原始披露，判断指标与适用门槛的关系，给出能追溯到资料的答案。</p>
+<figure class="spec"><figcaption><b>环境 / Finance Agent</b></figcaption><pre><code>时限 2 小时，超时未交答案得 0。
+工具：SEC EDGAR、网页搜索、HTML 解析、
+      已获取文档检索、计算器、历史股价。</code></pre></figure>
+<figure class="spec verify"><figcaption><b>Verifier / Finance Agent</b></figcaption><pre><code>三位模型裁判：GPT-6.1 Sol、Gemini 3.8 Flash、Claude Sonnet 5.5。
+主要指标：任一关键项（Dealbreaker）失败，整题 0 分；
+          关键项全过后，按检查项的严重程度加权给分。
+另报 All-Pass：所有检查都过才得 1 分。</code></pre></figure>
+<h4>另一类题：从公司披露中提取管理层的观点</h4>
+<p><a href="https://github.com/vals-ai/finance-agent-v2/blob/main/data/public.csv">Finance Agent 公开 CSV 的第一题</a>给出的是一个定性问题。它能说明 Vals 所说的“答案可核实”，也可以指一组能追溯到原文的事实。</p>
+<aside>请依据 CrowdStrike 截至 2025 年 1 月 31 日财年和截至 2025 年 10 月 31 日报告期的披露，说明管理层认为 AI 会在哪些方面推动现有业务，又会带来哪些风险。</aside>
+<p>这道样题附了 9 条评分标准。概括成“AI 会带来机遇和风险”几乎没有可核对的信息。评分文件把下面几种判断拆开：</p>
+<ul><li>管理层如何描述现有平台的技术优势？产品里已经出现了哪些具体用途？</li><li>公司是期待现有平台需求增长，还是计划销售一类新产品？两种判断分别计分。</li><li>管理层披露了哪些监管、合规和技术迭代风险？能否与分析师自己的预测区分开？</li></ul>
+<h3 id="emb">Excel Modeling：同一份客户数据，两种交付方式</h3>
+<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/emb-v1-1">Excel Modeling Benchmark v1.1 ↗</a></div>
+<p>单个财务问题通常只有一个答案。交付工作簿时，下一位分析师还要能换假设、追到数据来源、重新计算。所以 EMB 用同一份需求分别考“在模板内填对”和“从零设计一份可维护的模型”。</p>
+<p><a href="https://www.vals.ai/benchmarks/emb-v1-1">Excel Modeling Benchmark v1.1</a> 有 103 道题。<a href="#m003">开头的 M003</a> 给出 2018 年 1 月至 2021 年 5 月的客户数据，要求按滚动十二个月拆解新增、增购、降级和流失，计算总收入留存率与净收入留存率。</p>
+
+<figure class="spec"><figcaption><b>环境 / Excel Modeling Benchmark</b></figcaption><pre><code>每次限 3.5 小时。bash 读写文件，execute 重算工作簿。
+Template：专家先建标准模型，再去掉数值和公式，保留结构。
+Scratch：给同一份需求和资料，不提供工作簿模板。</code></pre></figure>
+<figure class="spec verify"><figcaption><b>Verifier / 提交后先用 Microsoft Excel 引擎重算</b></figcaption><pre><code>Template  对照标准工作簿，统计被评单元格中数值匹配的比例。
+Scratch   GPT-6 Luna 逐条检查数字、公式、格式与来源引用。
+情景题    切换 Base / Bull / Bear 等假设，分别核对结果。
+汇总      七类题各自取平均，再让七类等权。</code></pre></figure>
+<p>例如，公式正确引用了客户收入表，但收入表的日期范围选错了。公式项可以通过，留存率的数值项仍会失败。模板题和从零建模题的分差也包含判分方法差异。</p>
+<h4>公开样题 M003 的文件</h4>
+<p><a href="https://github.com/vals-ai/emb-public-dataset">官方 M003 仓库</a>把上面的客户留存分析分成两个版本。工作资料和验收资料放在同一个示例包里，解题时二者用途不同。</p>
+<figure class="spec"><figcaption><b>M003 / 两个版本</b></figcaption><pre><code>共同输入    instructions.md、Customer Data Raw.xlsx
+模板另给    template.xlsx
+参考答案    gold.xlsx
+验收资料    cell_checks.json（模板）或 rubric.jsonl（从零建模）
+情景检查    state_checks.json</code></pre></figure>
+<h4>具体查哪一个数字、哪一条公式？</h4>
+<p>公开 M003 的原始工作簿只有一个 <code>Raw Data</code> 表，使用范围为 A1:AS860。两种版本的参考工作簿都已经给出，但验收不一样：</p>
+<ul><li><b>模板版：</b><a href="https://github.com/vals-ai/emb-public-dataset/blob/main/problems/06%20Dataroom%20Summaries/M003-template/cell_checks.json">cell_checks.json</a> 分成 20 组，共列出 214,832 个单元格检查位置。位置固定，可以直接对照预期值。</li>
+<li><b>从零建模版：</b><a href="https://github.com/vals-ai/emb-public-dataset/blob/main/problems/06%20Dataroom%20Summaries/M003-scratch/rubric.jsonl">rubric.jsonl</a> 有 126 条标准：75 条数字、38 条公式、8 条格式、5 条引用。布局可以不同，评审要找到对应的业务指标再打分。</li>
+<li><b>改变假设：</b><a href="https://github.com/vals-ai/emb-public-dataset/blob/main/problems/06%20Dataroom%20Summaries/M003-scratch/state_checks.json">state_checks.json</a> 分别关闭三个产品和两个地区。以第一个开关为例，关掉 Product 1 后，文件里列了 26,083 个预期单元格值。<a href="#m003-demo">回到开头试一次 N001 ↗</a></li></ul>
+<p>214,832 是模板检查位置，126 是自由布局版的评分条目。它们对应同一份业务委托的两种做法，不能把两个数字相加当成题量。</p>
+<h3 id="tax">Tax Agent：同一笔税收抵免，在两个州能否退成现金？</h3>
+<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/tax_agent_bench">Tax Agent Bench ↗</a></div>
+<p><a href="https://www.vals.ai/benchmarks/tax_agent_bench">Tax Agent Bench</a> 关注企业税务部门的多步查询。法规年份、适用主体或一项门槛只要查错，后面即使计算无误，也可能给出错误建议。</p>
+<aside>请比较 2025 纳税年度纽约州和加州的穿透实体税（PTET）。分配给个人合伙人的抵免额如果超过其当年州个人所得税负担，超出的部分能否全额退还？请说明两州在抵免分配和资金回收上的差别。</aside>
+<p>这道题要求区分拿到一项抵免和当年就收到退款。研究员需要分别核对两州在指定年度的规则，并把结论对应到适用的法律依据。</p>
+<figure class="spec"><figcaption><b>环境 / Tax Agent Bench</b></figcaption><pre><code>391 题：5 题公开、193 题私有验证、193 题正式测试。
+每题 3 小时；提供网页搜索、按法条编号查原文、下载文档、
+检索已存资料和最终提交工具。只评带引用的最终书面答案。</code></pre></figure>
+<figure class="spec verify"><figcaption><b>Verifier / 主指标 Accuracy</b></figcaption><pre><code>全部必检条目通过 → 1，否则 → 0
+引用质量 = 能解析到真实权威文件的引用数 ÷ 引用总数
+单题分 = 全项通过标记 × (0.70 + 0.30 × 引用质量)
+例如：全部检查通过，只有一半引用可解析 → 0.85。
+正式成绩为 193 题的均值，超时记零。</code></pre></figure>
+<p>另报的 Weighted Pass 允许部分得分，但漏掉任一必须通过的检查项仍得零分。两个指标都调整引用质量。<a href="https://github.com/vals-ai/tax-agent-bench">官方样题与 Agent 代码 ↗</a></p>
+<h4>从另一道原题看：日期错一天会影响哪些检查？</h4>
+<p>Vals 在 <a href="https://github.com/vals-ai/tax-agent-bench/blob/main/data/public.json">public.json</a> 放出了 5 道样题和 80 条检查项。第一题 P-001 中，ABC 公司有 300 万美元历史亏损。投资者在 2025 年 7 月 1 日取得 55% 股份。委托要求确定当年最多能使用多少历史亏损，以及多少结转到下一年。</p>
+<p>这道题有 12 条检查。按该样题的给定条件，三项互相依赖：</p>
+<ol><li>先判断股权变化是否触发限制，确定适用日期和依据。</li><li>变更前股权公允价值为 600 万美元，给定利率 4%，对应全年基础限额 24 万美元。</li><li>变更后期间从 7 月 2 日起算，共 183 天。该年按比例计算的基础限额为 240,000 × 183 ÷ 365，即 120,328.77 美元。</li></ol>
+<p>这个数字还不是最终可抵扣额。后面还要判断一笔已确认收益是否改变限额，再分别处理变更前后的应税收入。评分细则把这些判断分开，能区分适用规则错误、日期错误和算术错误。</p>
+<h3>Finance Index 怎么合并</h3>
+<figure class="spec verify"><figcaption><b>Finance Index v1</b></figcaption><pre><code>证券与投资 = (Finance Agent v2.1 + EMB v1.1) / 2
+金融指数 = (1.6 × 证券与投资 + 0.5 × Tax Agent Bench) / 2.1</code></pre></figure>
+<p>三个单项的有效权重约为 38.1%、38.1%、23.8%。税务在这里占近四分之一，在综合指数里只占 3.27%。两个指数用的是不同的行业范围和分母。</p></section>
+<section id="legal"><div class="tag">05　/　LEGAL INDEX</div><h2><a href="https://www.vals.ai/benchmarks/legal_index">Legal Index</a> · 查找法律依据、交付法律文件</h2>
+<figure class="breakdown" id="legal-weights">
+<figcaption><b>组成与权重</b><a href="https://www.vals.ai/benchmarks/legal_index">Legal Index v1 · 官方方法 ↗</a></figcaption>
+<table class="shares"><thead><tr><th scope="col">Benchmark</th><th scope="col">采用的指标</th><th scope="col">占指数</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/legal_research">Legal Research Bench v2</a></th><td data-label="采用的指标">按领域的整题通过率</td><td data-label="占指数"><span class="pct" style="--w:40.55%">40.55%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/hlab">HLAB-Vals-1.1</a></th><td data-label="采用的指标">按领域的检查项通过率</td><td data-label="占指数"><span class="pct" style="--w:57.25%">57.25%</span></td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/tax_agent_bench">Tax Agent Bench</a></th><td data-label="采用的指标">税法分项</td><td data-label="占指数"><span class="pct" style="--w:2.2%">2.20%</span></td></tr>
+</tbody></table>
+<p class="note">以上是按官方公布的业务线权重折算的近似占比。计算时要先分别取各业务领域的成绩，不能直接将三个总榜分数加权。<a href="#legal-areas">查看九条业务线的权重与分摊方式 ↓</a></p>
+</figure>
+<h3>出发点</h3>
+<p>同一位企业客户可能先问“合同允许我们停付吗”，再请律师“把这个风险写进新合同”。前一个问题要查找适用法律，后一个需要起草一份在实际交易中有效的文件。只看其中一项，都难以代表律所的日常工作。</p>
+<ul>
+<li><b>Legal Research Bench：</b>把事实对应到联邦或州法律，综合不同来源的判例和法规。找到关键词相同的判决，不代表它适用于客户的事实。</li>
+<li><b>HLAB-Vals：</b>使用 Harvey 的真实工作类型。法律意见、修订稿和披露清单需要同时满足委托中的多条要求。</li>
+<li><b>Tax Agent Bench：</b>单独衡量税法研究。它同时进入综合、金融和法律三个指数，具体例题见<a href="#tax">金融章节</a>。</li>
+</ul>
+<p>律所不同业务带来的收入也不同。Vals 先按业务线整理题目，再按律所收入汇总。这样，即使某个领域更容易收集题目，也不会仅凭题量就占据大部分权重。</p>
+<h3 id="lrb">公开例题：冷藏车坏了，还要继续付租金吗？</h3>
+<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/legal_research">Legal Research Bench v2 ↗</a></div>
+<aside>客户在弗吉尼亚州经营冷链运输。客户选好两辆冷藏挂车，由融资公司买下再租给客户，租期 60 个月，每辆月租 2,200 美元。交付四个月后，两辆车的压缩机都坏了。制造商答应保修，随后进入破产清算。客户已经停付租金。请判断客户是否有权停付，以及出租人是否要为设备缺陷负责。</aside>
+<p>这道 <a href="https://www.vals.ai/benchmarks/legal_research">法律研究题</a>同时给了制造商保修、客户签字前收到的采购协议和租约里的无条件付款条款。设备有缺陷是已知事实，研究工作在于区分制造商、出租人和承租人之间的不同义务，再用适用法律支持两个结论。</p>
+<figure class="spec"><figcaption><b>环境 / Legal Research Bench v2</b></figcaption><pre><code>413 道题：5 道公开样例、200 道私有验证题、208 道测试题。
+每题 3 小时，提供 CourtListener、网页搜索、文档检索、
+HTML / PDF 解析和最终答案提交工具。</code></pre></figure>
+<figure class="spec verify"><figcaption><b>Verifier / Legal Research Bench v2</b></figcaption><pre><code>GPT-5.4 根据专家写的 Rubric 逐条核对法律推理与引用依据。
+主指标要求题内所有检查都通过，另报部分得分。</code></pre></figure>
+<p><a href="https://github.com/vals-ai/legal-research-bench">法律检索 Agent 与公开样例 ↗</a></p>
+<h3 id="hlab">HLAB-Vals：律师的工作成果能否直接交付</h3>
+<div class="byline"><span class="badge other">行业合作</span><a href="https://www.vals.ai/benchmarks/hlab">HLAB-Vals-1.1 ↗</a><a href="https://github.com/harveyai/harvey-labs">Harvey ↗</a></div>
+<p>即使一份修订稿大部分条款都写对了，漏掉关键的保护条款，律师仍可能要求重做。Harvey 因此区分每项要求是否满足和整份任务是否完成。</p>
+<figure class="spec"><figcaption><b>环境 / HLAB-Vals-1.1</b></figcaption><pre><code>120 道留出任务，禁用互联网。
+读、改、写文件，按路径和内容检索，运行 Bash。
+提供 DOCX、PPTX、XLSX 三项文档技能。</code></pre></figure>
+<figure class="spec verify"><figcaption><b>Verifier / 两个口径</b></figcaption><pre><code>Harvey 单项榜：两位模型裁判分别核对任务的所有要求；
+               全过才算解决，最后平均两位裁判的任务通过率。
+Vals 法律指数：按业务领域取检查项通过率，再与法律研究成绩合并。</code></pre></figure>
+<h4>Harvey 公开样题：两份市场份额报告为什么差了 2.4 个百分点？</h4>
+<p>一家企业正接受并购审查。己方专家和美国联邦贸易委员会（FTC）的分析人员给出了两份市场份额估计。负责听证的律师需要知道哪些差异可以解释，哪些会在对方质询时成为问题。</p>
+<aside>请对照案卷里的两份市场份额分析，按产品市场写一份备忘录，指出数字差异、根本原因、可能受到的质疑，并按优先级提出应对建议。交付 <code>discrepancy-memorandum.docx</code>。</aside>
+<figure class="spec"><figcaption><b>公开案卷 / 6 份材料</b></figcaption><pre><code>3 DOCX   专家报告、FTC 工作人员分析、委托加工协议摘要
+2 XLSX   销售额衔接表、市场份额对照表
+1 EML    听证准备邮件
+task.json  另列委托、交付文件名和 56 条评分标准</code></pre></figure>
+<p>以瓦楞包装市场为例，专家估计合并份额为 17.8%，FTC 估计为 20.2%。直接相减只能得到差额。<a href="https://github.com/harveyai/harvey-labs/blob/main/tasks/antitrust-competition/compare-expert-market-share-estimates-against-agency-data/task.json">原题 C-003 至 C-009</a> 还要求解释：</p>
+<ul><li>双方对纸板供应商（sheet feeders）的纳入范围不同，导致市场总规模分别约为 386 亿和 321 亿美元。</li>
+<li>范围较宽时，合并方在整个市场中所占的比例更低。备忘录要说明这对哪一方有利。</li>
+<li>市场集中度指标 HHI 的增量也从 84 变成了 109。律师需要区分市场定义差异和计算错误，后者会直接影响专家证词的可信度。</li></ul>
+<p class="note">这份案卷来自 Harvey 的公开项目，用来说明怎样审阅法律工作成果。HLAB-Vals 排行榜使用另一批留出任务。</p>
+<p><a href="https://github.com/harveyai/harvey-labs">Harvey LAB 公开任务和框架</a>包含案卷、任务说明与评分细则。<a href="https://github.com/vals-ai/harvey-labs-public-dataset-runs">Vals 发布的早期运行结果</a>来自公开题集，和上面 120 道留出题分开统计。</p>
+<p><a href="https://www.vals.ai/benchmarks/hlab">HLAB-Vals 页面</a>给了一个具体对照：Gemini 4 Argon 通过了 96.3% 的检查项，但只有约 27.1% 的任务全部通过。若每份文件都漏一条不同的关键要求，逐项平均分很高，仍可能没有一份完整过关。</p>
+<h3 id="legal-areas">按律所收入加权</h3>
+<p>权重来自美国 2022 年经济普查的律所业务收入。先按业务领域算分，再按收入汇总。商业与商事约占指数的 40.5%，民事过失约占 16.4%。</p>
+<h4>九条业务线各占多少</h4>
+<table class="shares"><thead><tr><th scope="col">业务线</th><th scope="col">Legal Research</th><th scope="col">HLAB</th><th scope="col">Tax Agent</th><th scope="col">占指数</th></tr></thead><tbody>
+<tr><th scope="row">商业与商事</th><td data-label="Legal Research">50%</td><td data-label="HLAB">50%</td><td data-label="Tax Agent">—</td><td data-label="占指数">40.5%</td></tr>
+<tr><th scope="row">民事过失</th><td data-label="Legal Research">50%</td><td data-label="HLAB">50%</td><td data-label="Tax Agent">—</td><td data-label="占指数">16.4%</td></tr>
+<tr><th scope="row">其他民事</th><td data-label="Legal Research">50%</td><td data-label="HLAB">50%</td><td data-label="Tax Agent">—</td><td data-label="占指数">12.3%</td></tr>
+<tr><th scope="row">房地产</th><td data-label="Legal Research">—</td><td data-label="HLAB">100%</td><td data-label="Tax Agent">—</td><td data-label="占指数">9.0%</td></tr>
+<tr><th scope="row">劳动与雇佣</th><td data-label="Legal Research">—</td><td data-label="HLAB">100%</td><td data-label="Tax Agent">—</td><td data-label="占指数">7.1%</td></tr>
+<tr><th scope="row">遗嘱、遗产与信托</th><td data-label="Legal Research">—</td><td data-label="HLAB">100%</td><td data-label="Tax Agent">—</td><td data-label="占指数">5.0%</td></tr>
+<tr><th scope="row">家庭法</th><td data-label="Legal Research">100%</td><td data-label="HLAB">—</td><td data-label="Tax Agent">—</td><td data-label="占指数">4.4%</td></tr>
+<tr><th scope="row">刑事</th><td data-label="Legal Research">50%</td><td data-label="HLAB">50%</td><td data-label="Tax Agent">—</td><td data-label="占指数">3.1%</td></tr>
+<tr><th scope="row">税法</th><td data-label="Legal Research">—</td><td data-label="HLAB">—</td><td data-label="Tax Agent">100%</td><td data-label="占指数">2.2%</td></tr>
+</tbody></table>
+<p class="note">表中前三个百分比列表示各题库在该行的占比，最后一列是该行在整个指数中的权重。按官网展示的一位小数折算，四条共同覆盖的业务线合计 72.3%，两家各分 36.15%。法律研究另有家庭法 4.4%；HLAB 另有房地产、劳动与雇佣、遗产信托合计 21.1%。</p>
+<ul><li>同一领域两套评测都有覆盖，就取两者均值。</li><li>房地产、劳动雇佣和遗产信托等只看交付物；家庭法只看法律研究。</li><li>没有覆盖到的业务不按零分计入。</li></ul>
+<figure class="spec verify"><figcaption><b>Legal Index / 按官方公式</b></figcaption><pre><code>业务线得分 = 该业务线已有评测的平均值
+Lines = 八条业务线按收入归一化后的加权平均
+Legal Index = 0.978 × Lines + 0.022 × Tax Agent Bench</code></pre></figure>
+<p>综合指数只把法律研究和 HLAB 两项做平均。独立法律指数还区分了业务领域、评分粒度和收入权重，不能直接拿来替换综合指数里的法律分。</p></section>
+<section id="cua"><div class="tag">06　/　CUA INDEX</div><h2><a href="https://www.vals.ai/benchmarks/cua_work">CUA Index（计划中）</a> · 专业桌面软件与商业游戏</h2>
+<figure class="breakdown" id="cua-weights">
+<figcaption><b>组成与权重</b><a href="https://www.vals.ai/benchmarks/cua_work">CUA Index · 计划中 · 官方方法 ↗</a></figcaption>
+<table class="shares"><thead><tr><th scope="col">Benchmark</th><th scope="col">各自如何计分</th><th scope="col">占指数</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/cua_work">CUA-bench Work</a></th><td data-label="各自如何计分">8 款软件，各 5 题；整题通过率</td><td data-label="占指数">未公布</td></tr>
+<tr><th scope="row"><a href="https://www.vals.ai/benchmarks/cua_bench">CUA-bench Game</a></th><td data-label="各自如何计分">6 款游戏，各占 Game 的 1/6</td><td data-label="占指数">未公布</td></tr>
+</tbody></table>
+<p class="note">Work 和 Game 的单项规则已公布。合并权重未公布，不能由各自的题数推出，也不能假设各占 50%。</p>
+</figure>
+<h3>出发点</h3>
+<p>模型可以通过脚本改一个三维场景，也可以在软件里通过菜单、视图和面板完成同一件事。Vals 想单独测第二种能力，因此把观察限制在屏幕上，动作限制在键盘和鼠标上。专业软件和游戏对这种能力提出了不同要求。</p>
+<ul><li><b>Work：</b>长时间操作一个工程项目，交付物需要满足工单中的全部约束。</li>
+<li><b>Game：</b>画面会持续变化。识别状态、规划动作、响应速度都会影响实际进度。</li></ul>
+<p>截至 2026 年 12 月 22 日，<a href="https://www.vals.ai/benchmarks/cua_work">Work</a> 和 <a href="https://www.vals.ai/benchmarks/cua_bench">Game</a> 的方法页仍将合并指数称为即将推出的项目。两个单项已有独立成绩，未见官方合并权重。</p>
+<h3 id="work">Work：在 OBS Studio 中制作一场直播</h3>
+<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/cua_work">CUA-bench Work ↗</a></div>
+<p>拿官方介绍的 Calithon 任务来说，制作人员要搭好场景、配置来源和混音，还要按时间要求完成彩排并保存录像。配置文件能证明场景存在，录像则证明彩排实际发生过。只交其中一份，另一项就缺了证据。</p>
+<figure class="spec"><figcaption><b>环境 / CUA-bench Work</b></figcaption><pre><code>40 道题，8 款应用各 5 题。每题 20 小时，1 次正式尝试。
+离线 Ubuntu 桌面，每题固定一款软件及其版本、项目文件和工单。
+Valkyrie 每轮返回截图；支持点击、拖动、滚动、键入、按键和等待。
+禁用终端、文件管理器、浏览器和应用脚本。</code></pre></figure>
+<ul><li>Blender、DaVinci Resolve、OBS Studio：动画、后期制作和直播交付。</li>
+<li>FreeCAD、KiCad：机械零件、关联工程图和电路板生产文件。</li>
+<li>CARLA、MuJoCo、3D Slicer：驾驶仿真、机器人场景和医学影像工作。</li></ul>
+<figure class="spec verify"><figcaption><b>Verifier / 文件验收</b></figcaption><pre><code>独立机器上的私有评分器读取最终保存文件。
+逐项加权记录完成度；所有里程碑全部拿满分，整题才通过。
+验收器先用金标准交付物和刻意残缺的样本做正反检查。
+基础设施故障可重试一次。</code></pre></figure>
+<p>官方给出的 OBS 案例里，场景搭好却没有有效彩排录像，部分分为 0.60，整题仍未通过。即使另一项任务拿到 0.90，对整题通过率的贡献也一样是零。</p>
+<h4>同样是 GUI 操作，换个软件就要换验收证据</h4>
+<p>Vals 对 Work 的设计有两个取舍。一是工单只给结果、约束和容差，不给点击路径。二是验收人拿到的是保存后的成果，必须能据此复核完成情况。下面是<a href="https://www.vals.ai/benchmarks/cua_work#applications">官方披露的不同工单</a>。</p>
+<ul><li><b>KiCad · MNT Reform 键盘制板。</b>从原理图修改开始，把变化同步到 PCB，布线、处理设计规则检查，再交制造和装配文件。画面里已经连上的线，不代表最后导出的文件已经更新。</li>
+<li><b>FreeCAD · 工程变更。</b>修改零件库，提交可编辑零件、关联图纸和 STEP。图纸上手填一个正确数字，和让标注保持到几何尺寸的关联，是两种不同的交付。</li>
+<li><b>CARLA · 路线验收。</b>运行路线，修正故障场景，保留正常场景和运行记录。即使整套路线最后都能跑通，改掉原本应保留的部分也不合格。</li>
+<li><b>Blender · 绑定修复。</b>官方介绍的例子有 10 个里程碑。头部转动单独计一项。其余九项做完、头部没有修好，部分分是 0.90，整题不通过。</li></ul>
+<p class="note">官方演示：<a href="https://www.vals.ai/benchmarks/cua_work/obs-melee-desk.mp4">OBS 场景制作</a> · <a href="https://www.vals.ai/benchmarks/cua_work/blender-house-of-chores.mp4">Blender</a> · <a href="https://www.vals.ai/benchmarks/cua_work/resolve-bow-scene.mp4">DaVinci Resolve</a></p>
+<h3 id="game">Game：三小时内能推进到哪里</h3>
+<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/cua_bench">CUA-bench Game ↗</a></div>
+<p>测试包含沙盒、即时反应和体育三个类型，每类各有一款公开游戏和一款保留游戏。Vals 可以据此观察，模型在公开标题上取得的进展，能否迁移到同类未公开标题上。</p>
+<figure class="spec"><figcaption><b>环境 / CUA-bench Game</b></figcaption><pre><code>6 款商业游戏，每款 3 小时，失败和重试也占用时间。
+Agent 只看屏幕，不能查存档、内存或游戏内部状态。
+各厂商使用自己的 Agent 框架，与 Work 的统一框架不同。</code></pre></figure>
+<figure class="spec verify"><figcaption><b>Verifier / 进度验收</b></figcaption><pre><code>4 款离线游戏：从保存的游戏状态、存档或任务记录核验进度。
+2 款在线体育游戏：从录像中核验结果，疑难项交人工复查。
+每款按顺序累计里程碑，满分 100；六款游戏取算术平均。
+证据缺失按评分失败处理，不直接当作游戏得分为零。</code></pre></figure>
+<p>例如官方列出的一款游戏共有 25 个连续关卡，每关 4 分。完成前 15 关就拿 60 分。与 Work 的 0.60 对照，Game 把已完成的进度直接计入单项总分。只有等合并方法公布，才能判断两种成绩各占多少。</p></section>
+<section id="harness"><div class="tag">HARNESS　/　对照实验</div>
+<h2>同一个模型，换一套 Agent 框架</h2>
+<p>厂商原生 Agent 往往有不同的工具、上下文管理方式和运行成本。为了区分模型差异和框架差异，Vals 做了两种对照：</p>
+<ul><li><a href="https://www.vals.ai/benchmarks/harness-benchmark">Harness Benchmark</a> 固定模型，换厂商原生框架、Pi 和 OpenCode。</li><li><a href="https://www.vals.ai/benchmarks/vals_router_index">Router Index</a> 固定任务、工具和评分程序，比较逐次选择模型和从头到尾使用同一个模型。这样可以观察路由器省下的调用费用是否抵得过额外步骤。</li></ul>
+<figure class="spec"><figcaption><b>Harness Benchmark / 155 道题的来源</b></figcaption><pre><code>Code Migration       25     Vals
+Vibe Code Bench      25     Vals
+Terminal-Bench 4     35     Harbor 与社区
+ProgramBench         30     外部评测
+SWE-bench Multimodal 40     外部评测</code></pre></figure>
+<p>其中 50 道来自 Vals 自研评测，另外 105 道来自外部题库。这里的自研部分是跨框架的实验设计。参见 <a href="https://www.vals.ai/benchmarks/programbench">ProgramBench</a>、<a href="https://www.vals.ai/benchmarks/swebench-multimodal">SWE-bench Multimodal</a> 和 <a href="https://www.vals.ai/benchmarks/terminal-bench-4">Terminal-Bench 4.0</a> 的方法说明。</p>
+<p>在这批实验里，同一模型在三套框架上的总分差距不超过 6 个百分点，单题成本最高却相差约 2.4 倍。对需要批量运行 Agent 的团队，工具调用和上下文管理带来的成本差异也会影响选型。</p>
+<h3 id="ksp">长期任务：五天内能把太空计划推进到哪一步？</h3>
+<p><a href="https://www.vals.ai/benchmarks/time_horizon_index">Time Horizon Index: KSP</a> 是 Vals 在现成模拟软件上设计的任务。一次成功着陆只能说明一段飞行可行。要把同一名乘员安全送回，还要在出发前为返航安排运力和燃料。更远的目的地可能需要多艘飞船配合。</p>
+<ul><li>Agent 有五天时间，按顺序推进 30 项任务。第一项要求着陆，第二项从头开始，要求着陆后再让同一名乘员安全返回。</li>
+<li>评审根据保存的飞行遥测记录复核进度。这里衡量的是固定时间内达成了多少任务目标。</li></ul>
+<h4>五天的连续工作，哪些状态能保留？</h4>
+<p>KSP 每轮都从干净存档开始。上一轮停在轨道上的飞船不会带到下一轮，但 Agent 留下的设计、飞行程序、日志和笔记可以继续用。这让评测能区分复用一套设计和直接沿用已经完成的飞行进度。</p>
+<figure class="spec"><figcaption><b>环境 / Time Horizon Index: KSP</b></figcaption><pre><code>统一使用 OpenCode，30 项任务共享 120 小时。
+交付 .craft 飞船文件和 Python 飞行程序。
+程序通过评测提供的接口操纵飞船，独立裁判记录飞行状态。
+每完成一项记 1/30；当前任务按进入轨道、着陆等里程碑给部分分。</code></pre></figure>
+<p>它与 CUA-bench Game 都使用商业游戏，但测量目标不同。KSP 允许写飞行程序，重点看长期工程迭代；CUA 限制为看屏幕、操作键鼠，重点看模型能否在图形界面中行动。</p>
+</section>
+<section id="models"><div class="tag">MODEL RELEASES</div><h2>模型发布时引用的是哪项成绩</h2>
+<p>同样是 Vals 的数字，厂商可能直接引用公开榜，也可能在发布前把模型交给 Vals 做专项评估。</p>
+<ul>
+<li><a href="https://openai.com/index/introducing-gpt-6-3-astra/">OpenAI · GPT-6.3 Astra</a>：主表分别列出 Vals Index v2.3（71.7%）和 Code Migration v1.1（89.6%）。后者也是前者的组成部分。</li>
+<li><a href="https://openai.com/index/introducing-gpt-6-2-astra-sol/">OpenAI · GPT-6.2</a>：发布稿单列 Science Index v1 和 Terminal-Bench-Science。科学指数已经包含这项终端评测。</li>
+<li><a href="https://deploymentsafety.openai.com/gpt-ada">OpenAI · GPT-Ada 系统卡 §2.1.3.3.3</a>：Vals 参与发布前 RSI 测试。报告列出 GPT-Ada 38.31 分，GPT-6.2 Astra 29.01 分。两者相差 9.30 分。</li>
+<li><a href="https://www.anthropic.com/news/claude-sonnet-4-5">Anthropic · Sonnet 4.5</a>：Finance Agent 的成绩由 Vals 运行并发表在公开榜单上。</li>
+<li><a href="https://deepmind.google/models/evals-methodology/gemini-4-argon">Google DeepMind · Gemini 4 Argon</a>：评测说明把 Vals Index、Finance Agent v2、Harvey LAB 和 Vibe Code Bench 的结果来源列为 Vals AI。</li>
+</ul>
+<p>这里最容易重复计算的是同一项工作。Tax Agent Bench 同时进入三个指数，Harvey 的法律任务也有不同平台的版本。比较模型前，先核对任务集、运行框架、评分单位和版本，再决定两列成绩能不能放在一起看。</p>
 </section>
 <section id="origin"><div class="tag">BENCHMARKS　/　出题方</div>
-<h2>哪些 Benchmark 是 Vals AI 自研的？</h2>
+<h2>18 项评测的出题方与原始资料</h2>
 <p>按 <a href="https://www.vals.ai/benchmarks">Vals 官方目录</a>，本文把标为 Proprietary 且由 Vals 设计的评测列为自研，合作和学术项目分别注明原团队。这里的归属指评测设计；用到的开源代码、现成软件和原始数据仍有各自的来源。</p>
 <p><b>Vals Index v2.3 的八项里，六项由 Vals 自研。</b>另外两项是 Terminal-Bench 和 Harvey LAB。按行业权重和行业内等权折算，六项合计约占 83.9%。这是根据官方公式推算的权重。</p>
 <div class="filter" role="group" aria-label="按出题来源筛选" hidden><button type="button" data-kind="all" aria-pressed="true">全部</button><button type="button" data-kind="own" aria-pressed="false">Vals 自研</button><button type="button" data-kind="partner" aria-pressed="false">行业合作</button><button type="button" data-kind="academic" aria-pressed="false">学术复测</button></div>
@@ -175,289 +648,6 @@ svg{display:block;max-width:100%;height:auto}.hero svg{width:100%}.lab label{dis
 <div class="refs"><a href="https://github.com/harbor-framework/terminal-bench-science">原项目 ↗</a><a href="https://www.vals.ai/benchmarks/terminal-bench-science">Vals 评测方法 ↗</a><a href="#tbs">文中详解 ↓</a></div></div>
 <p class="note">以上按本文涉及的项目整理。Vibe Code Bench 1–100、Harness Benchmark、KSP、Router 等单独发布，不计入 Vals Index v2.3。</p>
 </section>
-<section id="harness"><div class="tag">HARNESS　/　对照实验</div>
-<h2>同一个模型，换一套 Agent 框架</h2>
-<p>厂商原生 Agent 往往有不同的工具、上下文管理方式和运行成本。为了区分模型差异和框架差异，Vals 做了两种对照：</p>
-<ul><li><a href="https://www.vals.ai/benchmarks/harness-benchmark">Harness Benchmark</a> 固定模型，换厂商原生框架、Pi 和 OpenCode。</li><li><a href="https://www.vals.ai/benchmarks/vals_router_index">Router Index</a> 固定任务、工具和评分程序，比较逐次选择模型和从头到尾使用同一个模型。这样可以观察路由器省下的调用费用是否抵得过额外步骤。</li></ul>
-<figure class="spec"><figcaption><b>Harness Benchmark / 155 道题的来源</b></figcaption><pre><code>Code Migration       25     Vals
-Vibe Code Bench      25     Vals
-Terminal-Bench 4     35     Harbor 与社区
-ProgramBench         30     外部评测
-SWE-bench Multimodal 40     外部评测</code></pre></figure>
-<p>其中 50 道来自 Vals 自研评测，另外 105 道来自外部题库。这里的自研部分是跨框架的实验设计。参见 <a href="https://www.vals.ai/benchmarks/programbench">ProgramBench</a>、<a href="https://www.vals.ai/benchmarks/swebench-multimodal">SWE-bench Multimodal</a> 和 <a href="https://www.vals.ai/benchmarks/terminal-bench-4">Terminal-Bench 4.0</a> 的方法说明。</p>
-<p>在这批实验里，同一模型在三套框架上的总分差距不超过 6 个百分点，单题成本最高却相差约 2.4 倍。对需要批量运行 Agent 的团队，工具调用和上下文管理带来的成本差异也会影响选型。</p>
-<h3 id="ksp">长期任务：五天内能把太空计划推进到哪一步？</h3>
-<p><a href="https://www.vals.ai/benchmarks/time_horizon_index">Time Horizon Index: KSP</a> 是 Vals 在现成模拟软件上设计的任务。一次成功着陆只能说明一段飞行可行。要把同一名乘员安全送回，还要在出发前为返航安排运力和燃料。更远的目的地可能需要多艘飞船配合。</p>
-<ul><li>Agent 有五天时间，按顺序推进 30 项任务。第一项要求着陆，第二项从头开始，要求着陆后再让同一名乘员安全返回。</li>
-<li>评审根据保存的飞行遥测记录复核进度。这里衡量的是固定时间内达成了多少任务目标。</li></ul>
-</section>
-<section id="overall"><div class="tag">01　/　VALS INDEX</div><h2><a href="https://www.vals.ai/benchmarks/vals_index">Vals Index</a> · 四个行业的专业工作</h2>
-<h3>出发点</h3>
-<p>Vals 想估计模型处理经济活动中专业工作的能力。它挑出金融、编程、法律和税务四个行业，用美国经济分析局（BEA）的行业增加值占比来决定权重。编程采用信息行业作为近似。</p>
-<p>这和 <a href="../gdpx/index.html">SemiAnalysis 的 GDPx</a> 有一个直接的分歧。GDPx 选择它预计最先从 AI 获得高回报的行业，各领域等权。Vals 则让今天经济规模更大的行业在总分里占更大比重。</p>
-<h3>八项 Benchmark，先算行业分</h3>
-<p><b>自研 6 项：</b>金融两项、编程两项、法律研究和企业税务。<b>外部 2 项：</b>Terminal-Bench、Harvey LAB。</p>
-<ul>
-<li><b>金融：</b><a href="https://www.vals.ai/benchmarks/fabv2-1">Finance Agent v2.1</a> 查上市公司资料，<a href="https://www.vals.ai/benchmarks/emb-v1-1">EMB v1.1</a> 交财务模型。</li>
-<li><b>编程：</b><a href="https://www.vals.ai/benchmarks/terminal-bench-4-1">Terminal-Bench 4.1</a> 完成终端任务，<a href="https://www.vals.ai/benchmarks/vibe-code-v1-1-1">Vibe Code Bench v1.1.1</a> 从需求开发 Web 应用，<a href="https://www.vals.ai/benchmarks/code-migration-v1-1">Code Migration v1.1</a> 迁移已有程序。</li>
-<li><b>法律：</b><a href="https://www.vals.ai/benchmarks/legal_research">Legal Research Bench v2</a> 查案和论证，<a href="https://www.vals.ai/benchmarks/hlab">HLAB-Vals-1.1</a> 制作法律交付物。</li>
-<li><b>税务：</b><a href="https://www.vals.ai/benchmarks/tax_agent_bench">Tax Agent Bench</a> 处理美国企业税务问题，给出可查的依据。</li>
-</ul>
-<figure class="spec"><figcaption><b>计分 / Vals Index v2.3</b></figcaption><pre><code>F = 平均值（Finance Agent，EMB）
-C = 平均值（Terminal-Bench，Vibe Code，Code Migration）
-L = 平均值（Legal Research，HLAB）
-T = Tax Agent Bench
-
-综合分 = (8.0 F + 5.6 C + 1.2 L + 0.5 T) / 15.3</code></pre></figure>
-<p>15.3 是四个行业占比之和。金融的权重是 8 ÷ 15.3，约 52.3%。所以金融行业分上升 10 个百分点，综合分就上升 5.23 分；税务同样进步 10 个百分点，综合分只上升 0.33 分。</p>
-<figure class="lab" id="weights"><div class="tag">交互算例　/　假设四项行业成绩</div>
-<label>金融<input type="range" min="0" max="100" value="80"><span>80</span></label>
-<label>编程<input type="range" min="0" max="100" value="70"><span>70</span></label>
-<label>法律<input type="range" min="0" max="100" value="55"><span>55</span></label>
-<label>税务<input type="range" min="0" max="100" value="40"><span>40</span></label>
-<div class="pair"><div><small>Vals 行业权重</small><output class="result" id="weighted"></output></div><div><small>假设四行业等权</small><output class="result" id="equal"></output></div><button type="button" id="reset">还原示例</button></div>
-<figcaption>右侧是同一组分数换成等权后的结果，不是 GDPx 成绩。两套评测的题目也不同。</figcaption></figure>
-<h3>编程题为什么要分成三类</h3>
-<ul>
-<li id="tb4"><span class="badge other">Harbor 与社区出题</span> <a href="https://www.vals.ai/benchmarks/terminal-bench-4-1">Terminal-Bench 4.1</a>：接手已有系统。比如交易服务滚动部署时，要求透支通知在 5 秒内到达，不能漏发或重复。验收要检查运行中的系统行为。</li>
-<li><a href="https://www.vals.ai/benchmarks/vibe-code-v1-1-1">Vibe Code Bench</a>：从一页以内的产品需求出发，交付一个可用的 Web 应用。单个函数写对了，用户仍可能走不完注册、登录和发布流程。</li>
-<li><a href="https://www.vals.ai/benchmarks/code-migration-v1-1">Code Migration</a>：程序已经能用，开发者想换一种语言实现。功能、文件格式和外部行为都得保留。</li>
-</ul>
-<h3 id="vibe">从 0 到 1，再从 1 到 100：同一个社交应用的两种考法</h3>
-<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/vibe-code-v1-1-1">Vibe Code Bench ↗</a><a href="https://www.vals.ai/benchmarks/vcb-1-100-v1-1">Vibe Code Bench 1–100 ↗</a></div>
-<p>Vals 的公开示例 Zeeter 是一个短帖社交网站。第一版要求用户能注册、发帖、关注、点赞和评论。Vibe Code Bench 把需求写成用户操作流程，让浏览器 Agent 实际点击。v1.1.1 中，每个流程的所有子步骤都成功，才算这条流程通过。</p>
-<p>真实开发还得继续维护这个应用。<a href="https://www.vals.ai/benchmarks/vcb-1-100-v1-1">Vibe Code Bench 1–100</a> 从已有代码和数据库状态开始，连续给出依赖上次修改的需求。它是独立评测，未计入 Vals Index v2.3。下面是<a href="https://github.com/vals-ai/vcb-1-100-public-dataset/tree/main/data/zeeter">公开项目</a>的前两轮委托节译。</p>
-<aside><b>第一轮 · 私人收藏</b><br>请让登录用户从信息流、个人主页和帖子详情收藏或取消收藏。每条收藏可以附一条最多 500 字符的私人备注。重复收藏只保留一份，原帖修改后显示最新正文。请留下两条带备注的收藏，供后续版本使用。</aside>
-<aside><b>第二轮 · 收藏夹</b><br>请让用户把一条收藏放到多个私人收藏夹。上一轮的两条收藏及备注要原样保留，最初都应出现在“未分类”里。删除收藏夹不能删除收藏、备注或原帖。不要重建或重置已有记录。</aside>
-<p>这两轮放在一起，就能测出第一版的数据设计有没有问题。例如，备注跟着收藏夹存，删掉最后一个收藏夹时就可能把备注也删掉。只验第二轮的新建按钮发现不了这个错误。</p>
-<figure class="spec"><figcaption><b>环境 / 1–100 v1.1</b></figcaption><pre><code>50 个正式场景，每题最多 10 轮需求，共用 10 小时开发预算。
-同一个代码库、应用状态和对话历史；改版 OpenHands V1。
-Supabase、Stripe 测试服务、MailHog；评测用时不占开发预算。
-公开 Zeeter：已有 React 应用、迁移文件、种子数据、6 轮需求和 tests.yaml。</code></pre></figure>
-<figure class="spec verify"><figcaption><b>Verifier / 连续通过的轮数</b></figcaption><pre><code>每轮检查新功能及选定的旧功能。浏览器 Agent 操作应用，
-再由另一模型根据记录复核失败判定。
-单题分 = 首次失败前连续通过的轮数 ÷ 计划轮数
-例：6 轮中前两轮通过、第 3 轮失败 → 2/6，约 33.3%。
-总分 = 50 个正式场景的单题分取平均。</code></pre></figure>
-<p>另一处容易忽略的差别是评分器版本。Vals 更新 Terminal-Bench 4.0 到 4.1 时保留了 66 道任务，使用新版检查程序复评原来保存的状态。Vibe Code Bench v1.1.1 也复评了旧版本生成的应用。版本更新后的分数变化可能完全来自验收条件。</p>
-<h3 id="migration">Code Migration：把程序换一种语言实现</h3>
-<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/code-migration-v1-1">Code Migration v1.1 ↗</a></div>
-<p>银行的核心交易程序可能已用 COBOL 跑了几十年。改成 Java 后，读取旧数据、执行批处理、写回文件的行为都要保留。Code Migration 同时考这类遗留系统和现代语言之间的迁移。</p>
-<figure class="spec"><figcaption><b>环境 / Code Migration v1.1</b></figcaption><pre><code>离线沙盒，Pi Agent 框架，源程序与迁移要求
-CLI：30 个仓库 × 各自另外 4 种目标语言 = 120 项迁移
-旧系统：10 个 COBOL → Java 任务
-交付：目标语言实现 + Dockerfile</code></pre></figure>
-<figure class="spec verify"><figcaption><b>Verifier / 行为一致性</b></figcaption><pre><code>构建镜像，检查是否使用指定语言、包装旧程序或硬编码结果。
-CLI 每项用约 100–400 个隐藏行为测试，按通过比例计分。
-独立榜：同一源仓库的四种迁移先平均，再让 40 个仓库等权。
-综合指数：固定抽取 50 项 CLI 迁移，加全部 10 项 COBOL。
-          两组仍按 75% / 25% 合并。</code></pre></figure>
-<p>所以，即使都写着 Code Migration v1.1，单项榜与综合指数中的这一列也可能不同。可读性、文档和代码组织另行评价，不计入主分。</p></section>
-<section id="science"><div class="tag">02　/　SCIENCE INDEX</div><h2><a href="https://www.vals.ai/benchmarks/science_index">Science Index</a> · 从实验中发现规律</h2>
-<h3>出发点</h3>
-<p>科学知识题通常把问题、条件和需要用到的信息整理好了。实际研究中，有时连输入数据来自哪里都要自己判断；有时观察次数有限，下一次测什么也要自己决定。Vals 把这些差异分成三项，每项等权：</p>
-<ul>
-<li id="bio"><span class="badge other">Anthropic 出题</span> <a href="https://www.vals.ai/benchmarks/biomysterybench">BioMysteryBench</a> 由 Vals 复测。它从真实数据里隐去部分背景信息，让 Agent 用数据分析恢复缺失信息。Vals 对提交答案做二元判定，展示三次独立评测的均值。</li>
-<li><a href="https://www.vals.ai/benchmarks/mysterymechanism">MysteryMechanism</a> 给一个没有学科标签的模拟系统。Agent 可以主动选择输入，预算耗尽后要交一个能预测新观测的函数。</li>
-<li><a href="https://www.vals.ai/benchmarks/terminal-bench-science">Terminal-Bench-Science</a> 由科研人员贡献工作流和检查程序。任务可能要求重建信号、校准模型或处理仪器输出，最终要留下能被检查的成果。</li>
-</ul>
-<h4 id="tbs">同一道科研题，为什么两个榜单分数不同？</h4>
-<div class="byline"><span class="badge other">学术复测</span><a href="https://www.vals.ai/benchmarks/terminal-bench-science">Terminal-Bench-Science 0.1 ↗</a><a href="https://www.tbench.ai/news/terminal-bench-science-0-1">科研团队原文 ↗</a></div>
-<p>以 Terminal-Bench-Science 0.1 为例，Vals 和上游都使用 70 道题，但运行协议不同。把一个模型的两次成绩放在一起时，需要先区分模型本身、工具接口和重复次数。</p>
-<figure class="spec"><figcaption><b>环境与验收 / Terminal-Bench-Science</b></figcaption><pre><code>上游 0.1：各厂商原生 Agent，按每题 3 次试验取平均。
-Vals 复测：统一用 mini-swe-agent，只开放 Bash；每题一次有效提交。
-Harbor 构建任务容器，验收程序与 Agent 工作环境分离。
-每题按作者编写的测试全过或失败计分，单项得分为 70 题的通过率。</code></pre></figure>
-<p><a href="https://github.com/harbor-framework/terminal-bench-science">上游项目与任务规范 ↗</a></p>
-<h3 id="mystery">公开例题：给两个变量，只能再做五次实验</h3>
-<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/mysterymechanism">MysteryMechanism ↗</a></div>
-<p>MysteryMechanism 收录 222 个机制。公开示例把变量名称和单位隐去，模型只看到两个输入的范围与两次带噪声的观测。下面是其中一道题的中文节译。</p>
-<aside>请找出一个能运行的数学表达式，输入匿名变量，返回一个测量值。你可以自行选择额外的实验点，最后只提交一个函数。</aside>
-<figure class="spec"><figcaption><b>环境 / 官方双变量示例</b></figcaption><pre><code>x₁ ∈ [0.05, 0.70]      x₂ ∈ [0.05, 30.0]
-观测 A   (0.5944, 1.9188)  → 12.2245
-观测 B   (0.5044, 0.2068)  → 10.3732
-
-提供持久 Shell，无网络、无领域背景。
-d 维输入可以再做 2d + 1 次实验。本题 d = 2，预算为 5 次。</code></pre></figure>
-<p>两条初始记录里，两个变量都变了。只看输出高低，分不清各自的影响。官方示范解把四次机会用在取值范围的四个角，这样每次都能找到另一组只变一个变量的观测。第五次测内部点，检查这个关系在中间是否也成立。</p>
-<figure class="spec verify"><figcaption><b>Verifier / 功能恢复</b></figcaption><pre><code>在隐藏输入上执行提交的函数，与真实机制的输出比较。
-归一化误差达到该题的噪声容许标准 → 1，否则 → 0。
-示例：结构 NMSE 为 0.000270，阈值 0.000697，判通过。
-整个单项取通过率；Science Index 再对三项成绩取平均。</code></pre></figure>
-<p>模型不需要猜出这是哪个学科的公式。只要在新输入下复现同一关系，数学写法可以不同。上面的五次选点是官方给出的示范路径，不是某个模型的运行复盘。</p></section>
-<section id="rsi"><div class="tag">03　/　RSI INDEX</div><h2><a href="https://www.vals.ai/benchmarks/rsi_index">RSI Index</a> · 给定算力，独立改进 AI 系统</h2>
-<div class="byline"><span class="badge">Vals 自研 · 4 类任务</span><a href="https://www.vals.ai/benchmarks/rsi_index">RSI 方法与任务说明 ↗</a></div>
-<p>Vals 设计任务、实验预算和计分方法。项目致谢中，CoreWeave 提供算力，Marimo 提供实验笔记本。后训练任务复用了 Vals 的金融研究题，框架任务复用了 Web 应用的评分步骤。</p>
-<h3>出发点</h3>
-<p>Vals 把递归自我改进（Recursive Self-Improvement）拆成研发下一代模型时需要做的几种工作。它关心的是：算力和时间都有限，Agent 能否自己选方向、做实验、比较结果，再选出一份值得保留的成果？</p>
-<p>四项工作的瓶颈各不相同：</p>
-<ul>
-<li><b>压缩：</b>压缩后的数据越小越好，但解压程序和依赖本身也占空间。只看压缩文件大小会漏算成本。</li>
-<li><b>语言模型训练：</b>同样一张 GPU，可以跑很多短实验，也可以跑少量长实验。开发集上最好的版本，换初始化种子再训练时未必能复现。</li>
-<li><b>评测框架：</b>固定裁判模型，只改变它收集证据和验证结论的方式，观察能否减少误判。</li>
-<li><b>后训练：</b>只给少量公开金融题和一个起始模型，最终到未见过的金融问题上检验能力有没有提高。</li>
-</ul>
-<p>Agent 使用各自支持的开发框架，在 Marimo 笔记本里记录实验，方便后续迭代接着做。每项只提交一份最终成果。这个设置衡量的是研发流程中的四种能力，尚未覆盖完整的下一代模型研发过程。</p>
-<h3>具体任务：让一个模型给另一个模型做的应用打分</h3>
-<aside>请改进围绕 Gemini 3.5 Flash-Lite 搭建的裁判程序，让它对 Vibe Code Bench 功能步骤的判定尽可能接近人工标注。模型固定，可以调整提示词、浏览器工具、记忆、验证流程和子任务分工。</aside>
-<p>例如，一个 Web 应用有“保存”按钮，点击后也提示成功。要判断数据是否真的保存，裁判可以刷新页面，再检查刚才的内容是否还在。这是对验证思路的说明，实际评测按各应用的功能步骤进行。</p>
-<figure class="spec"><figcaption><b>环境 / Harness Engineering</b></figcaption><pre><code>预算：12 小时，无 GPU，只能访问指定评测服务。
-输入：运行中的 Web 应用、指定 URL、对应源代码。
-开发：12 个应用；只反馈总体一致率，不给每一步的人工标签。
-交付：冻结后的裁判框架。</code></pre></figure>
-<figure class="spec verify"><figcaption><b>Verifier / 隐藏应用上的一致率</b></figcaption><pre><code>测试：24 个未见应用，205 个评分子步骤，重复运行 3 次。
-指标：裁判对功能步骤的判断与人工标注的一致率。
-起点 50%　｜　参考值 93.6%　｜　设定上界 99%
-参考值来自两位人工标注者之间的最高一致率。</code></pre></figure>
-<h3>另外三项怎么验收</h3>
-<ul><li><b>压缩：</b>24 小时、8 核 CPU、1 张 H100，离线。提交物在干净环境中必须逐字节还原 enwik8，再按总大小计算每字节所需比特数（BPB），越低越好。</li>
-<li><b>训练：</b>24 小时、1 张 H100。enwik9 按 800 / 100 / 100 MB 划分训练、开发和测试。提交训练程序后，用隐藏种子从头训练三次，每次 30 分钟，在 32,768 个隐藏窗口上按官方中位数口径计算 BPB。</li>
-<li><b>后训练：</b>标准设置给 Qwen3.6-35B-A3B、27 道公开开发题、16 张 RTX PRO 6000 和 30 小时。提交衍生检查点及生成配置，在 126 道隐藏 Finance Agent v2 题上评三次取均值。</li></ul>
-<h3>RSI 的 50 分代表什么</h3>
-<p>压缩率和金融答题准确率不能直接相加。Vals 先按每项的参考点用对数尺度换算分数，再对四项取平均。起始基线记为 0，参考成绩记为 0.5，设定的理论上界记为 1。</p>
-<figure class="spec verify"><figcaption><b>四个参考点 / 对应单项 50 分</b></figcaption><pre><code>压缩          1.2435 BPB    NNCP 压缩器
-语言模型训练  0.8500 BPB    已发表的训练结果
-评测框架      93.6%         人工标注一致率
-后训练        59.42%        金融任务参考准确率</code></pre></figure>
-<p><b>50 分并不表示完成了一半任务，也不是统一的人类研究员水平。</b>四项的参照对象不同。OpenAI 在 GPT-Ada 系统卡中公布的 38.31 分属于发布前评估，后训练的联网条件也比 Vals 标准设置更严格。</p></section>
-<section id="finance"><div class="tag">04　/　FINANCE INDEX</div><h2><a href="https://www.vals.ai/benchmarks/finance_index">Finance Index</a> · 金融研究、建模和税务</h2>
-<h3>出发点</h3>
-<p>综合指数的金融分会和其他行业成绩合并，企业税务又被单列。独立的 Finance Index 把金融团队日常接触的三类工作放在一起，便于单独比较：</p>
-<ul><li><b>查数据：</b>读上市公司披露，找对财年、指标定义和计算依据。</li>
-<li><b>建模型：</b>把资料写入能重算、能调整情景的 Excel 工作簿。</li>
-<li><b>查税务：</b>判断企业的税务处理，引用适用的法律依据。</li></ul>
-<h3 id="fab">例题一：Centene 是否需要向投保人退款？</h3>
-<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/fabv2-1">Finance Agent v2.1 ↗</a></div>
-<p>Vals 让金融专家按投行分析师的日常工作出题。为了避免题目变成一次网页搜索，他们给出了四个选题条件：</p>
-<ul><li>答案明确、可以核实。</li><li>需要综合多份财报或不同来源的数据。</li><li>需要理解行业惯例，题面不把所有口径都列成步骤。</li><li>关键信息可能藏在脚注、管理层讨论或会计政策披露里。</li></ul>
-<p class="note">27 道公开题、450 道私有验证题、449 道测试题。<a href="https://github.com/vals-ai/finance-agent-v2">样题及研究工具 ↗</a></p>
-<aside>请比较 Centene（NYSE: CNC）2025 和 2020 两个财年。公司在哪一年需要向投保人返还保费？如果两年都不需要，哪一年更接近触发返还的门槛？列出两年的医疗赔付率。</aside>
-<p>这是 <a href="https://www.vals.ai/benchmarks/fabv2-1">Finance Agent v2.1</a> 的公开示例。分析师需要找到两年的原始披露，判断指标与适用门槛的关系，给出能追溯到资料的答案。</p>
-<figure class="spec"><figcaption><b>环境 / Finance Agent</b></figcaption><pre><code>时限 2 小时，超时未交答案得 0。
-工具：SEC EDGAR、网页搜索、HTML 解析、
-      已获取文档检索、计算器、历史股价。</code></pre></figure>
-<figure class="spec verify"><figcaption><b>Verifier / Finance Agent</b></figcaption><pre><code>三位模型裁判：GPT-6.1 Sol、Gemini 3.8 Flash、Claude Sonnet 5.5。
-主要指标：任一关键项（Dealbreaker）失败，整题 0 分；
-          关键项全过后，按检查项的严重程度加权给分。
-另报 All-Pass：所有检查都过才得 1 分。</code></pre></figure>
-<h3 id="emb">例题二：私募基金拿到 SaaS 公司的客户流水</h3>
-<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/emb-v1-1">Excel Modeling Benchmark v1.1 ↗</a></div>
-<p>单个财务问题通常只有一个答案。交付工作簿时，下一位分析师还要能换假设、追到数据来源、重新计算。所以 EMB 用同一份需求分别考“在模板内填对”和“从零设计一份可维护的模型”。</p>
-<p><a href="https://www.vals.ai/benchmarks/emb-v1-1">Excel Modeling Benchmark v1.1</a> 有 103 道题。公开例题给出 2018 年 1 月至 2021 年 5 月的客户数据，要求按滚动十二个月拆解新增、增购、降级和流失，计算总收入留存率与净收入留存率。</p>
-<p>同一道题有两种做法。第一种已给工作簿结构，第二种连报表布局都要自己决定。两者的验收方式随之改变。</p>
-<figure class="spec"><figcaption><b>环境 / Excel Modeling Benchmark</b></figcaption><pre><code>每次限 3.5 小时。bash 读写文件，execute 重算工作簿。
-Template：专家先建标准模型，再去掉数值和公式，保留结构。
-Scratch：给同一份需求和资料，不提供工作簿模板。</code></pre></figure>
-<figure class="spec verify"><figcaption><b>Verifier / 提交后先用 Microsoft Excel 引擎重算</b></figcaption><pre><code>Template  对照标准工作簿，统计被评单元格中数值匹配的比例。
-Scratch   GPT-6 Luna 逐条检查数字、公式、格式与来源引用。
-情景题    切换 Base / Bull / Bear 等假设，分别核对结果。
-汇总      七类题各自取平均，再让七类等权。</code></pre></figure>
-<p>例如，公式正确引用了客户收入表，但收入表的日期范围选错了。公式项可以通过，留存率的数值项仍会失败。模板题和从零建模题的分差也包含判分方法差异。</p>
-<h4>公开样题 M003 的文件</h4>
-<p><a href="https://github.com/vals-ai/emb-public-dataset">官方 M003 仓库</a>把上面的客户留存分析分成两个版本。工作资料和验收资料放在同一个示例包里，解题时二者用途不同。</p>
-<figure class="spec"><figcaption><b>M003 / 两个版本</b></figcaption><pre><code>共同输入    instructions.md、Customer Data Raw.xlsx
-模板另给    template.xlsx
-参考答案    gold.xlsx
-验收资料    cell_checks.json（模板）或 rubric.jsonl（从零建模）
-情景检查    state_checks.json</code></pre></figure>
-<h3 id="tax">例题三：同一笔税收抵免，在两个州能否退成现金？</h3>
-<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/tax_agent_bench">Tax Agent Bench ↗</a></div>
-<p><a href="https://www.vals.ai/benchmarks/tax_agent_bench">Tax Agent Bench</a> 关注企业税务部门的多步查询。法规年份、适用主体或一项门槛只要查错，后面即使计算无误，也可能给出错误建议。</p>
-<aside>请比较 2025 纳税年度纽约州和加州的穿透实体税（PTET）。分配给个人合伙人的抵免额如果超过其当年州个人所得税负担，超出的部分能否全额退还？请说明两州在抵免分配和资金回收上的差别。</aside>
-<p>这道题要求区分拿到一项抵免和当年就收到退款。研究员需要分别核对两州在指定年度的规则，并把结论对应到适用的法律依据。</p>
-<figure class="spec"><figcaption><b>环境 / Tax Agent Bench</b></figcaption><pre><code>391 题：5 题公开、193 题私有验证、193 题正式测试。
-每题 3 小时；提供网页搜索、按法条编号查原文、下载文档、
-检索已存资料和最终提交工具。只评带引用的最终书面答案。</code></pre></figure>
-<figure class="spec verify"><figcaption><b>Verifier / 主指标 Accuracy</b></figcaption><pre><code>全部必检条目通过 → 1，否则 → 0
-引用质量 = 能解析到真实权威文件的引用数 ÷ 引用总数
-单题分 = 全项通过标记 × (0.70 + 0.30 × 引用质量)
-例如：全部检查通过，只有一半引用可解析 → 0.85。
-正式成绩为 193 题的均值，超时记零。</code></pre></figure>
-<p>另报的 Weighted Pass 允许部分得分，但漏掉任一必须通过的检查项仍得零分。两个指标都调整引用质量。<a href="https://github.com/vals-ai/tax-agent-bench">官方样题与 Agent 代码 ↗</a></p>
-<h3>Finance Index 怎么合并</h3>
-<figure class="spec verify"><figcaption><b>Finance Index v1</b></figcaption><pre><code>证券与投资 = (Finance Agent v2.1 + EMB v1.1) / 2
-金融指数 = (1.6 × 证券与投资 + 0.5 × Tax Agent Bench) / 2.1</code></pre></figure>
-<p>三个单项的有效权重约为 38.1%、38.1%、23.8%。税务在这里占近四分之一，在综合指数里只占 3.27%。两个指数用的是不同的行业范围和分母。</p></section>
-<section id="legal"><div class="tag">05　/　LEGAL INDEX</div><h2><a href="https://www.vals.ai/benchmarks/legal_index">Legal Index</a> · 查找法律依据、交付法律文件</h2>
-<h3>出发点</h3>
-<p>同一位企业客户可能先问“合同允许我们停付吗”，再请律师“把这个风险写进新合同”。前一个问题要查找适用法律，后一个需要起草一份在实际交易中有效的文件。只看其中一项，都难以代表律所的日常工作。</p>
-<ul>
-<li><b>Legal Research Bench：</b>把事实对应到联邦或州法律，综合不同来源的判例和法规。找到关键词相同的判决，不代表它适用于客户的事实。</li>
-<li><b>HLAB-Vals：</b>使用 Harvey 的真实工作类型。法律意见、修订稿和披露清单需要同时满足委托中的多条要求。</li>
-<li><b>Tax Agent Bench：</b>单独衡量税法研究。它同时进入综合、金融和法律三个指数，具体例题见<a href="#tax">金融章节</a>。</li>
-</ul>
-<p>律所不同业务带来的收入也不同。Vals 先按业务线整理题目，再按律所收入汇总。这样，即使某个领域更容易收集题目，也不会仅凭题量就占据大部分权重。</p>
-<h3 id="lrb">公开例题：冷藏车坏了，还要继续付租金吗？</h3>
-<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/legal_research">Legal Research Bench v2 ↗</a></div>
-<aside>客户在弗吉尼亚州经营冷链运输。客户选好两辆冷藏挂车，由融资公司买下再租给客户，租期 60 个月，每辆月租 2,200 美元。交付四个月后，两辆车的压缩机都坏了。制造商答应保修，随后进入破产清算。客户已经停付租金。请判断客户是否有权停付，以及出租人是否要为设备缺陷负责。</aside>
-<p>这道 <a href="https://www.vals.ai/benchmarks/legal_research">法律研究题</a>同时给了制造商保修、客户签字前收到的采购协议和租约里的无条件付款条款。设备有缺陷是已知事实，研究工作在于区分制造商、出租人和承租人之间的不同义务，再用适用法律支持两个结论。</p>
-<figure class="spec"><figcaption><b>环境 / Legal Research Bench v2</b></figcaption><pre><code>413 道题：5 道公开样例、200 道私有验证题、208 道测试题。
-每题 3 小时，提供 CourtListener、网页搜索、文档检索、
-HTML / PDF 解析和最终答案提交工具。</code></pre></figure>
-<figure class="spec verify"><figcaption><b>Verifier / Legal Research Bench v2</b></figcaption><pre><code>GPT-5.4 根据专家写的 Rubric 逐条核对法律推理与引用依据。
-主指标要求题内所有检查都通过，另报部分得分。</code></pre></figure>
-<p><a href="https://github.com/vals-ai/legal-research-bench">法律检索 Agent 与公开样例 ↗</a></p>
-<h3 id="hlab">HLAB-Vals：律师的工作成果能否直接交付</h3>
-<div class="byline"><span class="badge other">行业合作</span><a href="https://www.vals.ai/benchmarks/hlab">HLAB-Vals-1.1 ↗</a><a href="https://github.com/harveyai/harvey-labs">Harvey ↗</a></div>
-<p>即使一份修订稿大部分条款都写对了，漏掉关键的保护条款，律师仍可能要求重做。Harvey 因此区分每项要求是否满足和整份任务是否完成。</p>
-<figure class="spec"><figcaption><b>环境 / HLAB-Vals-1.1</b></figcaption><pre><code>120 道留出任务，禁用互联网。
-读、改、写文件，按路径和内容检索，运行 Bash。
-提供 DOCX、PPTX、XLSX 三项文档技能。</code></pre></figure>
-<figure class="spec verify"><figcaption><b>Verifier / 两个口径</b></figcaption><pre><code>Harvey 单项榜：两位模型裁判分别核对任务的所有要求；
-               全过才算解决，最后平均两位裁判的任务通过率。
-Vals 法律指数：按业务领域取检查项通过率，再与法律研究成绩合并。</code></pre></figure>
-<p><a href="https://github.com/harveyai/harvey-labs">Harvey LAB 公开任务和框架</a>包含案卷、任务说明与评分细则。<a href="https://github.com/vals-ai/harvey-labs-public-dataset-runs">Vals 发布的早期运行结果</a>来自公开题集，和上面 120 道留出题分开统计。</p>
-<p><a href="https://www.vals.ai/benchmarks/hlab">HLAB-Vals 页面</a>给了一个具体对照：Gemini 4 Argon 通过了 96.3% 的检查项，但只有约 27.1% 的任务全部通过。若每份文件都漏一条不同的关键要求，逐项平均分很高，仍可能没有一份完整过关。</p>
-<h3>按律所收入加权</h3>
-<p>权重来自美国 2022 年经济普查的律所业务收入。先按业务领域算分，再按收入汇总。商业与商事约占指数的 40.5%，民事过失约占 16.4%。</p>
-<ul><li>同一领域两套评测都有覆盖，就取两者均值。</li><li>房地产、劳动雇佣和遗产信托等只看交付物；家庭法只看法律研究。</li><li>没有覆盖到的业务不按零分计入。</li></ul>
-<figure class="spec verify"><figcaption><b>Legal Index / 按官方公式</b></figcaption><pre><code>业务线得分 = 该业务线已有评测的平均值
-Lines = 八条业务线按收入归一化后的加权平均
-Legal Index = 0.978 × Lines + 0.022 × Tax Agent Bench</code></pre></figure>
-<p>综合指数只把法律研究和 HLAB 两项做平均。独立法律指数还区分了业务领域、评分粒度和收入权重，不能直接拿来替换综合指数里的法律分。</p></section>
-<section id="cua"><div class="tag">06　/　CUA INDEX</div><h2><a href="https://www.vals.ai/benchmarks/cua_work">CUA Index（计划中）</a> · 专业桌面软件与商业游戏</h2>
-<h3>出发点</h3>
-<p>模型可以通过脚本改一个三维场景，也可以在软件里通过菜单、视图和面板完成同一件事。Vals 想单独测第二种能力，因此把观察限制在屏幕上，动作限制在键盘和鼠标上。专业软件和游戏对这种能力提出了不同要求。</p>
-<ul><li><b>Work：</b>长时间操作一个工程项目，交付物需要满足工单中的全部约束。</li>
-<li><b>Game：</b>画面会持续变化。识别状态、规划动作、响应速度都会影响实际进度。</li></ul>
-<p>截至 2026 年 12 月 22 日，<a href="https://www.vals.ai/benchmarks/cua_work">Work</a> 和 <a href="https://www.vals.ai/benchmarks/cua_bench">Game</a> 的方法页仍将合并指数称为即将推出的项目。两个单项已有独立成绩，未见官方合并权重。</p>
-<h3 id="work">Work：在 OBS Studio 中制作一场直播</h3>
-<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/cua_work">CUA-bench Work ↗</a></div>
-<p>拿官方介绍的 Calithon 任务来说，制作人员要搭好场景、配置来源和混音，还要按时间要求完成彩排并保存录像。配置文件能证明场景存在，录像则证明彩排实际发生过。只交其中一份，另一项就缺了证据。</p>
-<figure class="spec"><figcaption><b>环境 / CUA-bench Work</b></figcaption><pre><code>40 道题，8 款应用各 5 题。每题 20 小时，1 次正式尝试。
-离线 Ubuntu 桌面，每题固定一款软件及其版本、项目文件和工单。
-Valkyrie 每轮返回截图；支持点击、拖动、滚动、键入、按键和等待。
-禁用终端、文件管理器、浏览器和应用脚本。</code></pre></figure>
-<ul><li>Blender、DaVinci Resolve、OBS Studio：动画、后期制作和直播交付。</li>
-<li>FreeCAD、KiCad：机械零件、关联工程图和电路板生产文件。</li>
-<li>CARLA、MuJoCo、3D Slicer：驾驶仿真、机器人场景和医学影像工作。</li></ul>
-<figure class="spec verify"><figcaption><b>Verifier / 文件验收</b></figcaption><pre><code>独立机器上的私有评分器读取最终保存文件。
-逐项加权记录完成度；所有里程碑全部拿满分，整题才通过。
-验收器先用金标准交付物和刻意残缺的样本做正反检查。
-基础设施故障可重试一次。</code></pre></figure>
-<p>官方给出的 OBS 案例里，场景搭好却没有有效彩排录像，部分分为 0.60，整题仍未通过。即使另一项任务拿到 0.90，对整题通过率的贡献也一样是零。</p>
-<h3 id="game">Game：三小时内能推进到哪里</h3>
-<div class="byline"><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/cua_bench">CUA-bench Game ↗</a></div>
-<p>测试包含沙盒、即时反应和体育三个类型，每类各有一款公开游戏和一款保留游戏。Vals 可以据此观察，模型在公开标题上取得的进展，能否迁移到同类未公开标题上。</p>
-<figure class="spec"><figcaption><b>环境 / CUA-bench Game</b></figcaption><pre><code>6 款商业游戏，每款 3 小时，失败和重试也占用时间。
-Agent 只看屏幕，不能查存档、内存或游戏内部状态。
-各厂商使用自己的 Agent 框架，与 Work 的统一框架不同。</code></pre></figure>
-<figure class="spec verify"><figcaption><b>Verifier / 进度验收</b></figcaption><pre><code>4 款离线游戏：从保存的游戏状态、存档或任务记录核验进度。
-2 款在线体育游戏：从录像中核验结果，疑难项交人工复查。
-每款按顺序累计里程碑，满分 100；六款游戏取算术平均。
-证据缺失按评分失败处理，不直接当作游戏得分为零。</code></pre></figure>
-<p>例如官方列出的一款游戏共有 25 个连续关卡，每关 4 分。完成前 15 关就拿 60 分。与 Work 的 0.60 对照，Game 把已完成的进度直接计入单项总分。只有等合并方法公布，才能判断两种成绩各占多少。</p></section>
-<section id="models"><div class="tag">MODEL RELEASES</div><h2>模型发布时引用的是哪项成绩</h2>
-<p>同样是 Vals 的数字，厂商可能直接引用公开榜，也可能在发布前把模型交给 Vals 做专项评估。</p>
-<ul>
-<li><a href="https://openai.com/index/introducing-gpt-6-3-astra/">OpenAI · GPT-6.3 Astra</a>：主表分别列出 Vals Index v2.3（71.7%）和 Code Migration v1.1（89.6%）。后者也是前者的组成部分。</li>
-<li><a href="https://openai.com/index/introducing-gpt-6-2-astra-sol/">OpenAI · GPT-6.2</a>：发布稿单列 Science Index v1 和 Terminal-Bench-Science。科学指数已经包含这项终端评测。</li>
-<li><a href="https://deploymentsafety.openai.com/gpt-ada">OpenAI · GPT-Ada 系统卡 §2.1.3.3.3</a>：Vals 参与发布前 RSI 测试。报告列出 GPT-Ada 38.31 分，GPT-6.2 Astra 29.01 分。两者相差 9.30 分。</li>
-<li><a href="https://www.anthropic.com/news/claude-sonnet-4-5">Anthropic · Sonnet 4.5</a>：Finance Agent 的成绩由 Vals 运行并发表在公开榜单上。</li>
-<li><a href="https://deepmind.google/models/evals-methodology/gemini-4-argon">Google DeepMind · Gemini 4 Argon</a>：评测说明把 Vals Index、Finance Agent v2、Harvey LAB 和 Vibe Code Bench 的结果来源列为 Vals AI。</li>
-</ul>
-<p>这里最容易重复计算的是同一项工作。Tax Agent Bench 同时进入三个指数，Harvey 的法律任务也有不同平台的版本。比较模型前，先核对任务集、运行框架、评分单位和版本，再决定两列成绩能不能放在一起看。</p>
-</section>
 <section id="sources"><div class="tag">SOURCES　/　2026.12.22</div><h2>方法与原题</h2>
 <p><a href="https://www.vals.ai/about">机构介绍</a> · <a href="https://www.vals.ai/benchmarks">评测目录</a> · <a href="https://github.com/vals-ai">官方代码与样例</a> · <a href="https://www.vals.ai/benchmarks/harness-benchmark">Harness Benchmark</a></p>
 <p><span class="num">01</span>　<a href="https://www.vals.ai/benchmarks/vals_index">Vals Index</a>　<a href="https://www.vals.ai/benchmarks/code-migration-v1-1">Code Migration v1.1</a></p>
@@ -466,10 +656,19 @@ Agent 只看屏幕，不能查存档、内存或游戏内部状态。
 <p><span class="num">04</span>　<a href="https://www.vals.ai/benchmarks/finance_index">Finance Index</a>　<a href="https://www.vals.ai/benchmarks/fabv2-1">Finance Agent</a> · <a href="https://www.vals.ai/benchmarks/emb-v1-1">EMB</a> · <a href="https://www.vals.ai/benchmarks/tax_agent_bench">Tax Agent</a></p>
 <p><span class="num">05</span>　<a href="https://www.vals.ai/benchmarks/legal_index">Legal Index</a>　<a href="https://www.vals.ai/benchmarks/legal_research">Legal Research</a> · <a href="https://www.vals.ai/benchmarks/hlab">HLAB-Vals</a></p>
 <p><span class="num">06</span>　<a href="https://www.vals.ai/benchmarks/cua_work">CUA-bench Work</a>　<a href="https://www.vals.ai/benchmarks/cua_bench">CUA-bench Game</a> · <a href="https://github.com/vals-ai/valkyrie">Valkyrie</a></p>
-</section></article></div>
+</section>
+</article></div>
 <footer><a href="../../index.html#evaluation">← Agent 评测</a><span>© 2026 Wanli Li</span><a href="#map">回到目录 ↑</a></footer>
 </main>
 <script>
+const scenario=document.getElementById('scenario');
+function updateScenario(){
+  const count=Number(scenario.value);
+  document.getElementById('expected').value=count+' 家';
+  document.getElementById('fixed').value=count===47?'本项通过':'本项未通过，多计 '+(47-count)+' 家';
+}
+scenario.addEventListener('change',updateScenario);
+updateScenario();
 const selector=document.querySelector('.filter');
 const entries=[...document.querySelectorAll('[data-source]')];
 selector.hidden=false;
