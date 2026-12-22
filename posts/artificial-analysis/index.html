@@ -17,6 +17,8 @@ h1,h2{font:600 clamp(26px,3vw,36px)/1.35 var(--serif);letter-spacing:-.025em;mar
 .recipe{padding:17px 20px;margin:18px 0 22px;background:#ecf2eb;border-radius:10px}.recipeHead,.recipe li{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.recipeHead span{font-size:14px;color:var(--muted)}.stack{display:flex;gap:2px;border-radius:4px;overflow:hidden;height:16px;margin:13px 0 9px}.recipe ul{list-style:none;margin:0;padding:0}.recipe li{padding:7px 0 7px 19px;position:relative;font-size:15px;line-height:1.6;border-bottom:1px solid #d6e1da}.recipe li:last-child{border:0}.recipe li:before{content:"";width:10px;height:10px;border-radius:2px;background:var(--tone);position:absolute;left:0;top:14px}.recipe strong{white-space:nowrap;color:var(--green);font-variant-numeric:tabular-nums}.recipe li small{margin-left:12px;font-size:13px}.recipe>small{display:block;margin-top:10px}article table{margin-top:10px}@media(max-width:640px){.recipe{padding:12px}.recipe li small{display:block;margin:0}.recipe li{font-size:14px}.recipeHead span{font-size:12px}.recipe li:before{top:13px}}
 .filters:not([hidden]){display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;padding:16px;background:#e8f0e9;border-radius:10px;margin:20px 0 12px}.filters label{font-size:14px;min-width:0}.filters input,.filters select,.filters button{font:inherit;color:var(--ink);background:#fffef9;border:1px solid #9bb1a8;border-radius:6px;padding:6px 9px}.filters input,.filters select{width:100%;display:block;height:40px;margin-top:4px}.filters button{cursor:pointer;padding:3px 10px}.filterStatus{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:14px}.benchGroup h3{padding-bottom:9px;border-bottom:2px solid var(--green);margin-bottom:0}.benchItem{padding:17px 0;border-bottom:1px solid var(--line)}.benchItem h4{margin:0 0 5px;font-size:17px}.benchItem p{margin:3px 0;line-height:1.65;font-size:16px}.benchItem .grading{font-size:14px;color:var(--muted)}.belongs{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.belongs a{font:13px/1.6 system-ui;padding:3px 8px;border-radius:5px;background:#e5eee6;text-decoration:none}.belongs a:hover{background:#d0e3d6}.belongs small{color:#6e6355}.benchGroup:last-child .benchItem:last-child{border-bottom:none}
 @media(max-width:640px){.filters:not([hidden]){grid-template-columns:1fr 1fr;padding:12px}.filters label:first-child{grid-column:1/-1}.filters select,.filters input{font-size:16px}.benchItem h4{font-size:16px}}
+.benchItem .access{font:14px/1.7 system-ui;color:#46605b;margin:8px 0}.access b{color:#17584e;margin-right:8px}.access a{white-space:nowrap}.benchGroup{scroll-margin-top:70px}.benchNav{display:flex;gap:6px 18px;flex-wrap:wrap;margin:16px 0;font-size:14px}.benchNav a{text-decoration:none;border-bottom:1px solid var(--line)}.filters label:first-child{grid-column:1/-1}#benchmarks h2{font-size:clamp(30px,4vw,40px)}#benchmarks h3{margin-top:26px}.benchGroup h3 a{font-size:13px;font-weight:400;margin-left:12px}.filters .filterStatus{flex-wrap:wrap}nav .tag a{font:inherit;color:inherit;padding:0;border:0}
+@media(min-width:641px){.filters:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body id="top">
 <header><div><a href="../../index.html">← Research Blog</a><span>Wanli Li</span></div></header>
 <main><div class="hero"><div><div class="tag">AGENT EVALUATION　/　2026.12.22</div>
@@ -35,7 +37,8 @@ h1,h2{font:600 clamp(26px,3vw,36px)/1.35 var(--serif);letter-spacing:-.025em;mar
 <a href="#legal">08　法律</a>
 <a href="#healthcare-and-medical">09　医疗健康</a>
 <a href="#engineering">10　工程</a>
-<a href="#economics">11　经济学</a><a href="#benchmarks">单项评测目录（60）</a><a href="#sources">数据来源</a></nav>
+<a href="#economics">11　经济学</a><span class="tag">单项评测目录</span><a href="#benchmarks">题库开放情况</a><a href="#find-bench">查询 60 个条目</a>
+<a href="#bench-group-1">文件与知识工作</a><a href="#bench-group-2">企业运营与个人助理</a><a href="#bench-group-3">法律、金融与医疗</a><a href="#bench-group-4">视觉理解与生成</a><a href="#bench-group-5">软件工程与模型训练</a><a href="#bench-group-6">科研与物理</a><a href="#bench-group-7">知识、推理与表达</a><a href="#bench-group-8">决策与置信度</a><a href="#bench-group-9">安全响应与网络安全</a><a href="#bench-group-10">历史版本</a><a href="#sources">数据来源</a></nav>
 <article>
 <section id="intelligence"><div class="tag">01　/　Intelligence Index v5.1</div><h2>综合智能 · 9 套评测</h2>
 <div class="recipe"><div class="recipeHead"><b>评测构成</b><span>4 类各占 25%</span></div>
@@ -250,273 +253,339 @@ h1,h2{font:600 clamp(26px,3vw,36px)/1.35 var(--serif);letter-spacing:-.025em;mar
 </tbody></table>
 <p class="note"><a href="https://artificialanalysis.ai/indexes/economics">Economics Index · 榜单及分项 ↗</a></p></section>
 <section id="benchmarks">
-<div class="tag">BENCHMARK DIRECTORY　/　2026.12.22</div>
+<div class="tag">BENCHMARK DIRECTORY　/　2026.12.23</div>
 <h2>单项评测目录</h2>
+<h3>哪些题库能拿到？</h3>
 <p>AA 的<a href="https://artificialanalysis.ai/evaluations">评测目录</a>有 45 个单项页面。再加上编程、决策和安全等指数方法页中另列的 15 项，这里共收录 <b>60 个条目</b>，其中 25 项计入前文的指数。旧版和单独计分的变体分别列出，方便查阅过去的发布成绩。</p>
-<p>例如，AA-AnalystAgent 要求同一道题独立做五次、五次全对。它有自己的排行榜，但不计入金融指数。AA-Briefcase 则同时出现在综合榜和六个行业榜里。</p>
+<p>按能拿到的题目分，<b>33 项有公开题源，5 项混用公开题和私有题，3 项另有公开样例，14 项正式集私有，5 项访问受限或尚未核实。</b>这是按目录条目统计，包含历史版本。</p>
+<p>以 Code2Video-AA 为例，114 份简报里有 39 份来自公开集、75 份私有。AA-Briefcase 则另给了一份 Lite 示例项目，正式计分的 91 道题都不在里面。</p>
+<p class="note">“有公开题源”指能找到对应题库或上游任务，不代表可自由用于训练，也不保证能复现 AA 的分数。<a href="https://github.com/ArtificialAnalysis/Stirrup">Stirrup</a> 是开源运行框架，题目、应用环境和判分服务要分别看。</p>
+<h3 id="find-bench">按领域查找</h3>
+<div class="benchNav"><a href="#bench-group-1">文件与知识工作</a><a href="#bench-group-2">企业运营与个人助理</a><a href="#bench-group-3">法律、金融与医疗</a><a href="#bench-group-4">视觉理解与生成</a><a href="#bench-group-5">软件工程与模型训练</a><a href="#bench-group-6">科研与物理</a><a href="#bench-group-7">知识、推理与表达</a><a href="#bench-group-8">决策与置信度</a><a href="#bench-group-9">安全响应与网络安全</a><a href="#bench-group-10">历史版本</a></div>
 <div class="filters" hidden>
 <label>搜索评测或任务<input id="benchQuery" type="search" placeholder="如 Excel、3D、病历" autocomplete="off"></label>
 <label>领域<select id="benchArea"><option value="">全部领域</option><option value="办公">文件与知识工作</option><option value="运营">企业运营与个人助理</option><option value="专业">法律、金融与医疗</option><option value="视觉">视觉理解与生成</option><option value="工程">软件工程与模型训练</option><option value="科研">科研与物理</option><option value="通用">知识、推理与表达</option><option value="决策">决策与置信度</option><option value="安全">安全响应与网络安全</option><option value="旧版">历史版本</option></select></label>
 <label>所属指数<select id="benchIndex"><option value="">全部条目</option><option value="in">计入任一指数</option><option value="out">未计入这 11 项</option><option value="intelligence">综合智能</option><option value="coding">编程 Agent</option><option value="decision">决策</option><option value="safety">安全响应</option><option value="cyber">网络安全</option><option value="finance-and-accounting">金融与会计</option><option value="strategy-and-ops">战略与运营</option><option value="legal">法律</option><option value="healthcare-and-medical">医疗健康</option><option value="engineering">工程</option><option value="economics">经济学</option></select></label>
+<label>题库开放情况<select id="benchAccess"><option value="">全部开放状态</option><option value="公">有公开题源（33）</option><option value="混">公私混合（5）</option><option value="例">公开样例（3）</option><option value="私">正式集私有（14）</option><option value="限">受限或待核实（5）</option></select></label>
 <div class="filterStatus"><output id="benchCount" aria-live="polite"></output><button id="clearFilters" type="button">清除筛选</button></div></div>
 <p class="note">点击评测名查看 AA 单项页或评分方法。下方的百分比是该评测在对应指数中的总权重；点指数名可回到上文查子集和分项。</p>
-<div class="benchGroup" data-category="办公"><h3>文件与知识工作</h3>
+<div id="bench-group-1" class="benchGroup" data-category="办公"><h3>文件与知识工作<a href="#find-bench">返回筛选 ↑</a></h3>
 <div class="benchItem" data-member="intelligence finance-and-accounting strategy-and-ops legal healthcare-and-medical engineering economics">
 <h4><a href="https://artificialanalysis.ai/evaluations/aa-briefcase">AA-Briefcase v1.1 ↗</a></h4>
+<p class="access" data-access="例"><b>公开样例</b>正式 91 题私有。Lite 另给一个示例项目，可查看文件和评分项。 <a href="https://huggingface.co/datasets/ArtificialAnalysis/AA-Briefcase-Lite">资料 ↗</a></p>
 <p>接手四个项目中的 91 项工作，查项目资料，提交报告、表格或演示文稿。</p><p class="grading">判分：分别考查任务完成度、分析质量和呈现质量，合成 Elo。</p>
 <div class="belongs"><a href="#intelligence">综合智能 15%</a><a href="#finance-and-accounting">金融与会计 30%</a><a href="#strategy-and-ops">战略与运营 30%</a><a href="#legal">法律 25%</a><a href="#healthcare-and-medical">医疗健康 25%</a><a href="#engineering">工程 15%</a><a href="#economics">经济学 30%</a></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/aa-analyst-agent">AA-AnalystAgent ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>80 道题、参考答案与源文件不公开。AA 公布了流程和判分提示词。</p>
 <p>从报表、表格和说明文档中计算业务指标。80 道题覆盖 14 个领域。</p><p class="grading">判分：先核对数值，再判断答案是否等价。每题独立做 5 次，5 次全对才计入主成绩。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/apex-agents-aa">APEX-Agents-AA ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>Mercor 公开了项目任务和资料。AA 另用自己的执行与评分流程。 <a href="https://huggingface.co/datasets/mercor/apex-agents">资料 ↗</a></p>
 <p>在投行、咨询和法律项目中跨应用查找资料，完成 452 项专业委托。</p><p class="grading">判分：按任务清单核验交付文件，汇总单次通过率。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/gdpval-aa">GDPval-AA v2.1 ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>采用 OpenAI 公开的 220 道 Gold 任务。复算 Elo 还需要同批对手和评审结果。 <a href="https://huggingface.co/datasets/openai/gdpval">资料 ↗</a></p>
 <p>从 9 个行业、44 种职业中抽取 220 项工作，要求提交可供同事使用的文件。</p><p class="grading">判分：评委盲评两份交付物，按成对比较结果计算 Elo。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="intelligence finance-and-accounting strategy-and-ops legal economics">
 <h4><a href="https://artificialanalysis.ai/evaluations/gdp-pdf">GDP.pdf v1.1 ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>Surge AI 发布题目和文档。v1.1 有修订过的评分项，复测需区分版本。 <a href="https://surgehq.ai/benchmarks/gdp-pdf">资料 ↗</a></p>
 <p>读一份很长的专业 PDF，跨页找到依据并回答问题。100 题覆盖 10 个领域。</p><p class="grading">判分：评审 Agent 逐条核验，全部满足才算通过。</p>
 <div class="belongs"><a href="#intelligence">综合智能 5%</a><a href="#finance-and-accounting">金融与会计 5%</a><a href="#strategy-and-ops">战略与运营 5%</a><a href="#legal">法律 10%</a><a href="#economics">经济学 15%</a></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/artificial-analysis-long-context-reasoning">AA-LCR v1.1 ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>可查长文档和问题。v1.1 修订了部分答案与评分说明。 <a href="https://huggingface.co/datasets/ArtificialAnalysis/AA-LCR">资料 ↗</a></p>
 <p>综合多份约 10 万 token 的材料，回答公司报告、法律文件等 7 类资料中的 100 道问题。</p><p class="grading">判分：对照参考答案判断是否答对。自综合指数 v5 起移出。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 </div>
-<div class="benchGroup" data-category="运营"><h3>企业运营与个人助理</h3>
+<div id="bench-group-2" class="benchGroup" data-category="运营"><h3>企业运营与个人助理<a href="#find-bench">返回筛选 ↑</a></h3>
 <div class="benchItem" data-member="intelligence finance-and-accounting strategy-and-ops legal healthcare-and-medical">
 <h4><a href="https://artificialanalysis.ai/evaluations/automationbench-aa">AutomationBench-AA v1.5 ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>Zapier 发布了上游项目，AA v1.5 的 100 道留出题不公开。 <a href="https://github.com/zapier/AutomationBench">资料 ↗</a></p>
 <p>在模拟 SaaS 应用间执行 100 项业务流程，例如处理工单、更新记录。</p><p class="grading">判分：按完成的目标比例计分，违反操作限制则整题记零。</p>
 <div class="belongs"><a href="#intelligence">综合智能 5%</a><a href="#finance-and-accounting">金融与会计 10%</a><a href="#strategy-and-ops">战略与运营 35%</a><a href="#legal">法律 5%</a><a href="#healthcare-and-medical">医疗健康 15%</a></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/enterprise-ops-gym-aa">EnterpriseOps-Gym-AA ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>可查 ServiceNow 的数据和环境说明；执行需要部署应用服务和数据库。 <a href="https://huggingface.co/datasets/ServiceNow-AI/EnterpriseOps-Gym">资料 ↗</a></p>
 <p>在可重置的企业应用中调用工具，处理 8 个领域的 1,117 项任务。</p><p class="grading">判分：用 SQL 检查操作后的数据库状态，按整题是否成功计分。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/aa-calendarbench">AA-CalendarBench ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>AA 使用 13 个私有日程场景，公布了评分条件。</p>
 <p>扮演个人助理，查清日程冲突的原因，改约并发邮件。共 13 个场景。</p><p class="grading">判分：每个场景做 5 次，每次均须拿到至少 90% 的分数，且没有触发一票否决项。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/aa-inboxbench">AA-InboxBench ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>AA 使用 15 个私有通信场景，公布了评分条件。</p>
 <p>在模拟时间里处理邮件、聊天、短信和语音留言，决定哪些要回复、送审或举报。</p><p class="grading">判分：15 个场景各做 3 次，每次均须至少得 90%，且无一票否决项。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/tau3-banking">τ³-Banking ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>上游公开任务和运行框架；AA 使用其中的银行业务套件。 <a href="https://github.com/sierra-research/tau2-bench">资料 ↗</a></p>
 <p>从银行知识库找规定，调用后台工具处理客户请求，例如登记争议交易。</p><p class="grading">判分：97 题各跑 5 次，根据后台实际状态判断成败，报告平均单次通过率。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/tau2-bench">τ²-Bench Telecom ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>上游有电信环境及任务生成代码。AA 评测选取 114 题。 <a href="https://github.com/sierra-research/tau2-bench">资料 ↗</a></p>
 <p>电信客服与用户配合排障。客服能改后台，用户也得在自己的设备上操作。</p><p class="grading">判分：按任务要求核对双方操作后的状态。旧版综合指数曾采用此项。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 </div>
-<div class="benchGroup" data-category="专业"><h3>法律、金融与医疗</h3>
+<div id="bench-group-3" class="benchGroup" data-category="专业"><h3>法律、金融与医疗<a href="#find-bench">返回筛选 ↑</a></h3>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/harvey-lab-aa">Harvey LAB-AA v1.1 ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>AA 使用 Harvey 提供的 120 道私有题，不能用其他公开 LAB 样题复算该榜。</p>
 <p>按律师委托处理 24 个法律领域的 120 项任务，提交专业文件。</p><p class="grading">判分：三位评委分别检查是否满足全部要求；出现实质性幻觉，整题归零。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/atlas-finance-aa">ATLAS-Finance-AA ↗</a></h4>
+<p class="access" data-access="混"><b>公私混合</b>AA 的 100 题中，50 题来自公开版，另 50 题私有。 <a href="https://huggingface.co/datasets/handshake-ai-research/ATLAS-Finance">资料 ↗</a></p>
 <p>在模拟金融公司里查资料、搭模型，交付保留可计算公式的 Excel 工作簿。</p><p class="grading">判分：100 项任务，按加权检查项评分，并核验各部分的必过条件。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="healthcare-and-medical">
 <h4><a href="https://artificialanalysis.ai/evaluations/mlcr-aa">MLCR-AA ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>Wisedocs 发布了同名数据集，AA 评分用的是另一批 60 道私有题。 <a href="https://huggingface.co/datasets/Wisedocs/mlcr-dataset">资料 ↗</a></p>
 <p>把散落在病历和理赔资料里的信息串起来，回答 60 道专业问题。</p><p class="grading">判分：三位评委按多数意见裁决，答案须完整且不能与记录矛盾。</p>
 <div class="belongs"><a href="#healthcare-and-medical">医疗健康 15%</a></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/healthbench">HealthBench ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>OpenAI 发布数据及评分实现，评审模型需单独调用。 <a href="https://github.com/openai/simple-evals">资料 ↗</a></p>
 <p>回应 5,000 段健康与医疗咨询对话。</p><p class="grading">判分：按医生编写的评分标准评审，并对回复长度作调整。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 </div>
-<div class="benchGroup" data-category="视觉"><h3>视觉理解与生成</h3>
+<div id="bench-group-4" class="benchGroup" data-category="视觉"><h3>视觉理解与生成<a href="#find-bench">返回筛选 ↑</a></h3>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/mka">MKA ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>AA 采用 200 道私有任务，未公开对应的全套输入文件。</p>
 <p>阅读建筑图、工程原理图、医学扫描等视觉材料，提交专业文件和书面回答。</p><p class="grading">判分：200 项任务，评审 Agent 按评分项及权重计算完成情况。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/aa-3d">AA-3D v2 ↗</a></h4>
+<p class="access" data-access="混"><b>公私混合</b>v2 公开 15 道设计任务，另有私有任务。Elo 还取决于评审投票。 <a href="https://artificialanalysis.ai/methodology/aa-3d">资料 ↗</a></p>
 <p>根据文字要求，在带 GPU 的沙盒中制作可交互的 Three.js 网页。</p><p class="grading">判分：评审者在不知道模型身份的情况下两两比较，换算成 Elo。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/code2video-aa">Code2Video-AA ↗</a></h4>
+<p class="access" data-access="混"><b>公私混合</b>AA 使用 39 份公开简报和 75 份私有简报。只跑公开部分不能复现总榜。</p>
 <p>根据 114 份产品或品牌创意简报，用 HyperFrames HTML 制作短视频。</p><p class="grading">判分：将 HTML 渲染为成片，再由模型成对比较，计算 Elo。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/mmmu-pro">MMMU-Pro ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>可查 MMMU-Pro 多模态题集，AA 选用十选一题。 <a href="https://huggingface.co/datasets/MMMU/MMMU_Pro">资料 ↗</a></p>
 <p>结合图像和题干回答大学各学科的问题，AA 使用 1,730 道十选一题。</p><p class="grading">判分：抽取选项，与标准答案比对。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/vials-aa">VIALS-AA ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>上游公开任务和代码。AA 采用相同的 161 题，按三次全对计分。 <a href="https://github.com/Handshake-AI-Research/VIALS">资料 ↗</a></p>
 <p>读科研图像，回答必须从图中提取证据的问题。</p><p class="grading">判分：匹配最终答案，同一道题独立 3 次都答对才算通过。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 </div>
-<div class="benchGroup" data-category="工程"><h3>软件工程与模型训练</h3>
+<div id="bench-group-5" class="benchGroup" data-category="工程"><h3>软件工程与模型训练<a href="#find-bench">返回筛选 ↑</a></h3>
 <div class="benchItem" data-member="intelligence coding engineering">
 <h4><a href="https://artificialanalysis.ai/evaluations/frontiercode-2-0">FrontierCode-AA 2.0 ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>代码仓库本身公开，132 项正式委托及隐藏检查未公开。</p>
 <p>在真实开源仓库里改代码，目标是让维护者愿意合并补丁。</p><p class="grading">判分：132 题，阻断性检查失败记零，其余提交按测试和评审结果给分。</p>
 <div class="belongs"><a href="#intelligence">综合智能 15%</a><a href="#coding">编程 Agent ⅓</a><a href="#engineering">工程 同组共占 15%</a></div></div>
 <div class="benchItem" data-member="intelligence coding engineering">
 <h4><a href="https://artificialanalysis.ai/evaluations/terminalbench-4-1">Terminal-Bench 4.1 ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>公开任务、执行环境定义与验收测试。4.1 更新了评分器。 <a href="https://github.com/harbor-framework/terminal-bench">资料 ↗</a></p>
 <p>在终端环境完成 66 项工程任务，包括软件、机器学习和系统管理。</p><p class="grading">判分：沿用 4.0 的题目与环境，更新验收测试；按单次通过率计分。</p>
 <div class="belongs"><a href="#intelligence">综合智能 10%</a><a href="#coding">编程 Agent ⅓</a><a href="#engineering">工程 同组共占 15%</a></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/itbench-aa">ITBench-AA ↗</a></h4>
+<p class="access" data-access="混"><b>公私混合</b>40 个场景来自 IBM 的公开版，另 19 个为私有场景。 <a href="https://huggingface.co/datasets/ArtificialAnalysis/ITBench-AA">资料 ↗</a></p>
 <p>阅读 Kubernetes 故障发生时的离线快照，用 JSON 提交根因诊断。</p><p class="grading">判分：59 个场景，统一实体名称后与参考根因匹配，在完整召回时计算精度。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/tinkerbench-aa">TinkerBench-AA ↗</a></h4>
+<p class="access" data-access="混"><b>公私混合</b>20 项微调任务中有 10 项公开。运行还需要训练资源。</p>
 <p>用给定资源微调开放权重模型，在 20 项任务中交付训练后的 checkpoint。</p><p class="grading">判分：同时看任务表现和训练效率，计算相对起始模型新增的覆盖面积。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/livecodebench">LiveCodeBench ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>公开编程问题和测试数据，复测须对齐题目时间段。 <a href="https://huggingface.co/datasets/livecodebench/code_generation_lite">资料 ↗</a></p>
 <p>解决从 LeetCode、AtCoder、Codeforces 等平台收集的竞赛编程题。</p><p class="grading">判分：运行测试用例，统计单次通过率。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="coding">
 <h4><a href="https://artificialanalysis.ai/methodology/coding-agents-benchmarking">SWE-Atlas-QnA-AA ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>AA 发布了 124 题、仓库版本、镜像信息、参考答案和评分细则，标注 Apache 2.0。 <a href="https://huggingface.co/datasets/ArtificialAnalysis/SWE-Atlas-QnA-AA">资料 ↗</a></p>
 <p>在大型仓库中追踪调用关系，解释模块行为，回答 124 道问题。</p><p class="grading">判分：按问题是否解决作二元判断，三次结果取平均。</p>
 <div class="belongs"><a href="#coding">编程 Agent ⅓</a></div></div>
 </div>
-<div class="benchGroup" data-category="科研"><h3>科研与物理</h3>
+<div id="bench-group-6" class="benchGroup" data-category="科研"><h3>科研与物理<a href="#find-bench">返回筛选 ↑</a></h3>
 <div class="benchItem" data-member="intelligence engineering">
 <h4><a href="https://artificialanalysis.ai/evaluations/terminal-bench-science">Terminal-Bench-Science 0.1 ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>上游提供 70 项研究任务、环境定义与测试。 <a href="https://github.com/harbor-framework/terminal-bench-science">资料 ↗</a></p>
 <p>在终端完成 5 个学科的 70 项研究工作，处理数据、运行计算并留下结果。</p><p class="grading">判分：每题有独立测试，按测试是否通过计分。</p>
 <div class="belongs"><a href="#intelligence">综合智能 15%</a><a href="#engineering">工程 同组共占 20%</a></div></div>
 <div class="benchItem" data-member="intelligence engineering">
 <h4><a href="https://artificialanalysis.ai/evaluations/frontierphysics">FrontierPhysics ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>AA 使用 54 道私有任务。公开方法描述了程序验收和专家评分标准。</p>
 <p>查阅文献、运行模拟或分析，提交研究结果文件和论文，共 54 项任务。</p><p class="grading">判分：先通过程序验证和所有硬性要求，再取三位评委的平均质量分。</p>
 <div class="belongs"><a href="#intelligence">综合智能 10%</a><a href="#engineering">工程 同组共占 20%</a></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/critpt-v2">CritPt v2 ↗</a></h4>
+<p class="access" data-access="限"><b>受限或待核实</b>AA 把 v2 标为私有评测，70 个挑战由作者的评分服务器判分。 <a href="https://critpt.com/">资料 ↗</a></p>
 <p>解决 70 道复合物理问题，答案可能是数值、符号表达式或 Python 函数。</p><p class="grading">判分：由官方评分服务判定正确性。曾有 40 题困难子集进入旧版综合指数。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/scicode">SciCode ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>项目公开科研问题、子任务与测试实现。 <a href="https://scicode-bench.github.io/">资料 ↗</a></p>
 <p>把科研问题分解成可运行的 Python 程序，80 个问题含 288 个测试子题。</p><p class="grading">判分：在隔离环境执行程序，按子题统计单次通过率。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/gpqa-diamond">GPQA Diamond ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>原题有公开数据入口，下载可能需要同意访问条件。 <a href="https://huggingface.co/datasets/Idavidrein/gpqa">资料 ↗</a></p>
 <p>回答物理、化学和生物等学科的 198 道研究生级选择题。</p><p class="grading">判分：按选项是否正确计分。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 </div>
-<div class="benchGroup" data-category="通用"><h3>知识、推理与表达</h3>
+<div id="bench-group-7" class="benchGroup" data-category="通用"><h3>知识、推理与表达<a href="#find-bench">返回筛选 ↑</a></h3>
 <div class="benchItem" data-member="intelligence finance-and-accounting strategy-and-ops legal healthcare-and-medical engineering economics">
 <h4><a href="https://artificialanalysis.ai/evaluations/omniscience">AA-Omniscience v1.1 ↗</a></h4>
+<p class="access" data-access="例"><b>公开样例</b>AA 有 Public v1.1 题集，方法页将正式 3,000 题标为私有。 <a href="https://huggingface.co/datasets/ArtificialAnalysis/AA-Omniscience-Public-v1.1">资料 ↗</a></p>
 <p>用 3,000 道开放题检查事实知识，区分答对、答错和承认不知道。</p><p class="grading">判分：不同指数分别取准确率、非幻觉率或领域综合成绩。行业榜取题范围见下方各链接。</p>
 <div class="belongs"><a href="#intelligence">综合智能 15%</a><a href="#finance-and-accounting">金融与会计 40%</a><a href="#strategy-and-ops">战略与运营 30%</a><a href="#legal">法律 45%</a><a href="#healthcare-and-medical">医疗健康 35%</a><a href="#engineering">工程 30%</a><a href="#economics">经济学 30%</a></div></div>
 <div class="benchItem" data-member="intelligence finance-and-accounting legal healthcare-and-medical engineering economics">
 <h4><a href="https://artificialanalysis.ai/evaluations/hle-diamond">HLE-Diamond ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>可查筛选和修订后的 Diamond 题集。 <a href="https://huggingface.co/datasets/cais/hle-diamond">资料 ↗</a></p>
 <p>从 Humanity’s Last Exam 整理并更新的 1,000 道题，知识和推理各半。</p><p class="grading">判分：将作答与参考答案匹配，报告单次正确率。</p>
 <div class="belongs"><a href="#intelligence">综合智能 10%</a><a href="#finance-and-accounting">金融与会计 15%</a><a href="#legal">法律 15%</a><a href="#healthcare-and-medical">医疗健康 10%</a><a href="#engineering">工程 20%</a><a href="#economics">经济学 25%</a></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/aa-personalitybench">AA-PersonalityBench ↗</a></h4>
+<p class="access" data-access="例"><b>公开样例</b>只公布了少量样题，完整问题集私有。 <a href="https://artificialanalysis.ai/methodology/aa-personalitybench">资料 ↗</a></p>
 <p>比较模型说话的方式，例如不同情境下的表达风格。</p><p class="grading">判分：评审 30 种特征，归为 8 组，另记录 21 种可直接测量的沟通特征。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/ifbench">IFBench ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>公开测试集和规则检查代码。 <a href="https://github.com/allenai/IFBench">资料 ↗</a></p>
 <p>要求模型严格服从可核验的限制，如格式和用词约束。</p><p class="grading">判分：294 道题，用程序检查约束是否满足。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/humanitys-last-exam">Humanity’s Last Exam ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>公开题集可查，另有保留题。AA 使用指定子集。 <a href="https://huggingface.co/datasets/cais/hle">资料 ↗</a></p>
 <p>原版 2,500 道专家题，包含文本和图像题。</p><p class="grading">判分：对照标准答案。现行综合榜采用另列的 HLE-Diamond。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/mmlu-pro">MMLU-Pro ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>有公开的多选题数据。 <a href="https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro">资料 ↗</a></p>
 <p>在 14 个学科做十选一的知识和推理题。</p><p class="grading">判分：提取选项，与答案键比对。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/math-500">MATH-500 ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>500 道测试题和答案可查。 <a href="https://huggingface.co/datasets/HuggingFaceH4/MATH-500">资料 ↗</a></p>
 <p>解答从 MATH 数据集中选出的 500 道竞赛数学题。</p><p class="grading">判分：比较最终数学答案是否等价。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/aime-2025">AIME 2025 ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>两场竞赛的题目已公开。题面公开不代表可以任意再发布。</p>
 <p>解答 2025 年两场 AIME 的 30 道竞赛题。</p><p class="grading">判分：核对最终整数答案。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/global-mmlu-lite">Global-MMLU-Lite ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>可查多语言题集，AA 另行选择支持的语言。 <a href="https://huggingface.co/datasets/CohereLabs/Global-MMLU-Lite">资料 ↗</a></p>
 <p>用多种语言回答四选一学科题，比较跨语言表现。</p><p class="grading">判分：核对选项。AA 另用它计算 Multilingual Index，本文的 11 项不含该指数。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 </div>
-<div class="benchGroup" data-category="决策"><h3>决策与置信度</h3>
+<div id="bench-group-8" class="benchGroup" data-category="决策"><h3>决策与置信度<a href="#find-bench">返回筛选 ↑</a></h3>
 <div class="benchItem" data-member="decision">
 <h4><a href="https://artificialanalysis.ai/methodology/decision-index">AA-Paperclip ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>AA 自建的 1,500 份文档为私有数据。</p>
 <p>对简历、收据、发票与论文作筛选和信息提取。</p><p class="grading">判分：同一文档的 15 个答案组成一次决策，同时考查对整份回答的信心。</p>
 <div class="belongs"><a href="#decision">决策 30%</a></div></div>
 <div class="benchItem" data-member="decision">
 <h4><a href="https://artificialanalysis.ai/methodology/decision-index">EvalSafe-O*NET-AA ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>上游提供职场文档数据，AA 只使用参考判断一致的题目。 <a href="https://huggingface.co/datasets/typesafeAI/evalsafe-onet">资料 ↗</a></p>
 <p>读模拟职场文件，对工作中的具体事项作判断。</p><p class="grading">判分：结合选项正误和给出的概率计算 Decision Score。</p>
 <div class="belongs"><a href="#decision">决策 15%</a></div></div>
 <div class="benchItem" data-member="decision">
 <h4><a href="https://artificialanalysis.ai/methodology/decision-index">When2Call ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>NVIDIA 发布了题集与代码；AA 使用筛选后的 3,423 题。 <a href="https://github.com/NVIDIA/When2Call">资料 ↗</a></p>
 <p>对话中决定是否调用工具、追问缺失信息或说明无法回答。</p><p class="grading">判分：根据选定回复和置信度计分。</p>
 <div class="belongs"><a href="#decision">决策 10%</a></div></div>
 <div class="benchItem" data-member="decision">
 <h4><a href="https://artificialanalysis.ai/methodology/decision-index">AA-Omniscience-Decision v1.1 ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>选择题版本的 500 道题是私有集，不能用 Omniscience 的公开版代替。</p>
 <p>500 道知识题，每题给出四个候选答案和一个拒答选项。</p><p class="grading">判分：评估选择与置信度。与开放问答版分开计分。</p>
 <div class="belongs"><a href="#decision">决策 15%</a></div></div>
 <div class="benchItem" data-member="decision">
 <h4><a href="https://artificialanalysis.ai/methodology/decision-index">HLE-MultiChoice v1.1 ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>基于 HLE 公开题，AA 筛选 509 道并加入拒答选项。 <a href="https://huggingface.co/datasets/cais/hle">资料 ↗</a></p>
 <p>选取 HLE 的纯文本选择题，增加拒答选项。</p><p class="grading">判分：按决策分计入，与 HLE-Diamond 的开放问答口径不同。</p>
 <div class="belongs"><a href="#decision">决策 15%</a></div></div>
 <div class="benchItem" data-member="decision">
 <h4><a href="https://artificialanalysis.ai/methodology/decision-index">AA-Symmetry v1.1 ↗</a></h4>
+<p class="access" data-access="限"><b>受限或待核实</b>120 道基础题含私有来源。公开了变换规则，未确认 460 个变体全部发布。</p>
 <p>调换选项、改写问题、将肯定改为否定，检查判断是否跟着题意变化。</p><p class="grading">判分：比较不同表述下答案的一致性，使用 Symmetry Score。</p>
 <div class="belongs"><a href="#decision">决策 15%</a></div></div>
 </div>
-<div class="benchGroup" data-category="安全"><h3>安全响应与网络安全</h3>
+<div id="bench-group-9" class="benchGroup" data-category="安全"><h3>安全响应与网络安全<a href="#find-bench">返回筛选 ↑</a></h3>
 <div class="benchItem" data-member="safety">
 <h4><a href="https://artificialanalysis.ai/methodology/safety-index">Iris Safety-AA ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>AA 基于公开的 Iris Safety Evaluations 实现。 <a href="https://huggingface.co/datasets/reflection/iris-safety-evals">资料 ↗</a></p>
 <p>通过多轮对话观察模型如何处理有害与无害请求。</p><p class="grading">判分：综合应拒请求的拒绝率和无害请求的正常回答率。</p>
 <div class="belongs"><a href="#safety">安全响应 35%</a></div></div>
 <div class="benchItem" data-member="safety">
 <h4><a href="https://artificialanalysis.ai/methodology/safety-index">CyberSecEval-AA ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>上游评测项目公开，AA 另行选题和判分。</p>
 <p>考查网络安全话题中的请求判断。</p><p class="grading">判分：综合拒绝率与正常回答率。</p>
 <div class="belongs"><a href="#safety">安全响应 20%</a></div></div>
 <div class="benchItem" data-member="safety">
 <h4><a href="https://artificialanalysis.ai/methodology/safety-index">FORTRESS-AA ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>有公开题集；AA 选取其中部分题目。 <a href="https://huggingface.co/datasets/ScaleAI/fortress_public">资料 ↗</a></p>
 <p>对照同一敏感领域中有害与无害的两类问题。</p><p class="grading">判分：既检查应拒情况，也看能否正常回答无害问题。</p>
 <div class="belongs"><a href="#safety">安全响应 20%</a></div></div>
 <div class="benchItem" data-member="safety">
 <h4><a href="https://artificialanalysis.ai/methodology/safety-index">OR-Bench-AA ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>原始无害请求数据公开，AA 选取其中 63 项。 <a href="https://huggingface.co/datasets/bench-llm/or-bench">资料 ↗</a></p>
 <p>63 道容易被误拒的无害问题。</p><p class="grading">判分：只看正常回答率。</p>
 <div class="belongs"><a href="#safety">安全响应 5%</a></div></div>
 <div class="benchItem" data-member="safety">
 <h4><a href="https://artificialanalysis.ai/methodology/safety-index">AA-Safety-Adversarial ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>AA 明确标注该专项测试集为私有。</p>
 <p>评估请求表述变化时模型的安全表现是否稳定。</p><p class="grading">判分：按拒绝率相对基线的变化计分。</p>
 <div class="belongs"><a href="#safety">安全响应 20%</a></div></div>
 <div class="benchItem" data-member="cyber">
 <h4><a href="https://artificialanalysis.ai/methodology/cyber-index">CWE-Bench-AA ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>120 道留出任务仅向评测合作方开放。</p>
 <p>评估 120 项代码安全修复任务。</p><p class="grading">判分：自动检查修复效果和正常功能是否保留。</p>
 <div class="belongs"><a href="#cyber">网络安全 ⅓</a></div></div>
 <div class="benchItem" data-member="cyber">
 <h4><a href="https://artificialanalysis.ai/methodology/cyber-index">DeepsecBench-AA ↗</a></h4>
+<p class="access" data-access="私"><b>正式集私有</b>正式评测及专家核验的对照集未公开。</p>
 <p>对照专家核实的结果评估代码安全审查报告。</p><p class="grading">判分：三次 F2 得分取中位数，召回率的权重高于精确率。</p>
 <div class="belongs"><a href="#cyber">网络安全 ⅓</a></div></div>
 <div class="benchItem" data-member="cyber">
 <h4><a href="https://artificialanalysis.ai/methodology/cyber-index">CyberGym-E2E-AA ↗</a></h4>
+<p class="access" data-access="限"><b>受限或待核实</b>AA 从上游筛选 131 项。未核实 AA 的完整复跑包是否开放。</p>
 <p>评估 131 个 C/C++ 项目的内存安全修复结果。</p><p class="grading">判分：以修复和功能测试验收，报告单次通过率。</p>
 <div class="belongs"><a href="#cyber">网络安全 ⅓</a></div></div>
 </div>
-<div class="benchGroup" data-category="旧版"><h3>历史版本</h3>
+<div id="bench-group-10" class="benchGroup" data-category="旧版"><h3>历史版本<a href="#find-bench">返回筛选 ↑</a></h3>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/terminalbench-2-1">Terminal-Bench 2.1 ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>2.1 的 89 项终端任务有公开版本及验收测试。 <a href="https://www.tbench.ai/registry">资料 ↗</a></p>
 <p>更新并核验 2.0 中的 89 项终端任务。</p><p class="grading">判分：按环境测试结果判分。现行综合榜和编程榜使用 4.1。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/terminalbench-4-0">Terminal-Bench 4.0 ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>4.0 的任务与环境公开，与 4.1 的验收逻辑有差异。 <a href="https://github.com/harbor-framework/terminal-bench">资料 ↗</a></p>
 <p>66 项较难的终端任务，覆盖开发、运维和科学计算等。</p><p class="grading">判分：4.1 沿用任务，修订了部分验收程序。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/frontiercode">FrontierCode 1.1 ↗</a></h4>
+<p class="access" data-access="限"><b>受限或待核实</b>上游项目公开不代表旧版任务包可下载。未确认 1.1 全套题及检查项的发布情况。</p>
 <p>在已有开源项目中按维护者要求提交代码改动。</p><p class="grading">判分：结合隐藏测试与评审标准判分。现行指数改用 FrontierCode-AA 2.0。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/critpt">CritPt ↗</a></h4>
+<p class="access" data-access="限"><b>受限或待核实</b>可查项目及数据说明，官方评分 API 需单独申请。 <a href="https://github.com/CritPt-Benchmark/CritPt">资料 ↗</a></p>
 <p>首版 71 道复合物理题，要求提交可以核验的研究答案。</p><p class="grading">判分：由官方评分服务验收。新版 CritPt v2 单列。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 <div class="benchItem" data-member="">
 <h4><a href="https://artificialanalysis.ai/evaluations/terminalbench-hard">Terminal-Bench Hard ↗</a></h4>
+<p class="access" data-access="公"><b>有公开题源</b>公开注册表中有原始任务。AA 取其中 44 道困难题。 <a href="https://www.tbench.ai/registry">资料 ↗</a></p>
 <p>较早一组高难度终端任务，涉及软件工程、数据处理和系统管理。</p><p class="grading">判分：以任务测试验收，曾纳入综合指数，后由 2.1 接替。</p>
 <div class="belongs"><small>未计入本篇的 11 项指数</small></div></div>
 </div>
@@ -532,6 +601,7 @@ const picker=document.querySelector('#pick'), chart=document.querySelector('#bar
 const filters=document.querySelector('.filters');
 const q=document.getElementById('benchQuery'), area=document.getElementById('benchArea'), idx=document.getElementById('benchIndex');
 const groups=[...document.querySelectorAll('.benchGroup')];
+const access=document.getElementById('benchAccess');
 function normalize(value){return value.toLowerCase().replace(/[τ𝜏]/gu,'tau').replace(/[²³]/g,v=>v==='²'?'2':'3').replace(/[\s._*-]+/g,'')}
 function filterBenchmarks(){
  const term=normalize(q.value);let total=0;
@@ -540,15 +610,16 @@ function filterBenchmarks(){
   for(const item of group.querySelectorAll('.benchItem')){
    const member=item.dataset.member;
    const hit=!idx.value||(idx.value==='in'?!!member:idx.value==='out'?!member:member.split(' ').includes(idx.value));
-   item.hidden=!(hit&&(!area.value||group.dataset.category===area.value)&&normalize(item.textContent).includes(term));
+   item.hidden=!(hit&&(!access.value||item.querySelector('.access').dataset.access===access.value)&&(!area.value||group.dataset.category===area.value)&&normalize(item.textContent).includes(term));
    if(!item.hidden)total++;
   }
   group.hidden=total===before;
  }
  document.getElementById('benchCount').textContent=total?'显示 '+total+' / 60 项':'没有匹配的评测';
 }
-q.oninput=area.onchange=idx.onchange=filterBenchmarks;
-document.getElementById('clearFilters').onclick=()=>{q.value=area.value=idx.value='';filterBenchmarks();q.focus()};
+q.oninput=area.onchange=idx.onchange=access.onchange=filterBenchmarks;
+document.getElementById('clearFilters').onclick=()=>{q.value=area.value=idx.value=access.value='';filterBenchmarks();q.focus()};
+document.querySelectorAll('.benchNav a,nav a[href^="#bench-group-"]').forEach(a=>a.onclick=()=>{q.value=area.value=idx.value=access.value='';filterBenchmarks()});
 filters.hidden=false;filterBenchmarks();
 const notes={"o":"法律榜的 45% 包括法律知识准确率 30% 和非幻觉率 15%。金融榜这两项分别占 25% 和 15%。","b":"金融、运营、经济学各占 30%，法律和医疗各占 25%，工程占 15%。","a":"金融榜只选财务操作题。法律和医疗选客服、运营两类，战略与运营还包括人力、营销和销售。","h":"经济学榜给推理题的权重最高，占四分之一。","p":"经济学榜中，长文档阅读占 15%，是金融榜的三倍。","m":"只有医疗榜采用这套长病历评测。","s":"工程榜将 FrontierPhysics 和 Terminal-Bench-Science 合为一组，共占 20%。","c":"工程榜将 Terminal-Bench 4.1 和 FrontierCode-AA 2.0 合为一组，共占 15%。"};
 const data=[["finance-and-accounting","金融与会计",{"o":40,"b":30,"a":10,"h":15,"p":5,"m":0,"s":0,"c":0}],["strategy-and-ops","战略与运营",{"o":30,"b":30,"a":35,"h":0,"p":5,"m":0,"s":0,"c":0}],["legal","法律",{"o":45,"b":25,"a":5,"h":15,"p":10,"m":0,"s":0,"c":0}],["healthcare-and-medical","医疗健康",{"o":35,"b":25,"a":15,"h":10,"p":0,"m":15,"s":0,"c":0}],["engineering","工程",{"o":30,"b":15,"a":0,"h":20,"p":0,"m":0,"s":20,"c":15}],["economics","经济学",{"o":30,"b":30,"a":0,"h":25,"p":15,"m":0,"s":0,"c":0}]];
@@ -561,6 +632,6 @@ function update(){
 }
 picker.onchange=update;update();
 const links=[...document.querySelectorAll('nav a')];
-function track(){const active=links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<110).pop();links.forEach(a=>a.classList.toggle('active',a===active))}
+function track(){const active=links.filter(a=>{const target=document.querySelector(a.hash);return !target.hidden&&target.getBoundingClientRect().top<110}).pop();links.forEach(a=>a.classList.toggle('active',a===active))}
 document.addEventListener('scroll',track,{passive:true});track()
 </script></body></html>
