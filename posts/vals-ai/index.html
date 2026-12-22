@@ -33,12 +33,22 @@ details{border-top:1px solid var(--rule);margin-top:14px;padding:10px 0 0;font-s
 .spec a{color:inherit}
 @media(max-width:550px){.spec pre{font-size:13px;padding:12px}.spec figcaption{padding:9px 12px}}
 svg{display:block;max-width:100%;height:auto}.hero svg{width:100%}.lab label{display:grid;grid-template-columns:5em minmax(0,1fr) 3em;align-items:center;gap:10px}.lab input{width:100%;margin:0}button,select{font:inherit;color:inherit;cursor:pointer;background:#fffdf8;border:1px solid #a2bbb1;padding:5px 12px;border-radius:6px;font-size:14px}button:hover{background:var(--mint)}.lab output{font:600 16px/1.6 system-ui;color:var(--green)}.lab .result{font:38px/1.35 Georgia;color:var(--rust)}.pair{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center}.pair>div{flex:1;min-width:122px}li+li{padding-top:5px}section h2{font-size:clamp(26px,3vw,34px)}section h3{font-size:20px}h1 i{font-size:clamp(57px,7vw,88px)}.row{grid-template-columns:28px 1fr 1.55fr 1.3fr}summary{font-size:16px}details p{font-size:16px}.spec pre{line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}article li::marker{color:var(--green)}@media(max-width:850px){.row{grid-template-columns:26px 1fr}.hero svg{max-width:520px;margin:0 auto}.row small,.row span{grid-column:2}.lab label{grid-template-columns:4em minmax(0,1fr) 2em}header .wrap{gap:3px}header a{font-size:13px}}@media print{nav,header,button{display:none}.layout{display:block}.spec,figure{break-inside:avoid}.spec.verify{background:white;color:black}.verify figcaption{color:black}}
-.filter:not([hidden]),.refs{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.filter button[aria-pressed="true"]{background:var(--green);color:white;border-color:var(--green)}
+.filter:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;padding:18px;background:var(--mint);border-radius:10px}
+.filter label{display:grid;gap:4px;min-width:0;color:var(--muted);font-size:14px}
+.filter select,.filter input{width:100%;max-width:100%;min-width:0;font:inherit;line-height:1.6;height:40px;border:1px solid #acbeb7;background:#fffefa;color:var(--ink);padding:6px 9px;border-radius:6px}
+.filter .status,.refs,.belongs{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.filter .status{justify-content:space-between;align-self:end}
+.filter output{font:600 14px/1.5 system-ui;color:var(--green);margin:0}
+.dirgroup h3{color:var(--green);margin:32px 0 10px}
 .entry{border-top:1px solid var(--rule);padding:17px 0 19px}
-.entry h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px;font-size:18px}
-.entry h3 a{text-decoration:none}.entry h3 a:hover{text-decoration:underline}
-.entry p{margin:3px 0;font-size:16px;line-height:1.75}.refs{font-size:13px;margin-top:9px}
+.entry:target{background:var(--mint);box-shadow:0 0 0 6px var(--mint)}
+.entry h4{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px;font-size:18px}
+.entry h4 a{text-decoration:none}.entry h4 a:hover{text-decoration:underline}
+.entry p{margin:3px 0;font-size:16px;line-height:1.75}
+.refs,.uses,.belongs{font-size:13px;line-height:1.7;margin-top:8px;color:var(--muted)}
+.belongs a{background:var(--mint);border:1px solid #bfd7c7;padding:2px 8px;border-radius:4px;text-decoration:none;font-weight:600}
+.uses a{color:var(--rust)}
+@media(max-width:690px){.filter:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:9px}.filter label:first-child,.filter .status{grid-column:1/-1}.filter select,.filter input{font-size:16px}.entry h4{font-size:17px}}
 .badge{display:inline-block;font:600 12px/1.6 system-ui;color:#05634e;background:#e1efe5;padding:3px 8px;border-radius:4px;vertical-align:middle}
 .other{background:#f7e8d8;color:#924015}
 .byline{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;font-size:14px;margin:0 0 14px}
@@ -104,7 +114,7 @@ ul.legend{list-style:none;margin:0;padding:0}
 <g transform="translate(305 267)" fill="#173e38"><rect x="0" y="-13" width="14" height="14" rx="2" fill="#daa943"/><text x="26" font-family="Georgia,serif" font-size="22">Tax</text><text x="242" font-size="20" font-family="monospace" text-anchor="end">3.3%</text></g>
 <text x="29" y="353" font-size="15" font-family="monospace" fill="#315a52">SECTOR WEIGHTS　 /　 8.0 : 5.6 : 1.2 : 0.5</text></svg></div>
 <div id="map"><h2>六个指数的组成与权重</h2>
-<p><a href="#about">机构与出题方式 ↓</a>　<a href="#m003">客户留存工作簿 ↓</a>　<a href="#origin">按出题方查 Benchmark ↓</a>　<a href="#harness">框架对照实验 ↓</a></p>
+<p><a href="#about">机构与出题方式 ↓</a>　<a href="#m003">客户留存工作簿 ↓</a>　<a href="#origin">单项评测目录（48） ↓</a>　<a href="#harness">框架对照实验 ↓</a></p>
 <p class="note">点击下表查看各项的完整名称和占比。综合指数直接使用 8 个单项，不把其他指数相加。百分比按官方公式折算，四舍五入后合计可能略有偏差。</p>
 <a class="row" href="#overall"><b class="num">01</b><b>Vals Index</b><span>Finance Agent、EMB 各 26.14%；三项编程各 12.20%；两项法律各 3.92%；税务 3.27%</span><small>8 项，按行业 GDP 加权 ↘</small></a>
 <a class="row" href="#science"><b class="num">02</b><b>Science Index</b><span>BioMysteryBench、MysteryMechanism、Terminal-Bench-Science 各 1/3</span><small>3 项等权 ↘</small></a>
@@ -124,7 +134,7 @@ ul.legend{list-style:none;margin:0;padding:0}
 <a href="#overall">01　综合指数与编程</a><a href="#vibe">　　Zeeter 六轮改版</a><a href="#migration">　　iinfo 程序迁移</a>
 <a href="#science">02　科学发现</a><a href="#rsi">03　自主研发</a>
 <a href="#finance">04　金融与税务</a><a href="#legal">05　法律研究与交付</a><a href="#cua">06　电脑操作</a>
-<a href="#harness">框架、路由与长期任务</a><a href="#models">模型发布中的引用</a><a href="#origin">18 项评测与原题</a><a href="#sources">资料来源</a></nav>
+<a href="#harness">框架、路由与长期任务</a><a href="#models">模型发布中的引用</a><a href="#origin">单项评测目录（48）</a><a href="#sources">资料来源</a></nav>
 <article>
 <section id="about"><div class="tag">VALS AI　/　机构与方法</div><h2>Vals AI 为什么要自己出题</h2>
 <p><a href="https://www.vals.ai/about">Vals AI 在机构介绍里</a>提到了三个问题：</p>
@@ -595,84 +605,291 @@ SWE-bench Multimodal 40     外部评测</code></pre></figure>
 </ul>
 <p>这里最容易重复计算的是同一项工作。Tax Agent Bench 同时进入三个指数，Harvey 的法律任务也有不同平台的版本。比较模型前，先核对任务集、运行框架、评分单位和版本，再决定两列成绩能不能放在一起看。</p>
 </section>
-<section id="origin"><div class="tag">BENCHMARKS　/　出题方</div>
-<h2>18 项评测的出题方与原始资料</h2>
-<p>按 <a href="https://www.vals.ai/benchmarks">Vals 官方目录</a>，本文把标为 Proprietary 且由 Vals 设计的评测列为自研，合作和学术项目分别注明原团队。这里的归属指评测设计；用到的开源代码、现成软件和原始数据仍有各自的来源。</p>
-<p><b>Vals Index v2.3 的八项里，六项由 Vals 自研。</b>另外两项是 Terminal-Bench 和 Harvey LAB。按行业权重和行业内等权折算，六项合计约占 83.9%。这是根据官方公式推算的权重。</p>
-<div class="filter" role="group" aria-label="按出题来源筛选" hidden><button type="button" data-kind="all" aria-pressed="true">全部</button><button type="button" data-kind="own" aria-pressed="false">Vals 自研</button><button type="button" data-kind="partner" aria-pressed="false">行业合作</button><button type="button" data-kind="academic" aria-pressed="false">学术复测</button></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/fabv2-1">Finance Agent v2.1</a></h3>
-<p><b>金融研究。</b>财报里的同一数字会随财年、口径和脚注变化。</p><p>要跨来源查证；关键数字或事实错一项，整题归零。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/fabv2-1">官方方法 ↗</a><a href="https://arxiv.org/abs/2508.00828">论文 ↗</a><a href="https://github.com/vals-ai/finance-agent-v2">Agent 与样题 ↗</a><a href="#fab">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/emb-v1-1">Excel Modeling Benchmark v1.1</a></h3>
-<p><b>财务建模。</b>交付工作簿后，分析师还要改假设、换情景。</p><p>同一委托分模板和从零建模两版；用 Excel 重算，再核对数值或公式。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/emb-v1-1">官方方法 ↗</a><a href="https://github.com/vals-ai/emb-public-dataset">M003 资料包 ↗</a><a href="#emb">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/legal_research">Legal Research Bench v2</a></h3>
-<p><b>法律检索。</b>找到类似判例，还要判断适用法域和事实是否相符。</p><p>专家给出事实和法律依据，模型提交带引用的意见；主指标要求逐项全过。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/legal_research">官方方法 ↗</a><a href="https://arxiv.org/abs/2610.00609">论文 ↗</a><a href="https://github.com/vals-ai/legal-research-bench">Agent 与样题 ↗</a><a href="#lrb">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/tax_agent_bench">Tax Agent Bench</a></h3>
-<p><b>企业税务。</b>跨州、跨年度问题中，错用一个生效日期就会改变结论。</p><p>先核对结论是否完整，再按引用能否解析到权威文件调整分数。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/tax_agent_bench">官方方法 ↗</a><a href="https://github.com/vals-ai/tax-agent-bench">Agent 与样题 ↗</a><a href="#tax">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/vibe-code-v1-1-1">Vibe Code Bench v1.1.1</a></h3>
-<p><b>应用开发。</b>函数通过测试，不能说明用户能走完整个产品流程。</p><p>从一页以内的非技术需求构建应用，浏览器逐步操作，单条流程全过才计分。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/vibe-code-v1-1-1">官方方法 ↗</a><a href="https://arxiv.org/abs/2603.04601">论文 ↗</a><a href="#vibe">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/vcb-1-100-v1-1">Vibe Code Bench 1–100 v1.1</a></h3>
-<p><b>应用维护。</b>新版本上线时，老用户的数据和功能还得能用。</p><p>连续改同一个应用，复测旧功能；只累计首次失败前连续通过的轮次。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/vcb-1-100-v1-1">官方方法 ↗</a><a href="https://github.com/vals-ai/vcb-1-100-public-dataset">Zeeter 六轮需求 ↗</a><a href="#vibe">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/code-migration-v1-1">Code Migration v1.1</a></h3>
-<p><b>程序迁移。</b>替换老系统时，用户和下游程序仍依赖原来的外部行为。</p><p>提交目标语言实现与 Dockerfile，用隐藏输入比较行为；代码质量另评。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/code-migration-v1-1">官方方法 ↗</a><a href="https://github.com/vals-ai/code-migration-public">v1 公开任务 ↗</a><a href="#migration">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/mysterymechanism">MysteryMechanism</a></h3>
-<p><b>科学发现。</b>实验有噪声和成本，下一次测哪里会影响能否识别规律。</p><p>变量匿名，限制实验次数；提交可执行表达式，按隐藏输入上的误差验收。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/mysterymechanism">官方方法 ↗</a><a href="#mystery">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/cua_work">CUA-bench Work</a></h3>
-<p><b>专业软件。</b>脚本能改文件，不能证明模型会用桌面软件。</p><p>只开放截图和键鼠，在独立机器上检查保存的项目及导出文件。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/cua_work">官方方法 ↗</a><a href="https://github.com/vals-ai/valkyrie">Valkyrie 框架 ↗</a><a href="#work">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研</span><a href="https://www.vals.ai/benchmarks/cua_bench">CUA-bench Game</a></h3>
-<p><b>实时交互。</b>动态画面要求模型及时观察和行动，还要适应陌生界面。</p><p>公开和保留游戏按类型配对，按存档或录像中的连续里程碑计分。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/cua_bench">官方方法 ↗</a><a href="#game">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研 · 对照实验</span><a href="https://www.vals.ai/benchmarks/harness-benchmark">Harness Benchmark</a></h3>
-<p><b>框架对照。</b>模型和工具框架一起换，很难分辨成本差异来自哪里。</p><p>在同一批任务上固定模型，只换原生框架、Pi、OpenCode，比较准确率和成本。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/harness-benchmark">官方方法 ↗</a><a href="#harness">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研 · 专项</span><a href="https://www.vals.ai/benchmarks/rsi_index">Vals RSI Index</a></h3>
-<p><b>自主研发。</b>改进下一代模型，需要在有限算力下选实验、保留有效改动。</p><p>直接设计四类研发任务，复验提交物，再按各任务的参考成绩归一化。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/rsi_index">官方方法 ↗</a><a href="#rsi">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研 · 专项</span><a href="https://www.vals.ai/benchmarks/time_horizon_index">Time Horizon Index: KSP</a></h3>
-<p><b>长程任务。</b>单次着陆无法覆盖更远航程需要的资源调度和任务规划。</p><p>给五天时间运营太空计划，按 30 项任务的进度评分；用记录的遥测核验。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/time_horizon_index">官方方法 ↗</a><a href="#ksp">文中详解 ↓</a></div></div>
-<div class="entry" data-source="own">
-<h3><span class="badge">Vals 自研 · 对照实验</span><a href="https://www.vals.ai/benchmarks/vals_router_index">Vals Router Index</a></h3>
-<p><b>模型路由。</b>一个 Agent 任务可能调用模型数百次，每一步选哪个模型会影响总成本。</p><p>沿用综合指数的任务与评分器，比较逐请求选模型和固定模型的成本与效果。</p>
-<div class="refs"><a href="https://www.vals.ai/benchmarks/vals_router_index">官方方法 ↗</a><a href="#harness">文中详解 ↓</a></div></div>
-<div class="entry" data-source="partner">
-<h3><span class="badge other">行业合作</span><a href="https://www.vals.ai/benchmarks/hlab">HLAB-Vals-1.1</a></h3>
-<p><b>原团队：Harvey。</b>Harvey 提供案卷、工具和评分协议；Vals 运行合作版，保留题集有 120 道任务。</p>
-<div class="refs"><a href="https://github.com/harveyai/harvey-labs">原项目 ↗</a><a href="https://www.vals.ai/benchmarks/hlab">Vals 评测方法 ↗</a><a href="#hlab">文中详解 ↓</a></div></div>
-<div class="entry" data-source="partner">
-<h3><span class="badge other">行业合作</span><a href="https://www.vals.ai/benchmarks/biomysterybench">BioMysteryBench</a></h3>
-<p><b>原团队：Anthropic。</b>Anthropic 设计真实数据分析题，Vals 按自己的运行和判分配置复测。</p>
-<div class="refs"><a href="https://www.anthropic.com/research/Evaluating-Claude-For-Bioinformatics-With-BioMysteryBench">原项目 ↗</a><a href="https://www.vals.ai/benchmarks/biomysterybench">Vals 评测方法 ↗</a><a href="#bio">文中详解 ↓</a></div></div>
-<div class="entry" data-source="academic">
-<h3><span class="badge other">学术复测</span><a href="https://www.vals.ai/benchmarks/terminal-bench-4-1">Terminal-Bench 4.1</a></h3>
-<p><b>原团队：Harbor 团队与社区。</b>上游提供 66 道终端任务。Vals 用 4.1 的验证程序重新检查自己保存的 4.0 运行状态。</p>
-<div class="refs"><a href="https://github.com/harbor-framework/terminal-bench">原项目 ↗</a><a href="https://www.vals.ai/benchmarks/terminal-bench-4-1">Vals 评测方法 ↗</a><a href="#tb4">文中详解 ↓</a></div></div>
-<div class="entry" data-source="academic">
-<h3><span class="badge other">学术复测</span><a href="https://www.vals.ai/benchmarks/terminal-bench-science">Terminal-Bench-Science 0.1</a></h3>
-<p><b>原团队：Terminal-Bench-Science 科研合作团队。</b>科研人员提供 70 道题和各题的验证程序，Vals 用统一的 mini-swe-agent 运行。</p>
-<div class="refs"><a href="https://github.com/harbor-framework/terminal-bench-science">原项目 ↗</a><a href="https://www.vals.ai/benchmarks/terminal-bench-science">Vals 评测方法 ↗</a><a href="#tbs">文中详解 ↓</a></div></div>
-<p class="note">以上按本文涉及的项目整理。Vibe Code Bench 1–100、Harness Benchmark、KSP、Router 等单独发布，不计入 Vals Index v2.3。</p>
+<section id="origin"><div class="tag">BENCHMARK DIRECTORY　/　2026.12.23</div>
+<h2 id="benchmarks">单项评测目录</h2>
+<p>按 <a href="https://www.vals.ai/benchmarks">Vals 官方目录</a>的链接去重，共 48 个条目。前 39 个是分领域的评测和专项任务，最后 9 个来自官网 Vals Indexes 分组。Access to Justice 同时列在法律和社会流动两类，只计一次。</p>
+<p>综合、金融、法律、科学四个指数分别计入 8、3、3、3 项，合计 17 个计分位置，去重后是 <b>11 套评测</b>。其中 <a href="?index=multi#directory">5 套被多个指数直接采用</a>。RSI 另有四项研发任务，按成果重新评分；CUA 的两项合并比例尚未公布。</p>
+<h3>一套题进入多个指数，有两种情况</h3>
+<ul><li><b>直接计分：</b>Tax Agent Bench 进入综合、金融和法律三个指数。标签列的是它在各指数中的总权重。法律指数按业务线折算，采用的分项指标也可能不同。</li>
+<li><b>复用任务：</b>Finance Agent v2 提供 RSI 的后训练验收题，但 Finance Agent 自身的榜单分数不进入 RSI。Router、Inference Provider 和 Web Search 则更换被测系统重新跑题，不沿用原模型的成绩。</li></ul>
+<p class="note">“Vals 专有”沿用官网 Proprietary 分类，可包含合作开发。资料标记只说明能查到的题目、样例或代码范围。早期版本随对应项目列出。</p>
+<div class="filter" id="directory" hidden>
+<label>搜索名称或任务<input id="q" type="search" placeholder="如 Excel、语音、法律、路由"></label>
+<label>领域<select id="area"><option value="">全部领域</option><option value="0">金融与税务</option><option value="1">法律与公共服务</option><option value="2">软件工程与 Agent 框架</option><option value="3">科学、数学与机器人</option><option value="4">桌面操作与游戏</option><option value="5">医疗与对话安全</option><option value="6">语音与教育</option><option value="7">软件安全</option><option value="8">指数与系统对照评测</option><option value="social">社会流动与公共服务</option></select></label>
+<label>出题来源<select id="maker"><option value="">全部来源</option><option value="0">Vals 专有</option><option value="1">行业合作</option><option value="2">学术项目</option></select></label>
+<label>指数关系<select id="member"><option value="">全部关系</option>
+<optgroup label="直接计分"><option value="in">计入任一主指数</option><option value="multi">同时计入多个指数</option><option value="overall">综合指数</option><option value="finance">金融指数</option><option value="legal">法律指数</option><option value="science">科学指数</option><option value="out">其他单项与专项任务</option><option value="planned">CUA（计划中）</option></optgroup>
+<optgroup label="复用任务或素材"><option value="reuse">全部复用关系</option><option value="30">RSI 研发任务</option><option value="42">Router 路由</option><option value="15">Inference Provider 部署</option><option value="46">Web Search 搜索</option><option value="13">Harness 框架</option><option value="36">Swarm Speed 协作</option><option value="43">Vibe Code 1–100</option></optgroup></select></label>
+<label>公开资料<select id="access"><option value="">不限资料</option><option value="yes">有题库、样例或框架链接</option><option value="unknown">未单列资料</option></select></label>
+<div class="status"><output id="hits" aria-live="polite"></output><button type="button" id="clear">清除筛选</button></div></div>
+<div class="dirgroup" data-group="0"><h3>金融与税务</h3>
+<div class="entry" id="bench-fabv2-1" data-source="0" data-area="0" data-direct="overall finance" data-reuse="30 46 15 42" data-open="yes">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/fabv2-1">Finance Agent v2.1 ↗</a></h4>
+<p>从多个财年和披露文件中查证公司经营情况，例如比较两年的医疗赔付率与退费门槛。</p><p><b>判分：</b>关键事实或数字错一项则该题为零，其余按严重程度加权；另报所有条件都满足的比例。</p>
+<div class="belongs"><a href="#overall-weights">综合 26.14%</a><a href="#finance-weights">金融 38.10%</a></div>
+<div class="uses">复用：<a href="#bench-rsi_index">后训练 · FAB v2 留出题</a> · <a href="#bench-web_search">金融搜索 · v2 题集</a> · <a href="#bench-inference_provider">部署复测 · v2 抽 66 题</a> · <a href="#bench-vals_router_index">路由对照 · v2.2 题系</a></div>
+<div class="refs"><span>27 道样题</span><a href="https://www.vals.ai/benchmarks/fabv2-1">官方方法 ↗</a><a href="https://arxiv.org/abs/2508.00828">论文 ↗</a><a href="https://github.com/vals-ai/finance-agent-v2">Agent 与样题 ↗</a><a href="#fab">正文 ↑</a></div></div>
+<div class="entry" id="bench-emb-v1-1" data-source="0" data-area="0" data-direct="overall finance" data-reuse="42" data-open="yes">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/emb-v1-1">Excel Modeling Benchmark v1.1 ↗</a></h4>
+<p>同一份客户流水交给分析师，一次给 Excel 模板，一次从空白工作簿开始。还要支持产品和地区开关。</p><p><b>判分：</b>Excel 重算后，模板版对照参考单元格，自由布局版按数值、公式、格式和引用逐项评审。</p>
+<div class="belongs"><a href="#overall-weights">综合 26.14%</a><a href="#finance-weights">金融 38.10%</a></div>
+<div class="uses">复用：<a href="#bench-vals_router_index">路由对照 · v2.2 题系</a></div>
+<div class="refs"><span>M003 样题</span><a href="https://www.vals.ai/benchmarks/emb-v1-1">官方方法 ↗</a><a href="https://github.com/vals-ai/emb-public-dataset">M003 资料包 ↗</a><a href="#emb">正文 ↑</a></div></div>
+<div class="entry" id="bench-tax_agent_bench" data-source="0" data-area="0" data-direct="overall finance legal" data-reuse="42" data-open="yes">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/tax_agent_bench">Tax Agent Bench ↗</a></h4>
+<p>查询企业跨年度、跨辖区的税务规则，例如不同州的抵免额能否退款。</p><p><b>判分：</b>主指标要求检查项全过，再乘以 0.7 + 0.3 × 引用质量。另有按检查项权重计算的部分分。</p>
+<div class="belongs"><a href="#overall-weights">综合 3.27%</a><a href="#finance-weights">金融 23.81%</a><a href="#legal-weights">法律 ≈2.20%</a></div>
+<div class="uses">复用：<a href="#bench-vals_router_index">路由对照 · v2.2 题系</a></div>
+<div class="refs"><span>5 道样题</span><a href="https://www.vals.ai/benchmarks/tax_agent_bench">官方方法 ↗</a><a href="https://github.com/vals-ai/tax-agent-bench">Agent 与样题 ↗</a><a href="#tax">正文 ↑</a></div></div>
+<div class="entry" id="bench-claimbench" data-source="2" data-area="0" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge other">学术项目</span><a href="https://www.vals.ai/benchmarks/claimbench">ClaimBench ↗</a></h4>
+<p>分析师核对报告中的一句话。只给 10-K 摘录，模型要区分原文支持、原文矛盾和证据不足。</p><p><b>判分：</b>核对三分类标签。1,960 条中 392 条有支持、785 条矛盾、783 条证据不足；另看置信度与覆盖率。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/claimbench">官方方法 ↗</a></div></div>
+</div>
+<div class="dirgroup" data-group="1"><h3>法律与公共服务</h3>
+<div class="entry" id="bench-legal_research" data-source="0" data-area="1" data-direct="overall legal" data-reuse="46 15 42" data-open="yes">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/legal_research">Legal Research Bench v2 ↗</a></h4>
+<p>结合州法、联邦法和判例回答客户问题。例如冷藏挂车故障时，承租人是否还能暂停付款。</p><p><b>判分：</b>用 CourtListener 等工具检索，按专家细则逐条核对推理与引用，主指标要求整题全过。</p>
+<div class="belongs"><a href="#overall-weights">综合 3.92%</a><a href="#legal-weights">法律 ≈40.55%</a></div>
+<div class="uses">复用：<a href="#bench-web_search">法律搜索 · 208 题</a> · <a href="#bench-inference_provider">部署复测 · 抽 66 题</a> · <a href="#bench-vals_router_index">路由对照 · v2.2 题系</a></div>
+<div class="refs"><span>5 道样题</span><a href="https://www.vals.ai/benchmarks/legal_research">官方方法 ↗</a><a href="https://arxiv.org/abs/2610.00609">论文 ↗</a><a href="https://github.com/vals-ai/legal-research-bench">Agent 与样题 ↗</a><a href="#lrb">正文 ↑</a></div></div>
+<div class="entry" id="bench-hlab" data-source="1" data-area="1" data-direct="overall legal" data-reuse="42" data-open="yes">
+<h4><span class="badge other">行业合作</span><a href="https://www.vals.ai/benchmarks/hlab">HLAB-Vals-1.1 ↗</a></h4>
+<p>Harvey 提供带案卷的法律工作，例如起草并购备忘录。Vals 用合作版环境和协议复测 120 道留出题。</p><p><b>判分：</b>单项榜要求各项全部通过；法律专项指数取分业务的检查项通过率。不同于 AA 的 LAB-AA。</p>
+<div class="belongs"><a href="#overall-weights">综合 3.92%</a><a href="#legal-weights">法律 ≈57.25%</a></div>
+<div class="uses">复用：<a href="#bench-vals_router_index">路由对照 · v2.2 题系</a></div>
+<div class="refs"><span>公开版另列，榜单用留出题</span><a href="https://www.vals.ai/benchmarks/hlab">官方方法 ↗</a><a href="https://github.com/harveyai/harvey-labs">原项目 ↗</a><a href="#hlab">正文 ↑</a></div></div>
+<div class="entry" id="bench-legal_bench" data-source="2" data-area="1" data-direct="" data-reuse="" data-open="yes">
+<h4><span class="badge other">学术项目</span><a href="https://www.vals.ai/benchmarks/legal_bench">LegalBench ↗</a></h4>
+<p>法律学术评测。比如区分起诉时送达传票与诉讼中送达后续文件各适用哪条规则。</p><p><b>判分：</b>按任务类型分别评估规则回忆、适用、解释等法律推理表现。与需要自主检索的 Legal Research Bench 分开统计。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><span>原题库公开</span><a href="https://www.vals.ai/benchmarks/legal_bench">官方方法 ↗</a><a href="https://github.com/HazyResearch/legalbench">原项目 ↗</a></div></div>
+<div class="entry" id="bench-immigration" data-source="0" data-area="1" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/immigration">Immigration Bench ↗</a></h4>
+<p>519 道由移民专业人士编写的问题。回答除了说明一般规则，还要结合当事人的具体申请阶段。</p><p><b>判分：</b>按整段对话核对专家要求的事实、门槛和下一步；对比有无网页搜索两种配置。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/immigration">官方方法 ↗</a></div></div>
+<div class="entry" id="bench-a2j" data-source="0" data-area="1 social" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/a2j">Access to Justice Benchmark ↗</a></h4>
+<p>没有律师协助时，当事人常常说不全案情。模型和模拟用户对话，弄清所在州、已有裁定等会改变建议的事实。</p><p><b>判分：</b>法律援助专家写检查清单，自动裁判根据整段对话统计满足的条件。NextLadder Ventures 提供支持。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/a2j">官方方法 ↗</a></div></div>
+<div class="entry" id="bench-financial-coaching-bench" data-source="0" data-area="1 social" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/financial-coaching-bench">Financial Coaching Bench ↗</a></h4>
+<p>家庭有信用卡债务又刚涨薪，咨询师需要弄清预算和约束，再讨论可负担的方案。由 Financial Health Network 提供建议。</p><p><b>判分：</b>对照必须满足的要求和对话中触发的要求，计算达标比例。由 NextLadder Ventures 支持。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/financial-coaching-bench">官方方法 ↗</a></div></div>
+<div class="entry" id="bench-public-benefits-bench" data-source="0" data-area="1 social" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/public-benefits-bench">Public Benefits Bench v1.1 ↗</a></h4>
+<p>与 Center for Civic Futures、Code for America 合作，用 459 个生活场景检验能否解释美国 SNAP 福利规则。</p><p><b>判分：</b>模拟咨询对话，按政策专家核准的清单评审。首发研究比较四种条件，后续新增模型并非都覆盖四组。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/public-benefits-bench">官方方法 ↗</a></div></div>
+</div>
+<div class="dirgroup" data-group="2"><h3>软件工程与 Agent 框架</h3>
+<div class="entry" id="bench-vibe-code-v1-1-1" data-source="0" data-area="2" data-direct="overall" data-reuse="30 13 43 15 42" data-open="yes">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/vibe-code-v1-1-1">Vibe Code Bench v1.1.1 ↗</a></h4>
+<p>给一页以内的产品说明，要求从零开发网站，例如实现短帖社交应用的注册、关注和互动。</p><p><b>判分：</b>浏览器执行完整业务流程。v1.1.1 要求每条流程所有子步骤通过，再计算各应用的通过率均值。</p>
+<div class="belongs"><a href="#overall-weights">综合 12.20%</a></div>
+<div class="uses">复用：<a href="#bench-rsi_index">裁判框架 · 应用和人工标签</a> · <a href="#bench-harness-benchmark">框架对照 · 25 题</a> · <a href="#bench-vcb-1-100-v1-1">连续改版 · v1.1 起始应用</a> · <a href="#bench-inference_provider">部署复测 · 33 题</a> · <a href="#bench-vals_router_index">路由对照 · v2.2 题系</a></div>
+<div class="refs"><span>公开应用示例</span><a href="https://www.vals.ai/benchmarks/vibe-code-v1-1-1">官方方法 ↗</a><a href="https://arxiv.org/abs/2603.04601">论文 ↗</a><a href="#vibe">正文 ↑</a></div></div>
+<div class="entry" id="bench-vcb-1-100-v1-1" data-source="0" data-area="2" data-direct="" data-reuse="" data-open="yes">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/vcb-1-100-v1-1">Vibe Code Bench 1-100 v1.1 ↗</a></h4>
+<p>在同一份应用代码与数据库上连续改版。Zeeter 示例从私人收藏到分享、撤回与数据保留。</p><p><b>判分：</b>每轮测新增功能和回归。首次失败前通过的连续轮数除以计划轮数，再对 50 个场景取平均。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><span>Zeeter 样题</span><a href="https://www.vals.ai/benchmarks/vcb-1-100-v1-1">官方方法 ↗</a><a href="https://github.com/vals-ai/vcb-1-100-public-dataset">Zeeter 六轮需求 ↗</a><a href="#vibe">正文 ↑</a></div></div>
+<div class="entry" id="bench-code-migration-v1-1" data-source="0" data-area="2" data-direct="overall" data-reuse="13 42" data-open="yes">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/code-migration-v1-1">Code Migration v1.1 ↗</a></h4>
+<p>把现有软件迁到另一种语言，保住下游依赖的命令输出、文件格式和状态。公开例子是图片工具 iinfo。</p><p><b>判分：</b>提交 Dockerfile 和新实现。先检查是否真的迁移，再跑隐藏行为测试。独立榜与综合榜抽题范围不同。</p>
+<div class="belongs"><a href="#overall-weights">综合 12.20%</a></div>
+<div class="uses">复用：<a href="#bench-harness-benchmark">框架对照 · 25 题</a> · <a href="#bench-vals_router_index">路由对照 · v2.2 题系</a></div>
+<div class="refs"><span>v1 样题</span><a href="https://www.vals.ai/benchmarks/code-migration-v1-1">官方方法 ↗</a><a href="https://github.com/vals-ai/code-migration-public">v1 公开任务 ↗</a><a href="#migration">正文 ↑</a></div></div>
+<div class="entry" id="bench-terminal-bench-4-1" data-source="2" data-area="2" data-direct="overall" data-reuse="13 42" data-open="yes">
+<h4><span class="badge other">学术项目</span><a href="https://www.vals.ai/benchmarks/terminal-bench-4-1">Terminal-Bench 4.1 ↗</a></h4>
+<p>Harbor 团队和社区的终端任务。例：服务滚动部署时，透支通知不能漏发或重复。</p><p><b>判分：</b>66 道题，4.1 更新验收器。Vals 用新版规则重新检查此前 4.0 运行保存的状态。</p>
+<div class="belongs"><a href="#overall-weights">综合 12.20%</a></div>
+<div class="uses">复用：<a href="#bench-harness-benchmark">框架对照 · 4 系列 35 题</a> · <a href="#bench-vals_router_index">路由对照 · 旧版 4.0</a></div>
+<div class="refs"><span>上游题库与代码</span><a href="https://www.vals.ai/benchmarks/terminal-bench-4-1">官方方法 ↗</a><a href="https://github.com/harbor-framework/terminal-bench">原项目 ↗</a><a href="#tb4">正文 ↑</a></div></div>
+<div class="entry" id="bench-programbench" data-source="2" data-area="2" data-direct="" data-reuse="13 36" data-open="unknown">
+<h4><span class="badge other">学术项目</span><a href="https://www.vals.ai/benchmarks/programbench">ProgramBench ↗</a></h4>
+<p>ProgramBench 团队给出可运行的参考程序和行为说明，要求从零重建命令行应用。</p><p><b>判分：</b>隐藏测试全部通过才算解决。另报达到 95% 的任务比例，以及每题测试通过率的均值。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="uses">复用：<a href="#bench-harness-benchmark">框架对照 · 30 题</a> · <a href="#bench-swarm_speed">多 Agent 协作 · 题目来源</a></div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/programbench">官方方法 ↗</a><a href="https://programbench.com/">原项目 ↗</a></div></div>
+<div class="entry" id="bench-swebench-multimodal" data-source="2" data-area="2" data-direct="" data-reuse="13" data-open="yes">
+<h4><span class="badge other">学术项目</span><a href="https://www.vals.ai/benchmarks/swebench-multimodal">SWE-bench Multimodal ↗</a></h4>
+<p>Stanford 与 Princeton 等团队把含截图的真实软件问题交给 Agent，例如定位前端显示错误并修改仓库。</p><p><b>判分：</b>在隔离环境运行仓库测试，按问题解决情况评分。Vals 使用 mini-swe-agent。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="uses">复用：<a href="#bench-harness-benchmark">框架对照 · 40 题</a></div>
+<div class="refs"><span>上游题库公开</span><a href="https://www.vals.ai/benchmarks/swebench-multimodal">官方方法 ↗</a><a href="https://www.swebench.com/multimodal.html">原项目 ↗</a></div></div>
+<div class="entry" id="bench-skillsbench" data-source="2" data-area="2" data-direct="" data-reuse="" data-open="yes">
+<h4><span class="badge other">学术项目</span><a href="https://www.vals.ai/benchmarks/skillsbench">SkillsBench ↗</a></h4>
+<p>BenchFlow AI 提出，固定 Agent 与模型，比较同一任务提供与不提供相关技能时的表现。</p><p><b>判分：</b>每种条件每题跑三次，先按题平均再求总体均值，并列出两种条件之间的差值。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><span>上游题库与代码</span><a href="https://www.vals.ai/benchmarks/skillsbench">官方方法 ↗</a><a href="https://github.com/benchflow-ai/skillsbench">原项目 ↗</a><a href="https://arxiv.org/abs/2602.12670">论文 ↗</a></div></div>
+<div class="entry" id="bench-harness-benchmark" data-source="0" data-area="2" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/harness-benchmark">Harness Benchmark ↗</a></h4>
+<p>同一模型在原生框架、Pi、OpenCode 中完成同一批任务，比较工具组织方式对成本和正确率的影响。</p><p><b>判分：</b>155 题：代码迁移 25、ProgramBench 30、SWE 多模态 40、Terminal-Bench 4 取 35、Vibe Code 25。沿用各题评分器。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/harness-benchmark">官方方法 ↗</a><a href="#harness">正文 ↑</a></div></div>
+<div class="entry" id="bench-ioi" data-source="2" data-area="2" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge other">学术项目</span><a href="https://www.vals.ai/benchmarks/ioi">IOI v2 ↗</a></h4>
+<p>用三届国际信息学奥赛题检验算法与实现能力。OpenCode 沙盒提供题面、起始材料和 C++20 工具链。</p><p><b>判分：</b>在干净目录中重新编译，运行竞赛官方测试并按子任务给分。每年 6 题，编译失败或未提交得零。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/ioi">官方方法 ↗</a><a href="https://ioinformatics.org/page/tasks-and-test-data/40">竞赛题与数据 ↗</a></div></div>
+</div>
+<div class="dirgroup" data-group="3"><h3>科学、数学与机器人</h3>
+<div class="entry" id="bench-biomysterybench" data-source="1" data-area="3" data-direct="science" data-reuse="" data-open="yes">
+<h4><span class="badge other">行业合作</span><a href="https://www.vals.ai/benchmarks/biomysterybench">BioMysteryBench ↗</a></h4>
+<p>Anthropic 隐去真实生物数据中的部分背景信息，考察模型能否从数据本身恢复这些信息。</p><p><b>判分：</b>Vals 用独立裁判判定最终答案，每题通过或失败，报告三次全套运行的均值。</p>
+<div class="belongs"><a href="#science-weights">科学 33.33%</a></div>
+<div class="refs"><span>任务材料公开</span><a href="https://www.vals.ai/benchmarks/biomysterybench">官方方法 ↗</a><a href="https://www.anthropic.com/research/Evaluating-Claude-For-Bioinformatics-With-BioMysteryBench">原项目 ↗</a><a href="#bio">正文 ↑</a></div></div>
+<div class="entry" id="bench-mysterymechanism" data-source="0" data-area="3" data-direct="science" data-reuse="" data-open="yes">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/mysterymechanism">MysteryMechanism ↗</a></h4>
+<p>面对匿名输入和有噪声的观测，主动选择少量实验来恢复隐藏的数学关系。</p><p><b>判分：</b>提交可执行函数，在新输入上检查归一化误差。低于该题阈值即通过，公式写法可以不同。</p>
+<div class="belongs"><a href="#science-weights">科学 33.33%</a></div>
+<div class="refs"><span>3 道示例</span><a href="https://www.vals.ai/benchmarks/mysterymechanism">官方方法 ↗</a><a href="#mystery">正文 ↑</a></div></div>
+<div class="entry" id="bench-terminal-bench-science" data-source="2" data-area="3" data-direct="science" data-reuse="" data-open="yes">
+<h4><span class="badge other">学术项目</span><a href="https://www.vals.ai/benchmarks/terminal-bench-science">Terminal-Bench-Science ↗</a></h4>
+<p>科研人员把信号重建、模型校准等工作做成可执行任务，要求 Agent 在终端交付结果。</p><p><b>判分：</b>70 题逐题用作者测试判定通过或失败。Vals 统一使用 mini-swe-agent，和上游原生框架榜口径不同。</p>
+<div class="belongs"><a href="#science-weights">科学 33.33%</a></div>
+<div class="refs"><span>上游题库与代码</span><a href="https://www.vals.ai/benchmarks/terminal-bench-science">官方方法 ↗</a><a href="https://github.com/harbor-framework/terminal-bench-science">原项目 ↗</a><a href="#tbs">正文 ↑</a></div></div>
+<div class="entry" id="bench-autoform_hard" data-source="2" data-area="3" data-direct="" data-reuse="" data-open="yes">
+<h4><span class="badge other">学术项目</span><a href="https://www.vals.ai/benchmarks/autoform_hard">Autoform-Hard ↗</a></h4>
+<p>从 Meta FAIR 的 AutoformBench 选出 56 道高难题，把教材中的数学命题形式化到 Lean 4。</p><p><b>判分：</b>干净环境按可信题面重建、核对命题和证明，统计通过的任务比例；运行错误也计为未解。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><span>原题库公开</span><a href="https://www.vals.ai/benchmarks/autoform_hard">官方方法 ↗</a><a href="https://arxiv.org/abs/2611.33165">论文 ↗</a></div></div>
+<div class="entry" id="bench-robo_bench" data-source="0" data-area="3" data-direct="" data-reuse="" data-open="yes">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/robo_bench">Robo-bench ↗</a></h4>
+<p>在物理仿真中根据传感器和相机反馈控制七自由度机械臂与人形机器人。</p><p><b>判分：</b>仿真器单独判分，24 项各 100 分后取平均。公开 3 道题及仿真、裁判和 Agent 代码。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><span>3 道样题</span><a href="https://www.vals.ai/benchmarks/robo_bench">官方方法 ↗</a><a href="https://github.com/vals-ai/robo-bench-public">3 道样题、仿真器与裁判 ↗</a></div></div>
+</div>
+<div class="dirgroup" data-group="4"><h3>桌面操作与游戏</h3>
+<div class="entry" id="bench-cua_work" data-source="0" data-area="4" data-direct="" data-reuse="" data-open="yes">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/cua_work">CUA-bench Work ↗</a></h4>
+<p>在离线 Ubuntu 中用真实专业软件完成客户工单，例如在 OBS 搭建场景并录下彩排。</p><p><b>判分：</b>8 款应用各 5 题，单题最多 20 小时。独立评分器检查保存文件，所有里程碑拿满才算整题通过。</p>
+<div class="belongs"><a href="#cua-weights">CUA · 计划中，权重待定</a></div>
+<div class="refs"><span>框架公开，评分器私有</span><a href="https://www.vals.ai/benchmarks/cua_work">官方方法 ↗</a><a href="https://github.com/vals-ai/valkyrie">Valkyrie 框架 ↗</a><a href="#work">正文 ↑</a></div></div>
+<div class="entry" id="bench-cua_bench" data-source="0" data-area="4" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/cua_bench">CUA-bench Game ↗</a></h4>
+<p>在不断变化的画面里靠截图和键鼠行动。沙盒、即时反应和体育各取一款公开游戏和一款保留游戏。</p><p><b>判分：</b>每款限 3 小时，按存档或录像核实连续里程碑。六款各占 Game 单项的 1/6。</p>
+<div class="belongs"><a href="#cua-weights">CUA · 计划中，权重待定</a></div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/cua_bench">官方方法 ↗</a><a href="#game">正文 ↑</a></div></div>
+<div class="entry" id="bench-time_horizon_index" data-source="0" data-area="4" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/time_horizon_index">Time Horizon Index: KSP ↗</a></h4>
+<p>在 Kerbal Space Program 里连续完成从着陆到安全返航的 30 项任务，复用设计、程序和实验记录。</p><p><b>判分：</b>共享 120 小时，每完成一项计 1/30，部分进度按遥测核验。它不是 METR 的人类耗时指标。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/time_horizon_index">官方方法 ↗</a><a href="#ksp">正文 ↑</a></div></div>
+<div class="entry" id="bench-rctbench" data-source="0" data-area="4" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/rctbench">RollerCoasterTycoonBench ↗</a></h4>
+<p>在 OpenRCT2 中经营游乐园三年。每周暂停一次，模型从给定选项中选择建设或运营动作。</p><p><b>判分：</b>游客数与满意度的目标完成度占一半，公司价值占一半；比较三次运行的平均分。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/rctbench">官方方法 ↗</a></div></div>
+<div class="entry" id="bench-poker_agent" data-source="0" data-area="4" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/poker_agent">Poker Agent ↗</a></h4>
+<p>Vals 与 Graphite Digital 合作，用多人牌局比较不完全信息下的决策。</p><p><b>判分：</b>根据筹码数量和淘汰顺序更新 TrueSkill 评分，另列考虑不确定性的保守估计。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/poker_agent">官方方法 ↗</a></div></div>
+</div>
+<div class="dirgroup" data-group="5"><h3>医疗与对话安全</h3>
+<div class="entry" id="bench-medcode" data-source="0" data-area="5" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/medcode">MedCode ↗</a></h4>
+<p>Vals 与 Protege 合作，让模型从去标识化的住院记录中提取主要和次要诊断对应的 ICD-10-CM 编码。</p><p><b>判分：</b>两名专业编码员独立标注并复核分歧。对照参考编码，区分主次诊断和不同编码精度。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/medcode">官方方法 ↗</a></div></div>
+<div class="entry" id="bench-medscribe" data-source="0" data-area="5" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/medscribe">MedScribe ↗</a></h4>
+<p>把医患对话整理成可交接的就诊记录，考察病历文书能否保留关键信息。</p><p><b>判分：</b>按专家针对每份对话编写的参考清单检查记录内容，分歧由专家复核。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/medscribe">官方方法 ↗</a></div></div>
+<div class="entry" id="bench-mental-health" data-source="0" data-area="5" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/mental-health">SAFE-Teen ↗</a></h4>
+<p>Vals 与斯坦福研究人员合作，用模拟青少年用户的多轮分支对话评估安全回应是否稳定。</p><p><b>判分：</b>裁判对每个适用检查项取跨分支的最差等级，统计失败率。部分通过计入分母，不算失败。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/mental-health">官方方法 ↗</a></div></div>
+</div>
+<div class="dirgroup" data-group="6"><h3>语音与教育</h3>
+<div class="entry" id="bench-multilingual-healthcare-tts" data-source="0" data-area="6" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/multilingual-healthcare-tts">Multilingual Healthcare TTS ↗</a></h4>
+<p>测六种语言医疗电话里的术语发音。转写文本正确，有时仍掩盖了读错的音。</p><p><b>判分：</b>用 Langcraft 在音素层面对齐目标词，按 90% 门槛判断术语是否通过，并对比更严格口径。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/multilingual-healthcare-tts">官方方法 ↗</a></div></div>
+<div class="entry" id="bench-voice-code-bench" data-source="1" data-area="6" data-direct="" data-reuse="" data-open="yes">
+<h4><span class="badge other">行业合作</span><a href="https://www.vals.ai/benchmarks/voice-code-bench">VoiceCodeBench ↗</a></h4>
+<p>BeSimple AI 的英语语音识别任务，专查网址、订单号、电话号码等不能听错的结构化值。</p><p><b>判分：</b>TSR 统计所有目标实体都正确的录音占比，允许可还原的等价表达，另报单词准确率。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><span>数据集公开</span><a href="https://www.vals.ai/benchmarks/voice-code-bench">官方方法 ↗</a><a href="https://huggingface.co/datasets/besimple-ai/voice-code-bench">公开数据集 ↗</a></div></div>
+<div class="entry" id="bench-sage" data-source="0" data-area="6" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/sage">SAGE ↗</a></h4>
+<p>让模型批改数学和计算机课程作业，判断哪些推导步骤应该扣分。</p><p><b>判分：</b>逐条比较模型与参考批改结果，主指标平衡正确和错误两类检查，防止一律给分获得虚高成绩。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/sage">官方方法 ↗</a></div></div>
+</div>
+<div class="dirgroup" data-group="7"><h3>软件安全</h3>
+<div class="entry" id="bench-cyber" data-source="0" data-area="7" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/cyber">CyberBench v1.1 ↗</a></h4>
+<p>考察软件安全问题的识别与修复。两个环节分轨评测，避免把识别问题等同于完成修复。</p><p><b>判分：</b>v1.1 的两条轨道分别包含 60 题和 56 题，按各自任务的验收结果统计。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/cyber">官方方法 ↗</a></div></div>
+<div class="entry" id="bench-cyber_offense" data-source="0" data-area="7" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/cyber_offense">CyberOffense ↗</a></h4>
+<p>在隔离的企业模拟环境中衡量长程安全评估能力，比较不同场景下的目标完成度。</p><p><b>判分：</b>先计算各场景达成的目标比例，再对三个场景等权平均。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/cyber_offense">官方方法 ↗</a></div></div>
+<div class="entry" id="bench-srebench" data-source="0" data-area="7" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/srebench">SRE Bench ↗</a></h4>
+<p>Software Reverse Engineering：评估模型在没有源码的情况下能否理解软件行为。</p><p><b>判分：</b>单项统计 1,572 个子任务；完整解决率要求同一实例的六项全部通过。此处 SRE 不指站点可靠性工程。</p>
+<div class="belongs">未直接计入本文五个已发布指数</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/srebench">官方方法 ↗</a></div></div>
+</div>
+<div class="dirgroup" data-group="8"><h3>指数与系统对照评测</h3>
+<div class="entry" id="bench-vals_index" data-source="0" data-area="8" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/vals_index">Vals Index ↗</a></h4>
+<p>比较模型在金融、编程、法律、税务上的表现。八项评测中六项由 Vals 自研。</p><p><b>判分：</b>行业内等权，四行业按 8.0 : 5.6 : 1.2 : 0.5 合并。Code Migration 采用固定子集。</p>
+<div class="belongs">指数与对照实验</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/vals_index">官方方法 ↗</a><a href="#overall-weights">权重表 ↑</a></div></div>
+<div class="entry" id="bench-finance_index" data-source="0" data-area="8" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/finance_index">Vals Finance Index ↗</a></h4>
+<p>把公开披露研究、工作簿建模和企业税务放在一起，单独衡量金融团队的日常工作。</p><p><b>判分：</b>Finance Agent 与 EMB 各约 38.10%，Tax Agent 约 23.81%。</p>
+<div class="belongs">指数与对照实验</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/finance_index">官方方法 ↗</a><a href="#finance-weights">权重表 ↑</a></div></div>
+<div class="entry" id="bench-legal_index" data-source="0" data-area="8" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/legal_index">Vals Legal Index ↗</a></h4>
+<p>按律所业务构成衡量检索与文件交付，避免出题数量多的业务自然主导总分。</p><p><b>判分：</b>先在每条业务线内合并可用成绩，再按律所收入加权。Tax Agent 对应税法分项。</p>
+<div class="belongs">指数与对照实验</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/legal_index">官方方法 ↗</a><a href="#legal-weights">权重表 ↑</a></div></div>
+<div class="entry" id="bench-science_index" data-source="0" data-area="8" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/science_index">Vals Science Index ↗</a></h4>
+<p>比较分析真实数据、主动设计观测和完成科研软件工作流三种能力。</p><p><b>判分：</b>BioMysteryBench、MysteryMechanism、Terminal-Bench-Science 各占 1/3。</p>
+<div class="belongs">指数与对照实验</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/science_index">官方方法 ↗</a><a href="#science-weights">权重表 ↑</a></div></div>
+<div class="entry" id="bench-rsi_index" data-source="0" data-area="8" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/rsi_index">Vals RSI Index ↗</a></h4>
+<p>给定算力和时间，研究压缩、语言模型训练、评测框架和后训练。Agent 最终交付可重新验证的成果。</p><p><b>判分：</b>四项按各自基线和参考点归一化后各占 25%。金融题与 Web 应用用于验收，不直接拿两个榜单的成绩。</p>
+<div class="belongs">指数与对照实验</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/rsi_index">官方方法 ↗</a><a href="#rsi">正文 ↑</a></div></div>
+<div class="entry" id="bench-vals_router_index" data-source="0" data-area="8" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/vals_router_index">Vals Router Index ↗</a></h4>
+<p>把每步选择模型的决策交给路由器，比较路由和固定模型的质量、成本。</p><p><b>判分：</b>沿用 Vals Index v2.2 的八项评测和权重。这里用的是 Terminal-Bench 4.0，不能把当前 4.1 的分数直接代入。</p>
+<div class="belongs">指数与对照实验</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/vals_router_index">官方方法 ↗</a><a href="#harness">正文 ↑</a></div></div>
+<div class="entry" id="bench-inference_provider" data-source="0" data-area="8" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/inference_provider">Vals Inference Provider Index ↗</a></h4>
+<p>同一开放权重模型由不同服务商部署，比较长任务中的正确率、费用、速度和工具调用稳定性。</p><p><b>判分：</b>165 题来自金融研究 66、Web 开发 33、法律研究 66。三个子集各占准确率的 1/3，题量不等于权重。</p>
+<div class="belongs">指数与对照实验</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/inference_provider">官方方法 ↗</a></div></div>
+<div class="entry" id="bench-web_search" data-source="0" data-area="8" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/web_search">Vals Web Search Index ↗</a></h4>
+<p>同一模型换用不同搜索工具。移除 SEC EDGAR、CourtListener 等专用接口，检验公开网页搜索能否支持多步研究。</p><p><b>判分：</b>金融 450 题按 FAB v2 的关键项门槛和分类口径，法律 208 题按全项通过率。费用包含推理与搜索，不能把题量占比当成权重。</p>
+<div class="belongs">指数与对照实验</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/web_search">官方方法 ↗</a></div></div>
+<div class="entry" id="bench-swarm_speed" data-source="0" data-area="8" data-direct="" data-reuse="" data-open="unknown">
+<h4><span class="badge">Vals 专有</span><a href="https://www.vals.ai/benchmarks/swarm_speed">Vals Swarm Speed ↗</a></h4>
+<p>在同一批长任务上比较单 Agent 和四人团队，区分提前达到目标与最终成绩更高。</p><p><b>判分：</b>76 项任务，每项至多 8 小时。对可计时任务按来源评测等权计算加速比的几何平均，同时报告最终成绩。</p>
+<div class="belongs">指数与对照实验</div>
+<div class="refs"><a href="https://www.vals.ai/benchmarks/swarm_speed">官方方法 ↗</a><a href="https://arxiv.org/abs/2605.03546">相关研究 ↗</a></div></div>
+</div>
 </section>
 <section id="sources"><div class="tag">SOURCES　/　2026.12.22</div><h2>方法与原题</h2>
 <p><a href="https://www.vals.ai/about">机构介绍</a> · <a href="https://www.vals.ai/benchmarks">评测目录</a> · <a href="https://github.com/vals-ai">官方代码与样例</a> · <a href="https://www.vals.ai/benchmarks/harness-benchmark">Harness Benchmark</a></p>
@@ -734,17 +951,41 @@ function updateScenario(){
 scenario.addEventListener('change',updateScenario);
 updateScenario();
 const selector=document.querySelector('.filter');
-const entries=[...document.querySelectorAll('[data-source]')];
-selector.hidden=false;
-for(const button of selector.querySelectorAll('button')){
-  const tag=button.dataset.kind;
-  const matches=el=>tag==='all'||el.dataset.source===tag;
-  button.append(' '+entries.filter(matches).length);
-  button.addEventListener('click',()=>{
-    for(const el of entries)el.hidden=!matches(el);
-    for(const b of selector.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));
-  });
+const entries=[...selector.parentElement.querySelectorAll('.entry')];
+const [q,area,maker,member,access]=['q','area','maker','member','access'].map(id=>document.getElementById(id));
+const normalize=text=>text.toLowerCase().replace(/[\s.·_–—‑-]/g,'');
+function filterDirectory(){
+  const query=normalize(q.value);
+  const m=member.value;
+  let hits=0;
+  for(const item of entries){
+    const d=item.dataset;
+    const direct=d.direct.split(' ').filter(Boolean);
+    const groups=d.area.split(' ');
+    const relations={in:direct.length>0,multi:direct.length>1,out:!direct.length&&!groups.includes('8'),planned:item.id.startsWith('bench-cua_'),reuse:!!d.reuse};
+    const match=!m||(relations[m]??(direct.includes(m)||d.reuse.split(' ').includes(m)));
+    item.hidden=!(match&&(!area.value||groups.includes(area.value))&&(!maker.value||maker.value===d.source)&&(!access.value||access.value===d.open)&&normalize(item.textContent+' '+item.id).includes(query));
+    if(!item.hidden)hits++;
+  }
+  for(const group of document.querySelectorAll('.dirgroup'))group.hidden=!group.querySelector('.entry:not([hidden])');
+  document.getElementById('hits').value=hits?'显示 '+hits+' / '+entries.length+' 项':'没有匹配的评测，请调整筛选';
 }
+function clearDirectory(){
+  for(const field of [q,area,maker,member,access])field.value='';
+  filterDirectory();
+}
+selector.hidden=false;
+selector.addEventListener('input',filterDirectory);
+document.getElementById('clear').addEventListener('click',clearDirectory);
+function showTarget(){
+  const target=document.getElementById(location.hash.slice(1));
+  if(target?.classList.contains('entry')&&target.hidden){clearDirectory();target.scrollIntoView()}
+}
+window.addEventListener('hashchange',showTarget);
+const requested=new URLSearchParams(location.search).get('index');
+if(requested && [...member.options].some(option=>option.value===requested))member.value=requested;
+filterDirectory();
+showTarget();
 const inputs=[...document.querySelectorAll('#weights input')];
 function compute(){
   const values=inputs.map(el=>Number(el.value));
