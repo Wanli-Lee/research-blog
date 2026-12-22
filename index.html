@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research Blog · Wanli Li</title>
-<meta name="description" content="Wanli Li 的研究手记：Agent 评测、视频生成与世界模型、具身智能。">
+<meta name="description" content="Wanli Li 的研究手记：模型训练、Agent 评测、视频生成与世界模型、具身智能。">
 <link rel="canonical" href="https://wanli-lee.github.io/research-blog/">
 <style>
 *{box-sizing:border-box}
@@ -48,10 +48,22 @@ footer{padding:25px 0 50px}
   </div>
   <nav class="topics" aria-label="按研究方向筛选" hidden>
     <a href="#all">全部文章</a>
+    <a href="#training">模型训练</a>
     <a href="#evaluation">Agent 评测</a>
     <a href="#world">视频生成与世界模型</a>
     <a href="#embodied">具身智能</a>
   </nav>
+  <article data-topic="training">
+    <a class="story" href="posts/aligning-claude/">
+      <img src="posts/aligning-claude/cover.svg" width="580" height="396" alt="上一代 Claude 的执行记录在出错处被截断，改写后进入下一代训练">
+      <div>
+        <div class="metadata"><span>MODEL TRAINING　/　ALIGNMENT</span><time datetime="2026-12-23">2026.12.23</time></div>
+        <h2 lang="zh-CN">Claude 的对齐训练：从上一代的轨迹到下一代的奖励</h2>
+        <p lang="zh-CN">Anthropic 如何在 Pretraining、SFT 和两阶段 RL 中塑造 Claude 的行为？结合真实工作回放与对照实验，看团队怎样验证对齐效果，以及为什么撤掉了全局 Inoculation Prompt。</p>
+        <span class="read" lang="zh-CN">阅读文章　→</span>
+      </div>
+    </a>
+  </article>
   <article data-topic="evaluation">
     <a class="story" href="posts/artificial-analysis/">
       <img src="assets/aa-index.svg" width="580" height="378" alt="金融与法律的五套评测权重对照">

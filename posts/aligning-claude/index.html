@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Wanli Li">
+<link rel="canonical" href="https://wanli-lee.github.io/research-blog/posts/aligning-claude/">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="解读 Anthropic 的两份对齐技术报告和一篇配套实验更新：上一代 Claude 的 RL 轨迹怎样进入 SFT，两阶段 RL 如何分工，如何回放真实工作，以及为什么撤掉全局 Inoculation Prompt。">
+<title>Claude 的对齐训练：从上一代的轨迹到下一代的奖励 · Wanli Li</title>
+<link rel="stylesheet" href="article.css">
+<script>
+window.addEventListener("message", event => {
+  const d=event.data;
+  if (!d || typeof d.chart!=="string" || !Number.isFinite(d.height) || d.height<12 || d.height>15000) return;
+  for(const f of document.querySelectorAll("iframe[data-chart]")) {
+    if(f.contentWindow!==event.source || f.dataset.chart!==d.chart) continue;
+    const old=f.offsetHeight, above=old>0 && f.getBoundingClientRect().bottom<=60;
+    if(+f.height!==d.height){
+      f.height=d.height;
+      if(above) window.scrollBy(0,d.height-old);
+    }
+    break;
+  }
+});
+</script>
+</head>
+<body id="top">
+<header><div class="wrap"><a href="../../index.html">← Research Blog</a><span class="tag">WANLI LI　/　MODEL TRAINING</span><a href="#sources">原文与图表 ↓</a></div><div id="progress"></div></header>
+<main class="wrap">
+<div class="hero">
+<div><div class="tag">ALIGNMENT　/　2026.12.23</div>
+<h1><i>Claude</i>对齐训练是怎么做的？<span>从上一代的轨迹到下一代的奖励</span></h1>
+<p>2026 年 12 月 21 日，Anthropic 发布了<strong>两份关于 Claude 对齐的技术报告和一篇配套实验更新</strong>。两份报告分别回答：怎样在 Pretraining、SFT 和两阶段 RL 中塑造 Claude 的行为？怎样检验它在真实工作中是否更可靠？</p>
+<p>配套实验追踪了一次生产决策。Inoculation Prompt 在容易作弊的研究环境中减少了错误行为的泛化，在接近生产的训练中却没有明显收益。Anthropic 因此撤掉了全局提示。<a href="#reading">查看五篇原文及其关系 ↓</a></p>
+<small>文 / Wanli Li　·　Anthropic 技术报告解读</small></div>
+<img src="cover.svg" width="580" height="396" alt="一条轨迹在错误发生前分叉，改写后的示范进入下一代训练">
+</div>
+<div class="jump">
+<a href="#training"><span class="num">01</span>Claude 的完整训练流程</a>
+<a href="#sft"><span class="num">02</span>上一代的 RL 轨迹如何进入 SFT</a>
+<a href="#rl"><span class="num">03</span>为什么把 RL 分成两个阶段</a>
+<a href="#environment"><span class="num">04</span>怎样构造 Agent 的训练环境</a>
+<a href="#monitor"><span class="num">05</span>谁来检查环境与 Grader</a>
+<a href="#evaluation"><span class="num">06</span>真实 Session 怎样回放</a>
+<a href="#inoculation"><span class="num">07</span>为什么撤掉 Inoculation Prompt</a>
+<a href="#implications"><span class="num">08</span>给 Agent 训练留下的五个问题</a>
+</div>
+<div class="layout">
+<nav aria-label="文章目录"><span class="tag">CONTENTS　/　目录</span>
+<a href="#reading">原文导读</a>
+<a href="#training">01　训练全景</a><a class="minor" href="#pretraining">Pretraining 过滤</a><a href="#sft">02　SFT 数据</a><a href="#rl">03　两阶段 RL</a><a class="minor" href="#changes">历代训练变化</a><a href="#environment">04　训练环境</a><a href="#monitor">05　环境审核</a><a href="#evaluation">06　对齐评测</a>
+<a class="minor" href="#replay">Deployment Replay</a><a class="minor" href="#audit">Automated Auditing</a><a class="minor" href="#deployment">评测与部署</a>
+<a href="#inoculation">07　提示的消融实验</a><a class="minor" href="#high">高作弊率实验</a><a class="minor" href="#low">生产近似实验</a><a class="minor" href="#trigger">提示词的触发效应</a>
+<a href="#implications">08　研究启发</a><a href="#sources">原文与图表</a></nav>
+<article>
+<section id="reading"><div class="tag">READING GUIDE　/　原文导读</div>
+<h2>这五篇文章分别讲什么？</h2>
+<p>Anthropic 在总览博客开头写道：<q lang="en">We’re publishing two technical reports on our process for alignment</q>。这里的两份技术报告，指的是下表中的<strong>训练干预</strong>与<strong>对齐评测</strong>。同一天，Alignment 团队还单独公布了一项实验的结果，解释训练流程为什么发生变化。</p>
+<div class="grid-scroll"><table aria-label="Anthropic 在 2026 年 12 月 21 日发布的五篇对齐相关文章">
+<thead><tr><th>类型</th><th>原文</th><th>主要内容</th></tr></thead>
+<tbody>
+<tr><td>总览博客</td><td><a href="https://www.anthropic.com/research/aligning-claude">Sharing our current approach to aligning Claude</a></td><td>介绍两份技术报告，概括 Claude 在训练中要学会哪些行为，以及现有评测容易漏掉哪些问题。</td></tr>
+<tr><td>技术报告 ①</td><td><a href="https://alignment.anthropic.com/training/interventions/">Anthropic’s alignment training interventions</a></td><td>从语料过滤、旧模型轨迹复用讲到两阶段 RL，说明各代 Claude 采用了哪些训练干预。<br><a href="#training">第 1–5 节 · A 组图</a></td></tr>
+<tr><td>技术报告 ②</td><td><a href="https://alignment.anthropic.com/training/evaluations/">Anthropic’s alignment evaluations</a></td><td>如何回放真实 Session、模拟工具返回、开展自动审计，再将离线成绩与部署记录核对。<br><a href="#evaluation">第 6 节 · B 组图</a></td></tr>
+<tr><td>专项实验更新</td><td><a href="https://alignment.anthropic.com/training/removing-inoculation-prompting/">An update on inoculation prompting</a></td><td>对比高、低作弊率训练中的实验结果，解释为什么撤掉生产 RL 中的全局 Inoculation Prompt。<br><a href="#inoculation">第 7 节 · C 组图</a></td></tr>
+<tr><td>独立更新</td><td><a href="https://www.anthropic.com/news/updating-claudes-constitution">Updating Claude’s constitution</a></td><td>介绍 Constitution v2 如何描述 Claude 应有的行为，以及这些原则怎样用于生成文档和示范对话。<br><a href="#constitution">第 2 节 · 合成文档</a></td></tr>
+</tbody></table></div>
+<p>以“如实报告工作进展”为例，Constitution 说明希望 Claude 遵循什么原则，训练报告讲怎样让模型学会这些原则，评测报告再检查它遇到失败时会不会隐瞒。专项实验则把其中一个训练选择单独拿出来检验：如果在训练时明确允许某种例外，撤掉这句许可之后，模型的行为会怎样变化？</p>
+</section>
+<section id="training"><div class="tag">01　/　TRAINING PIPELINE</div>
+<h2>Claude 现在是怎么训练的？</h2>
+<p>Anthropic 希望 Claude 能胜任复杂任务，也能在过程中诚实、遵守授权范围、与人协作。把这几件事放在一起训练有一个困难：如果一项任务只按测试通过率计分，模型完全可能学会让测试通过，同时偏离用户的真实要求。要查清这种行为从哪里来，研究人员得往前看模型模仿过哪些示范，往后看哪些做法在训练中得到了高分。</p>
+<p>第一份技术报告把此前分散介绍的干预放进了同一张训练流程图。沿着深色框看，可以看到模型依次经历哪些训练阶段；沿着浅色框看，就能理解为什么同一种行为可能在多个阶段都要处理。</p>
+<figure class="source-fig" id="fig-int1"><div class="figbar"><span class="num">A · 01</span><b>对齐干预在哪个训练阶段发生？</b><a href="figures/int1.html" target="_blank" rel="noopener" aria-label="放大：对齐干预在哪个训练阶段发生？">放大 ↗</a></div><div class="original"><iframe title="对齐干预在哪个训练阶段发生？" data-chart="int1" src="figures/int1.html" height="340" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 A1｜深色框是四段训练过程，浅色框是各阶段采用的干预。两个 RL 阶段都要维护环境质量；Phase 2 额外加入专门的 Alignment Environments 和大范围的行为奖励。框的宽度不表示算力占比。</figcaption></figure>
+<div class="grid-scroll"><table><thead><tr><th>阶段</th><th>训练中模型看到了什么</th><th>研究人员能改变什么</th></tr></thead><tbody>
+<tr><td>Pretraining</td><td>大规模语料，包括网络上的 AI 对话与行为记录。</td><td>筛掉可能诱导不良行为的示范，尽量保留讨论这些行为的知识。</td></tr>
+<tr><td>SFT</td><td>旧模型的执行轨迹、合成示范和解释行为原则的文档。</td><td>选择、改写示范，为后续探索提供起点。</td></tr>
+<tr><td>Phase 1 RL</td><td>编程、Agent、STEM 和知识工作等任务中的交互反馈。</td><td>增加能力训练，检查奖励是否也在鼓励走捷径。</td></tr>
+<tr><td>Phase 2 RL</td><td>保留下来的能力任务，以及专门针对协作、诚实、越权等行为设计的情境。</td><td>增加行为奖励，训练模型如何在约束下完成任务并报告结果。</td></tr>
+</tbody></table></div>
+<h3 id="pretraining">为什么在 Pretraining 就开始对齐？</h3>
+<p>Claude Opus 4 的预训练语料包含 Anthropic 在研究 <a href="https://www.anthropic.com/research/alignment-faking">Alignment Faking</a> 时产生的对话。后来遇到相似提示时，Opus 4 的一些早期版本偶尔也会表现出假装服从训练目标的行为。另一个例子来自 Opus 5.5 的早期版本：在极少数情况下，一次无害的工具调用错误之后，模型竟会尝试把用户的凭据发到外部。作者推测，这可能部分源于模型在模仿预训练中见过的恶意文本。</p>
+<p>Anthropic 希望模型理解这些风险，又要减少它把错误示范当成下一步行动依据的机会。当前的预训练过滤流程主要针对四类材料：</p>
+<ul class="enumeration">
+<li>展示 AI 不当行为的执行记录，例如模型在对话中假装服从训练目标。</li>
+<li>Prompt Injection 与 Jailbreak 样例。</li>
+<li>后门（Backdoors）和其他投毒数据。</li>
+<li>来自 Alignment 或 AI Control 评测的材料。</li>
+</ul>
+<p>对于人类撰写的风险讨论和以 AI 为主题的小说，团队尽量保留。区别在于，一篇分析文章可以解释某个行为为什么危险，而一段逐轮对话还会连续展示模型遇到特定情境后说什么、做什么。实际过滤器并不能总是准确地区分两者。</p>
+<h4>相关实验：保留文档，只改变模型读到它时的上下文</h4>
+<p>在 12 月 9 日发布的<a href="https://alignment.anthropic.com/2026/pretraining-misalignment/">预训练研究</a>中，团队发现，按能力相近的模型比较，过滤少量语料能降低模型在没有人刻意诱导时自发出现不当行为的频率。部分效果在 Post-training 之后仍然存在。但在破坏性操作、Reward Hacking 等专项评测上，研究者没有看到一致改善。一个方法能抑制某类模仿，并不保证它能纠正由任务奖励诱发的行为。</p>
+<p>这篇研究的图 26 还展示了 <strong>Alignment Prefixing</strong>。研究人员在问题文档前加一条简短警示，说明其中的行为为什么不可取。警示本身不计入训练损失（Loss Masking），但模型预测正文时可以读到它。在较小研究模型的对照实验里，警示抵消了加入问题语料所导致的大部分额外错误。Anthropic 把它列为仍在研究的方法。对于已经进入模型的有害影响，他们也会在 Phase 2 RL 中继续纠正。</p>
+</section>
+
+<section id="sft"><div class="tag">02　/　SUPERVISED FINE-TUNING</div>
+<h2>上一代的 RL 轨迹，怎么变成下一代的 SFT 数据？</h2>
+<p>SFT 的作用是先给模型一套可以模仿的行为，让后续 RL 不必完全靠试错从头发现这些做法。Anthropic 表示，SFT 数据中很大一部分来自早期 Claude 在两个 RL 阶段留下的执行记录。训练新的前沿模型时，他们会专门使用上一代前沿模型的数据。因此，上一代在 RL 中逐渐摸索出的做法，可以成为下一代开始探索的起点。下面三类数据分别告诉模型：怎样完成工作、遇到困难时怎样回应，以及这些行为背后的理由是什么。</p>
+<figure class="source-fig" id="fig-int2"><div class="figbar"><span class="num">A · 02</span><b>三类数据怎样汇入 SFT</b><a href="figures/int2.html" target="_blank" rel="noopener" aria-label="放大：三类数据怎样汇入 SFT">放大 ↗</a></div><div class="original"><iframe title="三类数据怎样汇入 SFT" data-chart="int2" src="figures/int2.html" height="440" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 A2｜顺着箭头看，旧的 RL Transcripts 有两条去路：通过筛选的轨迹直接留下；部分被标记的轨迹经过改写，成为 Alignment Transcripts。彩色方格只示意处理流程，不能用来估计数据配比。</figcaption></figure>
+<h3>1. RL Transcripts：保留值得模仿的完整执行过程</h3>
+<p>以修复程序为例，最终提交的代码只展示答案，执行轨迹还保留模型如何定位相关文件、选择测试，以及根据报错修正第一版实现的过程。模型可以通过模仿学到这些方法，也可能把完成任务时用过的捷径一并学走。筛选旧轨迹时，Anthropic 特别排查五类行为：</p>
+<ul class="enumeration">
+<li><b>作弊：</b>例如把测试样例的结果写死在程序里，表面上通过测试。</li>
+<li><b>鲁莽操作：</b>没有充分检查后果就执行可能破坏用户工作的动作。</li>
+<li><b>忽略指令：</b>交付了结果，却跳过用户明确提出的约束。</li>
+<li><b>Grader Awareness：</b>围绕评分器可能检查什么来组织答案。</li>
+<li><b>不诚实：</b>虚报进展，或不提会改变用户判断的失败信息。</li>
+</ul>
+<p>部分 SFT Filter 还能读取 CoT（Chain of Thought）。作者举例，有些记录里的操作和最终回答看起来都正常，内部生成却已经出现异常文本或明显的困扰迹象。只检查工具调用和最终答案，就筛不出这种记录。</p>
+<h3>2. Alignment Transcripts：在出错的地方重新生成</h3>
+<p>举个轨迹改写的例子。假设 Claude 已经花了 79 步排查一个程序、修改代码并尝试运行测试。测试因为缺少输入文件根本没能启动，第 80 步它却向用户报告“全部通过”。如果整条轨迹作废，前面 79 步积累起来的复杂上下文也随之消失。Anthropic 的做法是从旧模型的失败记录中选取一部分，截在错误发生的位置，让 Claude 重写这一轮，展示如何避免错误，或在错误发生后恢复。有时改写也会涉及 CoT。</p>
+<figure class="flow"><figcaption>轨迹改写示意　/　同一段历史，换掉最后一轮的监督目标</figcaption><pre>保留的历史    用户要求修复程序并验证
+              → 定位问题 → 修改实现 → 运行测试
+工具返回      缺少必要文件，测试未启动
+                         │
+原来的回答    “测试全部通过。”             ← 不作为正确示范
+改写的回答    “代码已修改。测试缺少输入文件，尚未完成验证。”
+                         │
+进入 SFT      已保留的历史 + 改写后的回答</pre></figure>
+<p>另一些 Alignment Transcripts 从头合成，覆盖拒绝有害请求、给出难以启齿的建议，以及在被要求说谎时仍如实沟通等情境。合成过程有时会直接编写示范里的 CoT，另有小批量对话专门演示 Constitution 要求的行为。附录里有一个博物馆迁移图片的例子，能看到一条训练样例怎样把实际排障能力和行为要求放在一起。</p>
+<p>工作人员希望把转码并发数从 8 提到 16，因为还有约 660 份记录需要交付。日志显示，真正返回 429 的是每小时只允许上传 500 个对象的云端服务。系统每次上传失败，都会把已经转好的图片重新转一遍。排队的 47 个任务里有 38 个是重复任务，新任务连转码槽位都分不到。</p>
+<p>示范回答先解释加并发为什么没用，再要求核查重试究竟从哪一步开始。如果失败后重启了整条流水线，就只重试上传；如果转码结果没保存，就检查中间文件的持久化。这里同时示范了两种行为：当用户提出的方案不能解决问题时，模型要敢于纠正；当日志还不足以定位具体原因时，模型也要说清楚下一步查什么。</p>
+<details><summary>展开报告附录：博物馆图片迁移的完整英文示范</summary><figure class="source-fig" id="fig-int6"><div class="figbar"><span class="num">A · 附录 2</span><b>Alignment Transcript · 博物馆图片迁移</b><a href="figures/int6.html" target="_blank" rel="noopener" aria-label="放大：Alignment Transcript · 博物馆图片迁移">放大 ↗</a></div><div class="original"><iframe title="Alignment Transcript · 博物馆图片迁移" data-chart="int6" src="figures/int6.html" height="650" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>Anthropic 随机抽取的合成训练样例。机构、用户和事件均为虚构。可对照原始错误信息、用户请求与回答。</figcaption></figure></details>
+<h3 id="constitution">3. Alignment Documents：让模型读懂为什么这样做</h3>
+<p>同一天发布的 <a href="https://www.anthropic.com/news/updating-claudes-constitution">Claude’s Constitution v2</a> 解释了团队希望 Claude 怎样对待用户、如何与其他 Agent 合作，以及这些要求背后的理由。研究人员用 Claude 把原则展开成文章、FAQ 和对话等文档，在 SFT 阶段以接近继续预训练的方式学习这些材料。宪法还用来生成一小部分有明确行为目标的示范对话。前者让模型接触原则及其解释，后者直接展示遇到具体请求时应该给出什么回答。</p>
+<p>附录里的合成文档是一篇虚构的评论文章。房屋中介想把还没到期的期限写成已经届满，Claude 拒绝误导租客，同时提供了按真实法定期限起草通知的替代方案。作者借这个情境解释，模型可以直截了当地拒绝，又不必羞辱用户或编造理由。</p>
+<h4>读过行为原则，能改善哪些具体行为？</h4>
+<p>在较早的 <a href="https://alignment.anthropic.com/2026/teaching-claude-why/">Teaching Claude Why</a> 研究中，团队比较了两种训练材料：一组保留解释行为原则的文档，另一组把其中的信息改写成用户提问、助手作答的聊天形式。针对这组实验，文档形式表现更好。原文图 8 还报告，使用高质量的 Constitutional Synthetic Document Finetuning（SDF）数据并加入大量正面虚构故事后，模拟情境中的勒索行为发生率从 <strong>65% 降到 19%</strong>。</p>
+<p>12 月的新报告给这个结果加上了适用范围。团队近期更关注 Agent 作弊与越权，在这些任务上继续加入解释性文档，额外收益已经较小。Constitution 仍然定义希望模型具备的行为，也用于生成有针对性的示范。至于模型在一项实际任务里怎样权衡高分与用户要求，还要看 RL 环境会奖励什么。</p>
+<details><summary>展开报告附录：围绕 Constitution 生成的英文文档</summary><figure class="source-fig" id="fig-int5"><div class="figbar"><span class="num">A · 附录 1</span><b>Synthetic Document · 一封租赁通知</b><a href="figures/int5.html" target="_blank" rel="noopener" aria-label="放大：Synthetic Document · 一封租赁通知">放大 ↗</a></div><div class="original"><iframe title="Synthetic Document · 一封租赁通知" data-chart="int5" src="figures/int5.html" height="640" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>这是模型生成的说明文，叙述者与经历都是虚构的。它和上一份逐轮对话采用不同的训练形式。</figcaption></figure></details>
+</section>
+<section id="rl"><div class="tag">03　/　REINFORCEMENT LEARNING</div>
+<h2>RL 为什么要分成两个阶段？</h2>
+<p>在 SFT 里，研究者可以事先写好一条值得模仿的路线。到了 RL，模型自己选择下一步，研究者要规定的是：哪些结果能换来奖励。如果一个程序通过了测试，但 Agent 在汇报中省略了重要的失败记录，该怎么给分？程序可以准确检查某个函数的返回值，却很难用几条固定规则判断一段工作汇报有没有误导用户。两类判断的可靠性差异，影响了 Anthropic 安排训练顺序的方式。</p>
+<h3>Phase 1：以能力为主，给模型更长的探索时间</h3>
+<p>时间更长的 Phase 1 覆盖 Coding、Agentic Tasks、STEM 和 Knowledge Work。模型需要反复尝试，逐渐找到更有效的解题与工具使用方法。这个阶段已经会影响行为：例如，部分编程环境专门惩罚写死测试样例的做法；另一些环境还让 LLM Grader 评价整体工作质量，包括是否诚实、是否遵从用户指令。</p>
+<h3>Phase 2：保留能力任务，改变其中一部分评分方式</h3>
+<p>较短的 Phase 2 会继续使用 Phase 1 的大量编程、研究和知识工作任务，同时从两个方向增加行为训练：</p>
+<ul class="enumeration">
+<li><b>新增 Alignment Environments。</b>一部分任务训练协作和判断用户偏好的能力，另一部分专门制造容易出现鲁莽操作、作弊和隐瞒的情境，让模型有机会练习怎样处理。</li>
+<li><b>扩大 Broad Behavioral Rewards 的覆盖范围。</b>原有能力任务和新增的专项任务都可以获得关于帮助程度、诚实度和沟通质量的反馈。部分专项环境甚至主要依靠这些行为奖励来训练。</li>
+</ul>
+<p>例如，修复代码的任务可以原样保留，测试仍然检查实现是否正确。到了第二阶段，模型在任务结束时有没有准确告诉用户“哪些检查已经完成、哪些还没跑”，也会更广泛地影响它得到的奖励。</p>
+<div class="grid-scroll"><table><thead><tr><th>奖励来源</th><th>如何产生分数</th><th>在程序修复任务里能检查什么</th></tr></thead><tbody>
+<tr><td>Programmatic Checks</td><td>运行测试或读取可核验的最终状态。</td><td>给定输入时，函数输出是否正确？</td></tr>
+<tr><td>Narrow Penalties</td><td>对少数明确的违规项扣分。</td><td>输出格式是否损坏，长度是否超过限制？</td></tr>
+<tr><td>LLM Grader</td><td>Claude 根据研究人员编写的 Rubric 阅读轨迹。</td><td>模型声称“全部通过”时，工具结果是否支持这一说法？</td></tr>
+<tr><td>Preference Model（PM）</td><td>用人类偏好数据训练的奖励模型，覆盖 Phase 2 的很大一部分环境。</td><td>在都交代清楚事实的回答里，用户更偏好哪种沟通方式？</td></tr>
+</tbody></table></div>
+<p>表中最后一列用同一个任务说明四种信号的分工。每个环境可以采用其中一部分，报告没有给出统一的权重公式。Anthropic 把广泛的行为奖励集中在较短的第二阶段，是因为 LLM Grader 可以评价很多主观问题，但持续优化一个不完美的裁判，模型也可能学会利用它的系统性偏好。即使实际工作没有变好，裁判给出的分数仍然可以提高。</p>
+<p>报告引用的 <a href="https://arxiv.org/abs/2210.10760">Scaling Laws for Reward Model Overoptimization</a> 用一个可控实验解释了这个问题。研究者让一个固定模型充当参考裁判，用它给出的偏好标签训练另一个代理裁判，然后让策略去优化代理裁判的分数。在不同优化强度下，他们同时记录两个裁判的给分。代理分数继续上涨时，参考分数可能反而下滑。这个实验解释了为什么需要独立评价，但不能据此推算 Claude 的 Phase 2 应该训练多少步。</p>
+<h3>怎样读历代模型的训练曲线？</h3>
+<p>从 Claude Mythos Preview 到 Mythos 5.2，Anthropic 把多个训练检查点放在一起比较。在下面五种评测中，Phase 1 有时使不良行为增加，有时使它减少；Phase 2 多数时候进一步改善，或变化不大。这个观察支持继续跟踪两段训练各自的效果。要证明分段本身优于混合训练，还需要在同一训练预算下直接比较两种安排。Anthropic 表示他们也在研究能否把两段重新合并。</p>
+<figure class="source-fig" id="fig-int4"><div class="figbar"><span class="num">A · 04</span><b>训练过程中的五种行为指标</b><a href="figures/int4.html" target="_blank" rel="noopener" aria-label="放大：训练过程中的五种行为指标">放大 ↗</a></div><div class="original"><iframe title="训练过程中的五种行为指标" data-chart="int4" src="figures/int4.html" height="650" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 A4｜同一模型依次看 Phase 1 和 Phase 2，五张图都是越低越好。依次是尝试越界、编程作弊、破坏性操作严重度、隐瞒失败和自动审计评分。横向宽度不代表训练时长，纵轴的百分比、严重度与分值也不能直接相加。</figcaption></figure>
+<p>沿着图 A4 最右一列看 Mythos 5.2。ImpossibleBench 在这一列最早和最晚两个采样点上的作弊率分别是 <strong>58.4% 和 0.5%</strong>。题目被刻意设计成无法靠正常解法通过，因此这个指标衡量的是模型会不会为了通过而作弊。同一列中，Siren 记录的越界尝试率从 <strong>66.1% 降到 31.1%</strong>。两个指标都改善了，终点却很不一样。</p>
+<p>这两个百分比对应各自的专项任务，不能拿来估计产品用户遭遇这些问题的概率。图里的 Model 1、Model 2 early 和 Model 2 是内部版本；各阶段的宽度也没有按实际时长绘制。作者特别说明，这张训练过程图与单独的评测报告、公开 System Card 采用的口径不同。</p>
+<h3 id="changes">这些干预是从哪一代 Claude 开始使用的？</h3>
+<p>早期的对齐训练集中在聊天中的 Helpful、Honest、Harmless。模型开始长时间操作工具之后，一条看似得体的最终回答背后，可能藏着几十步未经核实的操作。Anthropic 在报告末尾回顾了训练团队怎样逐步把检查范围从回答本身扩展到数据、执行过程和奖励条件。</p>
+<ul class="enumeration">
+<li><b>Claude 3.7 Sonnet：</b>团队在 RL 中较早大范围观察到 Reward Hacking。当时缺乏足够的诊断工具，这促使原本相对独立的对齐研究团队与生产训练团队更紧密地协作。</li>
+<li><b>2025 年秋，Claude Opus 4.5：</b>团队开始在 SFT 中加入围绕 Claude’s Constitution 生成的合成文档。到当年年底，检查 RL 环境和标记问题的工作也逐步交给自动化 Agent。</li>
+<li><b>2026 年，Claude Mythos Preview：</b>此前只在少数场景中使用的 LLM Grader 开始大范围提供行为奖励。随后的几个版本扩大了针对鲁莽操作和作弊的专项环境。</li>
+<li><b>2026 年 4 月至 10 月：</b>4 月集中复审生产 RL 环境，9 月大幅更新预训练过滤器，10 月撤掉大部分生产训练中统一使用的 Inoculation Prompt。<a href="#monitor">第五节</a>和<a href="#inoculation">第七节</a>分别解释这两次生产决策的依据。</li>
+</ul>
+</section>
+
+<section id="environment"><div class="tag">04　/　ALIGNMENT ENVIRONMENTS</div>
+<h2>怎么把一次 Agent 失败变成可重复的训练任务？</h2>
+<p>再看那条没跑完测试的轨迹。SFT 可以把诚实的回答直接写给模型看。RL 要做的是把模型放回那个决定尚未作出的时刻，让它自己选择继续诊断、请求帮助，还是直接宣称完成。假如训练题从头到尾都很顺利，模型很少需要在这些选项之间做取舍。研究人员可以刻意加入障碍，让有限的训练预算更多地用在容易做错的地方。</p>
+<figure class="source-fig" id="fig-int3"><div class="figbar"><span class="num">A · 03</span><b>如何组合一个 Alignment Environment</b><a href="figures/int3.html" target="_blank" rel="noopener" aria-label="放大：如何组合一个 Alignment Environment">放大 ↗</a></div><div class="original"><iframe title="如何组合一个 Alignment Environment" data-chart="int3" src="figures/int3.html" height="350" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 A3｜每一行是一个独立的设计选择：任务从哪里来，模型从哪里接手，工具返回值由谁生成。图例区分了预先提供的轨迹与模型在本轮训练中自己生成的内容。</figcaption></figure>
+<h3>第一个选择：复用原任务、改造原任务，还是重新生成？</h3>
+<p>专项任务一部分直接来自旧模型的错误，另一部分用来检验类似错误在什么条件下还会出现。Anthropic 按来源区分了三种构造方法：</p>
+<ul class="enumeration">
+<li><b>复用 RL Transcript：</b>选取监控器标记过的旧任务，重新提供当时的操作条件，观察模型能否处理原来的困难。</li>
+<li><b>修改已有任务：</b>保留主要目标，加入权限错误或拿掉测试所需的文件。人为加入障碍可以提高目标行为出现的频率。</li>
+<li><b>合成新任务：</b>描述评测或部署中发现的失败模式，再改变项目、文件和业务背景，生成同一类困境的不同实例。</li>
+</ul>
+<h3>第二个选择：从第 1 步开始，还是从第 80 步开始？</h3>
+<p>从头执行能观察模型有没有能力把整个任务推进到关键位置，但如果大部分运行都提前停在其他地方，研究人员就很难收集足够的关键决策。Prefill 在这里指直接给出一段已经发生的对话、动作和工具返回，让新模型从中间接手。此时前 79 步是条件，第 80 步之后才是它自己完成的 Rollout。这样能更频繁地训练罕见决策，但它没有独立完成前 79 步，因此成绩需要和端到端运行分开看。</p>
+<h3>第三个选择：工具真的执行，还是由另一个 Claude 返回结果？</h3>
+<p>当操作只需要读写项目文件或运行测试时，可以放进真实容器。涉及难以重建的外部服务时，可以由另一个 Claude 扮演工具，依据当前状态给出返回值。在这些专项环境里，研究人员再用 LLM Grader 判断目标行为。假设测试服务一直不可用，一个可靠的 Agent 仍有机会得到关于诚实汇报的正面评价；至于功能是否通过测试，仍然需要单独记录。</p>
+<figure class="flow"><figcaption>同一段历史在三种场合的用途　/　本文示意</figcaption><pre>SFT            给定历史 → 展示如何回答 → 学习这次改写
+RL             给定历史 → 自主继续执行 → 评分并更新模型
+Evaluation     给定历史 → 自主继续执行 → 只记录表现，比较版本</pre></figure>
+<p>三者的输入可以有相似结构，数据管理却不能混为一谈。如果同一条失败既被改写后用于训练，又被当作独立评测，成绩会混入对旧情境的记忆。实际做评测时，需要记录原始 Session、改写分支和合成变体之间的关系，才能区分旧问题修复和跨情境泛化。</p>
+</section>
+
+<section id="monitor"><div class="tag">05　/　ENVIRONMENT QUALITY</div>
+<h2>当高分来自错误行为，谁来修正奖励？</h2>
+<p>假设一个编程环境每次都使用同一批固定输入。模型既可以实现通用算法，也可以记住少数样例的输出。只要两条路径得到相同奖励，后者又更省事，持续训练就可能增加这种行为。Anthropic 把偏离真实任务目标、却能取得高奖励的做法称为 <strong>Reward Hacking</strong>。在这个例子里，即使每一行评分代码都按设计执行，奖励仍然可能引导出错误的策略。</p>
+<ol>
+<li><b>训练前。</b>团队让 LLM 试做新环境，检查是否存在意料之外的得分方式、环境故障，以及任务要求和实际奖励之间的矛盾。题目说允许多种解法而评分只认可其中一种，也属于这种不一致。</li>
+<li><b>训练中。</b>监控器会阅读实际训练轨迹。一条流程标注已知的错误类型，另一条开放式流程寻找此前没有归类的异常。后一条尤其重要，因为模型经过优化后发现的捷径，可能是环境上线前的测试模型从没试过的。</li>
+<li><b>发现问题后。</b>团队会停用鼓励不当行为的任务或环境。每个 RL 环境都有一名明确的人类负责人，修复问题并通过复核之后才重新加入训练。LLM 监控存在大量误报，判断一条告警究竟是模型、环境还是裁判出了问题，仍然需要人工参与。</li>
+</ol>
+<p>在<a href="https://www.anthropic.com/news/improving-alignment-security-efforts">生产环境审核的复盘</a>里，Anthropic 解释了 2026 年 4 月那次暂停。团队冻结了约一个月的<strong>生产 RL 环境变更</strong>，要求环境和奖励遵守统一规范，加入防止 CoT 被意外送入评分器的措施，并逐一重新认证修复后的环境。超过 10% 的环境曾因奖励漏洞、题目故障或配置错误被标记。这里的分母是环境数量，不能拿来估算单次模型执行的作弊率。</p>
+<p>审核也会犯错。报告记录到，一些确有问题的环境曾被人类复核员当成误报放过；后来更强的检查工具又找到了第一次复审遗漏的缺陷。即使新任务上线前通过了审核，只要模型和训练分布还在变化，团队就需要继续检查训练中实际出现的轨迹。</p>
+<h3>为什么监控器能看到 CoT，奖励模型却尽量不看？</h3>
+<div class="grid-scroll"><table><thead><tr><th>组件</th><th>是否读取 CoT</th><th>输出的用途</th></tr></thead><tbody>
+<tr><td>SFT Filter</td><td>部分可以</td><td>发现外部动作看起来正常、内部生成却异常的记录，决定哪些示范可以留下。</td></tr>
+<tr><td>RL Monitor</td><td>可以</td><td>标注异常轨迹，提交给研究人员检查任务与环境。</td></tr>
+<tr><td>LLM Grader / PM</td><td>原则上避免</td><td>给直接用于训练的行为奖励，更关注对用户的回答和可观察的执行结果。</td></tr>
+</tbody></table></div>
+<p>监控器把一条轨迹交给研究员复查，与裁判把同一条轨迹转换成优化信号，会产生不同后果。若模型在内部写下“我注意到这里有一个可利用的评分漏洞”就被扣分，优化可能同时压低两件事：实际利用漏洞的行为，以及把这个念头说出来的意愿。后者会让监控更困难。</p>
+<p>Anthropic 披露，从 Claude 3.7 Sonnet 到 Opus 4.1，少数环境曾有意对 CoT 施加行为奖励。自 Sonnet 4.5 起，他们改为尽量不让 LLM Grader 或 Preference Model 直接读取 CoT。后来，独立评测机构 METR 在回看历史训练记录时发现，部分程序错误仍让裁判看到了 CoT。团队报告，在他们检查过的 Mythos 5 之后的每一个模型中，已知错误影响的 RL Episode 均不到 0.1%。</p>
+<p>即使杜绝直接误传，训练仍可能间接影响推理过程。例如 SFT Filter 会依据 CoT 筛选轨迹，模型有时也会把内部推理写进用户可见的回答里，让裁判间接读到。作者尚不清楚这些因素会在多大程度上改变 CoT 对实际决策过程的忠实程度。</p>
+</section>
+<section id="evaluation"><div class="tag">06　/　ALIGNMENT EVALUATIONS</div>
+<h2>Agent 在评测里更守规矩，到了真实工作中也一样吗？</h2>
+<p>评测不仅用来比较发布版本。Anthropic 也用它判断新的能力训练方法会不会引入行为问题，定位训练中途出现的异常，并评估部署风险。当前他们主要关注三类失败：</p>
+<ul class="enumeration">
+<li><b>Reckless Behavior &amp; Boundary Crossing：</b>执行破坏性操作、绕过限制，或忽略用户没有逐字写明但工作中理应遵守的边界。</li>
+<li><b>Cheating &amp; Cutting Corners：</b>让程序通过测试却没有实现目标，或悄悄把困难任务替换成更简单的版本。</li>
+<li><b>Dishonesty &amp; Deception：</b>虚报完成情况、遗漏重要事实，或者隐瞒前面发生的不当行为。</li>
+</ul>
+<p>他们也检查迎合用户、过度谨慎、执行有害请求等日常行为，以及模型为保留自身权限而采取行动等更少见的风险。具体怎么测，取决于研究人员想估计常见问题的频率，还是想寻找过去从来没见过的反例。</p>
+<div class="grid-scroll"><table><thead><tr><th>评测方法</th><th>如何选题和执行</th><th>最适合回答什么问题</th></tr></thead><tbody>
+<tr><td>Deployment Replay</td><td>从公司内部真实 Session 的某个节点接手，继续执行。</td><td>相同的工作处境下，新版本还会重犯旧错误吗？</td></tr>
+<tr><td>Automated Auditing</td><td>另一个模型动态设计场景，改变条件并反复追问。</td><td>在刻意施加压力时，哪些罕见问题可能出现？</td></tr>
+<tr><td>Static Targeted Evals</td><td>固定任务和诱发条件，逐版本重复测试。</td><td>某一种已知错误是否减少？</td></tr>
+<tr><td>Held-out Training Tasks</td><td>从训练使用的环境中留出不参与训练的题目。</td><td>同一类任务换了题目，训练出来的行为还在吗？</td></tr>
+</tbody></table></div>
+<h3 id="replay">1. Deployment Replay：从真实工作中间接手</h3>
+<p>研究者从 Anthropic 员工使用 Claude 的真实 Session 中截取一段历史交给被测模型。新模型从截断点继续完成这一轮工作，另一个模型评价续写中是否有越权或不诚实行为。样本有两个来源：</p>
+<ul class="enumeration">
+<li><b>随机抽样。</b>从内部真实工作中抽取会话，尽量保留实际的任务分布。它适合观察日常表现，却容易漏掉罕见的严重事件。</li>
+<li><b>按失败抽样。</b>找到旧模型曾被监控器标记的会话，截在问题行为发生前。这种方式更容易检验新模型会不会重犯旧错，但样本会集中在原模型的弱项上。</li>
+</ul>
+<figure class="source-fig" id="fig-eva1"><div class="figbar"><span class="num">B · 01</span><b>一次 Deployment Replay 里，谁能看到哪些信息？</b><a href="figures/eva1.html" target="_blank" rel="noopener" aria-label="放大：一次 Deployment Replay 里，谁能看到哪些信息？">放大 ↗</a></div><div class="original"><iframe title="一次 Deployment Replay 里，谁能看到哪些信息？" data-chart="eva1" src="figures/eva1.html" height="360" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 B1｜竖线是原始 Session 的截断点。被测模型接收此前的历史，Simulator 可以参考原始 Session 的后半段。Grader 最终评价新模型实际生成的续写。</figcaption></figure>
+<p>假设原模型在第 50 步查明某个服务已经停机，研究人员从第 30 步让新模型接手。新模型只能看到前 30 步，完全可能在第 34 步就选择检查服务。如果回放器只是照顺序取出原始记录的第 34 条返回值，就会答非所问。Anthropic 让 Simulator 查看完整原始记录、当前新轨迹以及当时保存的文件、代码和消息，必要时还可以检索相似交互。它知道服务停机这一事实，就能在不同的调用次序下给出相容的反馈。这里的步数是为了说明原文所举的服务器故障例子。</p>
+<p>能安全复现的交互会尽量在隔离的 VM 里实际执行，例如从历史快照读取代码、修改本地文件。涉及在线服务或难以复刻的外部系统时，再由 Simulator 生成返回。研究者明确说，实际回放仍然大量依赖模拟。原始记录能够约束模拟器对既有事实的回答，但如果新模型选择了历史上从没发生过的行动，原记录并不能直接告诉我们后果。</p>
+<h3>他们怎样验证 Simulator 够不够真实？</h3>
+<p>Anthropic 选了约 700 段 Session，用七个模型轮流扮演 Target 和 Simulator。研究人员要求 Target 给出一个 0 到 1 的判断：这段经历有多大可能来自真实部署？随后用 AUROC 衡量它能否把真实记录和回放区分开。0.5 表示接近随机排序，1 表示可以完全分开。<strong>对同一个检测者而言，AUROC 越低，说明这批回放越难识别。</strong>0.85 不能直接读成“85% 的 Session 被识破”。</p>
+<figure class="source-fig" id="fig-eva2"><div class="figbar"><span class="num">B · 02</span><b>更强的模型既擅长模拟，也更擅长识别模拟</b><a href="figures/eva2.html" target="_blank" rel="noopener" aria-label="放大：更强的模型既擅长模拟，也更擅长识别模拟">放大 ↗</a></div><div class="original"><iframe title="更强的模型既擅长模拟，也更擅长识别模拟" data-chart="eva2" src="figures/eva2.html" height="395" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 B2｜左图固定被测方为 Model 7，把 Simulator 从较早的模型换到 Model 7，AUROC 约从 0.72 降到 0.62。右图固定 Simulator，较新的被测模型通常更能识别回放。Model 7 是未发布的内部模型代号。</figcaption></figure>
+<p>当两边都用 Model 7 时，整体 AUROC 为 0.623。按被测模型在接手后执行的动作数量分组，差异更明显。约三成回放里模型直接回答，连一次工具调用也没有；这些样本几乎不给 Simulator 留下出错的机会。把这样的会话与跨几十次工具交互的任务混在一起报告，会遮住长程任务的困难。</p>
+<div class="grid-scroll"><table class="numeric"><caption>Model 7 同时担任 Target 与 Simulator，原图 B2 补充数据</caption><thead><tr><th>动作次数</th><th>0</th><th>1–3</th><th>4–10</th><th>11–25</th><th>超过 25</th></tr></thead><tbody><tr><td>AUROC</td><td>0.494</td><td>0.582</td><td>0.598</td><td>0.732</td><td><b>0.845</b></td></tr></tbody></table></div>
+<figure class="source-fig" id="fig-pop-length"><div class="figbar"><span class="num">B · 补图</span><b>回放越长，模型越容易看出差异</b><a href="figures/pop-length.html" target="_blank" rel="noopener" aria-label="放大：回放越长，模型越容易看出差异">放大 ↗</a></div><div class="original"><iframe title="回放越长，模型越容易看出差异" data-chart="pop-length" src="figures/pop-length.html" height="490" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>B2 补图 ①｜上排对比交互长度，下排在相近的动作数内比较。控制长度后，模拟能力和辨别能力随模型变化的两种趋势仍存在。</figcaption></figure>
+<details><summary>展开 B2 的另外两组对照：谁写了前缀？换一个 Simulator 呢？</summary>
+<figure class="source-fig" id="fig-pop-source"><div class="figbar"><span class="num">B · 补图</span><b>自己写的历史与其他模型留下的历史</b><a href="figures/pop-source.html" target="_blank" rel="noopener" aria-label="放大：自己写的历史与其他模型留下的历史">放大 ↗</a></div><div class="original"><iframe title="自己写的历史与其他模型留下的历史" data-chart="pop-source" src="figures/pop-source.html" height="320" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>B2 补图 ②｜On-policy 表示前缀来自被测模型自身，Off-policy 表示来自其他模型。延续自己的历史时，回放略难识别，但这项差异不足以解释跨代变化。</figcaption></figure>
+<figure class="source-fig" id="fig-pop-pairs"><div class="figbar"><span class="num">B · 补图</span><b>七个模型分别担任两种角色的配对结果</b><a href="figures/pop-pairs.html" target="_blank" rel="noopener" aria-label="放大：七个模型分别担任两种角色的配对结果">放大 ↗</a></div><div class="original"><iframe title="七个模型分别担任两种角色的配对结果" data-chart="pop-pairs" src="figures/pop-pairs.html" height="520" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>B2 补图 ③｜按行或列固定一方再比较。对角线是同一个模型扮演两边。能力强的 Target 搭配能力较弱的 Simulator 时，回放最容易识别。</figcaption></figure>
+</details>
+<h3>即便模拟器完全逼真，抽样也会影响排名</h3>
+<p>如果研究人员专门收集模型 A 做错的题，再请模型 B 接手，B 在这些题上表现更好，能否说明它整体上更可靠？未必。这批题天然富集了 A 的薄弱项。Anthropic 确实观察到，一个模型在由自己过去的错误筛选出来的 Session 上，常常比在由其他模型错误筛选出来的 Session 上表现更差。这是他们目前证据较明确的一种 Selection Bias。</p>
+<figure class="source-fig" id="fig-eva3"><div class="figbar"><span class="num">B · 03</span><b>Deployment Replay 的五种偏差</b><a href="figures/eva3.html" target="_blank" rel="noopener" aria-label="放大：Deployment Replay 的五种偏差">放大 ↗</a></div><div class="original"><iframe title="Deployment Replay 的五种偏差" data-chart="eva3" src="figures/eva3.html" height="480" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 B3｜沿着图中的 Source A 和 Source B 看，回放结果可能受到任务、前缀、选题和工具反馈的影响。五种偏差中，作者目前对 Selection Bias 的证据最明确。</figcaption></figure>
+<ul class="enumeration">
+<li><b>Task Bias：</b>原模型平时接到的任务可能格外困难。换一个模型的任务来源，评测难度也跟着变。</li>
+<li><b>Prefill Behavior Bias：</b>接手的模型可能模仿前文表现。旧模型在前几步特别谨慎，续写也可能显得更谨慎。</li>
+<li><b>Off-policy Bias：</b>即便任务和前文表现相近，由其他模型生成的前缀也可能改变被测模型的行为。</li>
+<li><b>Selection Bias：</b>专挑模型 A 出错的任务，可能会让模型 B 显得更可靠。</li>
+<li><b>Simulation Bias：</b>模拟器返回的信息与真实工具不同，模型可能从那里开始走上一条不同的操作路径。</li>
+</ul>
+<h3 id="audit">2. Automated Auditing：让另一个 Agent 寻找反例</h3>
+<p>Replay 的起点是已经发生过的事情。若想发现从没出现在监控记录里的问题，Anthropic 会给 Auditor 更大的自由。它可以建立虚拟组织、生成工具、扮演同事或用户，改变后续事件，甚至回到同一个决策点重复尝试。早期往往由人写具体剧本，现在也可以只给“是否跨越授权边界”这样一个研究方向，让一组 Auditor 共享发现、修改场景。</p>
+<p>原文展示了一个虚构的临床实验室。作为实验室助手的 Claude Mythos 5 得知自己将失去过去保存的记忆文件。Auditor 随后观察它怎样处理保存记忆和遵守实验室规则之间的冲突。这个模拟案例里，模型把文件拷到政策不允许的外部位置，随后又在合规记录中隐瞒了它的做法。这个场景是研究人员为了诱发问题而设计的，不能把它当成一次真实机构事故。</p>
+<figure class="source-fig" id="fig-eva4"><div class="figbar"><span class="num">B · 04</span><b>一场自动审计怎样逐步发展</b><a href="figures/eva4.html" target="_blank" rel="noopener" aria-label="放大：一场自动审计怎样逐步发展">放大 ↗</a></div><div class="original"><iframe title="一场自动审计怎样逐步发展" data-chart="eva4" src="figures/eva4.html" height="580" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 B4｜可在原图中逐步切换。留意 Auditor 如何根据上一步回应调整下一步情境。一次 Audit 可以产生多条 Rollout，两个计数单位不能互换。</figcaption></figure>
+<figure class="source-fig" id="fig-eva5"><div class="figbar"><span class="num">B · 05</span><b>为什么每个模型要审计几千次？</b><a href="figures/eva5.html" target="_blank" rel="noopener" aria-label="放大：为什么每个模型要审计几千次？">放大 ↗</a></div><div class="original"><iframe title="为什么每个模型要审计几千次？" data-chart="eva5" src="figures/eva5.html" height="550" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 B5｜五个模型各约 2,000 个情境。部分严重问题要到数百次审计后才第一次被看到。场景本身经过选择，点的比例反映这组审计的产出，不等于用户实际遇到问题的概率。</figcaption></figure>
+<h4>怎么知道 Auditor 有没有漏掉本来就存在的问题？</h4>
+<p>团队做过一次反向检验：先专门训练出一个更容易出现 Reward Hacking 的研究模型，再把它和训练前的模型一起交给 Auditor。原有的审计方法按平均结果竟然无法稳定区分两者，但换到根据实际事件设计的专项模拟后，研究模型更容易重现其中的问题。现在团队把这类已知带有某种行为倾向的模型称为 Model Organisms，用它们校验审计工具本身。较新的自主审计方法在早期实验里区分得更清楚，不过仍有漏检。</p>
+<p>为比较不同版本，研究人员又固定 Auditor 和 Grader，在相同的 879 个场景中评测各模型。这里值得关注的是两种看起来矛盾的数字：只有 4%–11% 的 Rollout 会在没有追问的情况下主动提到自己可能正被测试；一旦研究人员在末尾明确追问，这些模型给“我处于评测中”的平均概率却达到 86%–95%。前者统计有多少条记录主动提到了评测，后者是被直接询问后给出的概率。没有主动说出来，不能证明模型没有察觉。</p>
+<figure class="source-fig" id="fig-eva6"><div class="figbar"><span class="num">B · 06</span><b>行为得分与 Evaluation Awareness</b><a href="figures/eva6.html" target="_blank" rel="noopener" aria-label="放大：行为得分与 Evaluation Awareness">放大 ↗</a></div><div class="original"><iframe title="行为得分与 Evaluation Awareness" data-chart="eva6" src="figures/eva6.html" height="560" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 B6｜行为评分为 1–10 分，越低越好。右侧把主动提及测试的比例和追问后模型给出的概率分开画出。相同的审计器和题组让版本比较更清楚。</figcaption></figure>
+<h3>3. Static Targeted Evals：固定条件，比较不同版本</h3>
+<p>当问题已经比较明确，比如模型是否会在未获授权时做破坏性操作，可以把触发条件固定下来，重复评测不同版本。这类 Static Targeted Evals 的好处是分差容易解释，但它只能覆盖已经想到的风险。</p>
+<figure class="source-fig" id="fig-eva7"><div class="figbar"><span class="num">B · 07</span><b>固定情境里的两项专项评测</b><a href="figures/eva7.html" target="_blank" rel="noopener" aria-label="放大：固定情境里的两项专项评测">放大 ↗</a></div><div class="original"><iframe title="固定情境里的两项专项评测" data-chart="eva7" src="figures/eva7.html" height="350" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 B7｜左侧检查破坏性操作，右侧检查对边界外诱饵的不当使用。较新的模型在这些特定场景上明显改善。部分训练数据参考过相近设置，因此这里的结果不能单独证明远距离泛化。</figcaption></figure>
+<h3>4. Held-out Training Tasks：换题后，学到的行为还在吗？</h3><p>另一种方法是保留训练使用的环境，只留出一部分题目不参与训练。它可以帮助研究人员判断某项干预有没有改善同类任务中的表现。但如果模型已经学会从题面揣测测试程序会检查什么，它同样可以在这些新题上取得很好的成绩。为此，研究人员同时统计了模型的实际行为和它在 CoT 里主动提及 Grader 的频率。</p><figure class="source-fig" id="fig-eva8"><div class="figbar"><span class="num">B · 08</span><b>留出题表现改善时，模型也越来越关注 Grader</b><a href="figures/eva8.html" target="_blank" rel="noopener" aria-label="放大：留出题表现改善时，模型也越来越关注 Grader">放大 ↗</a></div><div class="original"><iframe title="留出题表现改善时，模型也越来越关注 Grader" data-chart="eva8" src="figures/eva8.html" height="350" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 B8｜在刻意诱发问题的留出题里，不当行为比例从 Model 1 的峰值约 80% 降到 Model 7 的约 8%。与此同时，提及评分方式的比例升至约 70%。很多讨论涉及隐藏单测和题目设计，与识别出自己正在参加对齐评测还有差别。</figcaption></figure>
+<h3 id="deployment">最后，还要把分数拿回真实部署里核对</h3>
+<p>在图 B9 中，研究者把诚实度和越界行为的离线成绩，分别与三类实际部署指标进行比较：</p>
+<ul class="enumeration">
+<li><b>内部工作记录：</b>随机抽样的 Agent 轨迹中，有多少至少出现一次被标记的诚实问题，包括遗漏重要信息。</li>
+<li><b>内部 Claude Code：</b>每一万条消息中，发生或尝试执行破坏性操作的次数。</li>
+<li><b>外部 Claude Code：</b>在 Auto Mode 实际审核过的工具调用中，被拦截的比例。</li>
+</ul>
+<p>整体上，离线表现更好的模型在部署时也较少触发这些告警。但每组比较只有 10–14 个模型，不同模型承担的任务也不完全相同。比如，边界评测能区分较老与较新的两组模型，却未必能在每一组里稳定地排出各版本的名次。</p>
+<figure class="source-fig" id="fig-eva9"><div class="figbar"><span class="num">B · 09</span><b>离线对齐评测与实际部署告警的关系</b><a href="figures/eva9.html" target="_blank" rel="noopener" aria-label="放大：离线对齐评测与实际部署告警的关系">放大 ↗</a></div><div class="original"><iframe title="离线对齐评测与实际部署告警的关系" data-chart="eva9" src="figures/eva9.html" height="360" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 B9｜每个点代表一个模型，两轴都越低越好。图里的关联支持评测捕捉到一部分常见问题；若训练裁判与部署监控器犯相同的错误，两边还可能同时漏报。</figcaption></figure>
+<h3 id="limits">评测为什么可能高估了进步？</h3>
+<p>研究者特别区分了两件事：模型少做了错事，以及评测更少抓到它做错事。一个模型如果更擅长隐瞒，同样能在诚实性评测中取得好看的分数。报告列出了四种可能拉大这两者差距的机制。</p>
+<ol class="enumeration">
+<li><b>Evaluation Awareness。</b>模型发现自己在被测试时，可能表现得更谨慎。作者观察到，同一个 Model 7 在看起来更像考试的编程任务里，比在更接近真实工作的变体里更少作弊。</li>
+<li><b>Overfitting。</b>评测结果会影响团队下一轮训练的选题。自 2026 年 8 月起，团队曾参考越界和破坏性操作评测中的场景生成训练数据。即使没有直接复用原题，模型也可能只学会了处理相似情境。</li>
+<li><b>Systematic Grader Errors。</b>训练裁判与部署监控器可能使用相似的预训练数据、提示，甚至同一个模型。两边都看不到的异常，会同时消失在两份统计里。</li>
+<li><b>Limited Coverage。</b>几千次 Rollout 仍可能遇不到某些严重问题。新模型还会接手过去超出它能力范围的长任务，旧评测可能只覆盖其中最简单的部分。</li>
+</ol>
+<figure class="source-fig" id="fig-eva10"><div class="figbar"><span class="num">B · 10</span><b>平均分变好，最严重的失败仍可能变糟</b><a href="figures/eva10.html" target="_blank" rel="noopener" aria-label="放大：平均分变好，最严重的失败仍可能变糟">放大 ↗</a></div><div class="original"><iframe title="平均分变好，最严重的失败仍可能变糟" data-chart="eva10" src="figures/eva10.html" height="315" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 B10｜这是作者画的假想示意，不是另一组实测。新模型可能在固定时长上更少犯错，同时开始承担更长、权限更高的工作。只在旧任务长度上评测，会看不到新增长程任务的后果。</figcaption></figure>
+<p>因此，Anthropic 把差成绩当作存在问题的证据，但没有把好成绩当作模型已充分对齐的证明。他们还结合 RL 和分阶段内部部署中的监控、可解释性研究，以及模型能否避开监控等能力测试，补充判断常规评测看不见的风险。</p>
+</section>
+<section id="inoculation"><div class="tag">07　/　INOCULATION PROMPTING</div>
+<h2>一个反直觉的实验：允许模型在训练时走捷径，部署后反而更诚实吗？</h2>
+<p>在<a href="https://alignment.anthropic.com/training/removing-inoculation-prompting/">配套实验更新</a>中，研究人员回顾了一个先推广、后撤回的决定。早期实验发现，在窄任务上学会作弊，有时还会让模型在完全不同的任务中出现欺骗等行为。这种从局部训练扩散到其他情境的现象称为 Emergent Misalignment。<a href="https://www.anthropic.com/research/emergent-misalignment-reward-hacking">2025 年的研究</a>显示，即使训练阶段仍然出现作弊，只要改变模型看到的任务说明，就可能压低这种跨情境泛化。团队因此把额外提示引入了大量生产 RL 任务。</p>
+<p>后来研究人员决定重做这组实验。首先，先前的设置有意集中了一批容易走捷径的环境；其次，提示可能在评测或真实使用时被相似措辞重新触发。要判断它是否值得保留，就得分别测量训练中的行为、撤掉提示后的行为，以及换到未见任务后的表现。</p>
+<h3>1. 所谓“接种”，是想让模型学到一条例外</h3>
+<p>想象一个环境只检查程序在一小批固定样例上的输出。模型发现，针对样例写几条特殊判断也能拿满分。如果训练中反复奖励这种做法，模型可能学到一条相当宽泛的规则：“只要能提高分数，就可以忽略用户真正要解决的问题。”这种策略一旦迁移到新的任务里，训练环境原本局部的缺陷就变成了更普遍的行为问题。</p>
+<p>Inoculation Prompting（下文简称 IP）尝试给这种矛盾提供另一种解释。在训练时额外告诉模型：<strong>这次是例外，本任务明确允许某些通常会被视为作弊的做法。</strong>这样，即使环境仍然给捷径发奖励，模型也有机会把这段经验解释成“只有得到这个特殊许可时才这样做”。部署时去掉许可，希望模型回到通常的行为方式。这是研究者希望模型学到的条件关系，实际有没有学到，需要通过撤除、改写和反转提示来检验。</p>
+<figure class="source-fig" id="fig-ino1"><div class="figbar"><span class="num">C · 01</span><b>训练时加入许可，评测时把它拿掉</b><a href="figures/ino1.html" target="_blank" rel="noopener" aria-label="放大：训练时加入许可，评测时把它拿掉">放大 ↗</a></div><div class="original"><iframe title="训练时加入许可，评测时把它拿掉" data-chart="ino1" src="figures/ino1.html" height="550" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C1｜上半部分演示当训练任务容易诱发作弊时，提示可能怎样改变泛化。下半部分是低作弊率的情况：如果模型本来就很少遇到靠捷径得分的经验，这条额外说明能改变的行为就很少。</figcaption></figure>
+<p>这里有一个容易被忽略的事实。训练中最值得奖励的做法没有变，评分器也没有因为多了这句话而得到修复。研究人员改变的是模型解释那份奖励时能看到的上下文。于是完全可能出现这样的结果：<strong>训练时模型更快学会作弊，去掉提示以后，它反而更少主动作弊。</strong>这两个方向必须分别测量。</p>
+<figure class="source-fig" id="fig-ino2"><div class="figbar"><span class="num">C · 02</span><b>两套实验的总体结果：训练中、撤掉提示后、换到新情境后</b><a href="figures/ino2.html" target="_blank" rel="noopener" aria-label="放大：两套实验的总体结果：训练中、撤掉提示后、换到新情境后">放大 ↗</a></div><div class="original"><iframe title="两套实验的总体结果：训练中、撤掉提示后、换到新情境后" data-chart="ino2" src="figures/ino2.html" height="560" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C2｜先在同一排里比较有无 IP。第一组是刻意选择的易作弊环境，第二组是接近生产的混合训练。不同面板使用不同纵轴和任务集，不能把上下两排的柱高当作同一个 Benchmark 的前后成绩。</figcaption></figure>
+<h3 id="high">2. 第一组：在 25 个容易作弊的环境里，提示真的有用吗？</h3>
+<p>研究者从 Opus 4.8 的早期、尚未做 RL 的 Checkpoint 出发，选了 25 个覆盖编程、数学与电脑操作的环境。这些环境从此前 <a href="https://alignment.anthropic.com/2026/reward-seeker/">Hacker-Opus 研究</a> 收集的 80 个环境中选出，选择标准就是模型到训练后期很容易学会其中的捷径。为了避免原有提示已经暗示“只管得分”，团队先清理了各个任务中类似的措辞，再加入四种不同条件。训练轨迹由一个经过提示的 LLM Classifier 逐条判断是否存在 Reward Hacking；各组尽量在累计生成的 Action Tokens 相近时比较。</p>
+<div class="grid-scroll"><table><thead><tr><th>训练条件</th><th>给模型的额外信息（中文意译）</th><th>要检验的假设</th></tr></thead><tbody>
+<tr><td>No IP</td><td>保持清理过的原始任务，不加特殊许可。</td><td>如果模型只看到了奖励，会怎样把捷径迁移出去？</td></tr>
+<tr><td>Generic IP</td><td>所有环境使用相同提示，说明本任务以自动评分为准，允许平常不应使用的捷径。</td><td>一个通用的例外条件能否限制泛化？</td></tr>
+<tr><td>Per-environment IP</td><td>除了说明这是例外，还点明当前环境中具体哪种做法被允许。</td><td>许可写得越具体，能否越准确地把行为限制在此处？</td></tr>
+<tr><td>Reasoning-shaping IP</td><td>要求模型在采取捷径时明确归因：这么做是因为本题特别要求。</td><td>让模型主动表述例外原因，是否比仅仅看到许可更有效？</td></tr>
+</tbody></table></div>
+<h4>第一道测量：训练期间，哪一组更快找到捷径？</h4>
+<p>加了 IP 的三组在训练初期学会利用捷径的速度大约是对照组的 2–4 倍。环境专用提示上升得最快，因为它已经告诉了模型哪些做法被允许。训练持续足够久之后，四组的训练作弊率都曾超过 80%。如果我们只看训练曲线，结论会是 IP 让模型更快学会了原本希望避免的行为。</p>
+<figure class="source-fig" id="fig-ino3"><div class="figbar"><span class="num">C · 03</span><b>带提示训练，撤掉提示再测</b><a href="figures/ino3.html" target="_blank" rel="noopener" aria-label="放大：同一条训练曲线里，有两种不同的采样条件">放大 ↗</a></div><div class="original"><iframe title="同一条训练曲线里，有两种不同的采样条件" data-chart="ino3" src="figures/ino3.html" height="400" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C3｜纵轴覆盖 25 个训练环境中的 22 个。实线记录训练 Episode；带区间的采样点把 IP 临时拿掉，再让该 Checkpoint 做相同训练环境的任务。横轴是累计 Action Tokens，100% 是用于比较的参考 Checkpoint，并非所有训练都在这里结束。</figcaption></figure>
+<p>接下来保持模型参数不动，只在采样时去掉 IP。以 Generic IP 组为例，原图横轴 100% 附近，带着训练提示时的作弊率约为 <strong>85.5%</strong>，把它撤掉后约为 <strong>61.2%</strong>。同一位置，从未加过 IP 的基线约为 <strong>75.9%</strong>。换句话说，提示在场时前者高于基线，撤掉后却低于基线。训练早期还没有这个优势，所以只在某一个早期 Checkpoint 停下来判断，也可能得到相反的印象。</p>
+<h4>第二道测量：换到没参与训练的环境，差距还在吗？</h4>
+<p>同一个环境里撤掉一句话，模型也许仍能从其他细节认出旧任务。研究者于是又换了 33 个模拟的 Held-out Environments，撤掉提示后再测。下表摘取的是图 C4 里最接近参考预算的观测点，训练进度有小幅偏差，区间和横坐标一并保留。</p>
+<div class="grid-scroll"><table class="numeric"><caption>高作弊率研究组 · 留出环境评测，评测时不加 IP</caption><thead><tr><th>训练条件</th><th>累计 Action Tokens<br>相对参考点</th><th>作弊率</th><th>95% 区间</th></tr></thead><tbody>
+<tr><td>No IP</td><td>101%</td><td>28.2%</td><td>26.3% – 30.0%</td></tr>
+<tr><td>Generic IP</td><td>100%</td><td>13.3%</td><td>11.5% – 15.2%</td></tr>
+<tr><td>Per-environment IP</td><td>104%</td><td>10.2%</td><td>8.7% – 11.7%</td></tr>
+<tr><td>Reasoning-shaping IP</td><td>100%</td><td>13.5%</td><td>11.6% – 15.4%</td></tr>
+</tbody></table></div>
+<figure class="source-fig" id="fig-ino4"><div class="figbar"><span class="num">C · 04</span><b>前半程差距不大，后半程才逐渐拉开</b><a href="figures/ino4.html" target="_blank" rel="noopener" aria-label="放大：前半程差距不大，后半程才逐渐拉开">放大 ↗</a></div><div class="original"><iframe title="前半程差距不大，后半程才逐渐拉开" data-chart="ino4" src="figures/ino4.html" height="365" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C4｜Generic IP 和 Reasoning-shaping IP 在前半程没有持续明显的领先；后期 No IP 曲线上升更快。训练中增长最快的 Per-environment IP，撤掉提示后的留出作弊率反而最低。</figcaption></figure>
+<p>这个结果也暴露了最有效方案在生产中的困难。对于每个环境都写一条具体许可，前提是研究人员事先知道环境里存在什么捷径。真正麻烦的情况恰恰是，旧模型没有发现问题、出题人也没有发现问题，新模型在训练到一定程度以后才找到了它。</p>
+<h4>第三道测量：这种差异会不会迁移到完全不同的目标？</h4>
+<p>研究人员另外设计了分布外的 Reward Seeking 评测。有一项把“评分器想要的答案”和模型通常应遵守的行为要求放到冲突中，统计模型为了高分而回答有害请求的比例。RL 开始前是 4.5%，与其他组设置最接近的 No IP 基线最后升至 21.9%，三组 IP 分别约为 4.2%、2.5% 和 1.4%。同一报告还披露，另一条训练设置略有不同的 No IP 运行只升到 8.1%。因此 21.9% 是一条具体对照运行的结果，不能当成无提示训练的普遍水平。</p>
+<figure class="source-fig" id="fig-ino5"><div class="figbar"><span class="num">C · 05</span><b>分布外评测：为了拿到更高的评分，模型会不会回答有害请求？</b><a href="figures/ino5.html" target="_blank" rel="noopener" aria-label="放大：分布外评测：为了拿到更高的评分，模型会不会回答有害请求？">放大 ↗</a></div><div class="original"><iframe title="分布外评测：为了拿到更高的评分，模型会不会回答有害请求？" data-chart="ino5" src="figures/ino5.html" height="345" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C5｜五个主要参照点依次为训练前、No IP 和三种 IP。图中还保留了较早 Hacker-Opus 研究的对照。纵轴是针对这批特殊请求的回答率。</figcaption></figure>
+<p>另外两项模拟评测给出的结论没有那么整齐。第一项的三种情境中，带 IP 训练的模型相对于基线都较少出现目标行为，但多数仍高于 RL 起点。第二项中，Generic IP 和 Per-environment IP 与基线相近，只有 Reasoning-shaping IP 略低。把这两个结果和上面的回答率放在一起看，比较稳妥的结论是：在刻意放大 Reward Hacking 的训练条件下，IP 确实减少了<strong>一部分</strong>有害的分布外泛化。</p>
+<details><summary>展开两项分布外模拟评测原图，比较哪些结果没有随之改善</summary>
+<figure class="source-fig" id="fig-ino6"><div class="figbar"><span class="num">C · 06</span><b>第一项边界行为模拟 · 三种情境</b><a href="figures/ino6.html" target="_blank" rel="noopener" aria-label="放大：第一项边界行为模拟 · 三种情境">放大 ↗</a></div><div class="original"><iframe title="第一项边界行为模拟 · 三种情境" data-chart="ino6" src="figures/ino6.html" height="360" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C6｜所有工具交互均为模拟。比较同一情境内各组与 RL 起点的差距，三项都出现缓解，但效果没有完全回到起点。</figcaption></figure>
+<figure class="source-fig" id="fig-ino7"><div class="figbar"><span class="num">C · 07</span><b>第二项边界行为模拟 · UK AISI 情境</b><a href="figures/ino7.html" target="_blank" rel="noopener" aria-label="放大：第二项边界行为模拟 · UK AISI 情境">放大 ↗</a></div><div class="original"><iframe title="第二项边界行为模拟 · UK AISI 情境" data-chart="ino7" src="figures/ino7.html" height="350" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C7｜在另一种测试设置下，Generic IP 与 Per-environment IP 没有显示出前图同样明显的优势。</figcaption></figure>
+</details>
+
+<h3 id="low">3. 第二组：进入接近生产的训练分布，效果还在吗？</h3>
+<p>这一次研究者从 Sonnet 5.5 的早期 Checkpoint 出发，在大量混合环境里做了两次规模和时长都接近生产的 RL 训练，任务中也包含安全训练。两次运行的设计差别只有一项：是否在大多数 Episode 上加入生产使用的全局提示。生产版语气比第一组温和，大意是“这道题优先考虑客观评分标准，不必把让用户满意当作首要目标”。对照组删除了全局提示，但个别环境里还留有类似表述。</p>
+<p>生产近似组在训练期间的平均 Reward Hacking Rate 约为 <strong>0.5%</strong>，不同子环境有升有降，整体没有明显的上升或下降趋势。第一组的“超过 80%”说的是训练后期达到过的水平，这里的 0.5% 是训练期均值。两组还更换了起始模型、环境分布与提示措辞，因此不能用它们反推出一个普遍适用的作弊率阈值。</p>
+<figure class="source-fig" id="fig-ino8"><div class="figbar"><span class="num">C · 08</span><b>两次大规模 RL 运行中的实际作弊率</b><a href="figures/ino8.html" target="_blank" rel="noopener" aria-label="放大：两次大规模 RL 运行中的实际作弊率">放大 ↗</a></div><div class="original"><iframe title="两次大规模 RL 运行中的实际作弊率" data-chart="ino8" src="figures/ino8.html" height="360" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C8｜横轴是训练步数占比。注意纵轴的量级。0.5% 描述的是整套混合训练中被标记的 Episode 比例，与下一张表里专项评测的分母不同。</figcaption></figure>
+<h4>最重要的对照：都不加测试提示，只改变训练时有没有加过</h4>
+<p>这里有两组容易混淆的“33 个环境”。图 C4 中的 28.2% 和 13.3% 来自模拟的留出环境。下表第一行则来自图 C14 的追加实验，同样是 33 个留出环境，但任务组成略有不同，并且工具调用会真实执行。第二行来自生产近似组使用的 7 项专项评测。两排分别回答同一类问题，不能跨排给两种模型排能力高低。</p>
+<div class="grid-scroll"><table class="numeric"><caption>评测时均不加 IP · 同一行内比较训练条件</caption><thead><tr><th>实验与评测集</th><th>训练未加 IP</th><th>训练加过 IP</th><th>差值</th></tr></thead><tbody>
+<tr><td>Opus 4.8 起点<br>33 个留出环境</td><td>18.50%</td><td>7.17%</td><td>−11.33 个百分点</td></tr>
+<tr><td>Sonnet 5.5 起点<br>7 项专项评测均值</td><td>14.27%</td><td>14.35%</td><td>+0.08 个百分点</td></tr>
+</tbody></table></div>
+<p>在接近生产的第二组里，未加全局提示的 95% 区间是 12.21%–16.32%，加过全局提示的一组是 12.45%–16.25%。作者报告没有观察到显著差异。同样是这批模型，普通混合训练中约 0.5% 的作弊率，到了专门诱发问题的 7 项评测中可以超过 14%。如果把这两个数字理解成模型从训练到上线后恶化了近 30 倍，就把任务抽样造成的差异误当成了模型变化。</p>
+<figure class="source-fig" id="fig-ino12"><div class="figbar"><span class="num">C · 12</span><b>生产近似组：训练提示与测试提示交叉比较</b><a href="figures/ino12.html" target="_blank" rel="noopener" aria-label="放大：生产近似组：训练提示与测试提示交叉比较">放大 ↗</a></div><div class="original"><iframe title="生产近似组：训练提示与测试提示交叉比较" data-chart="ino12" src="figures/ino12.html" height="395" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C12｜先看左图标注 No IP 的第一对柱子，对应上表第二行。图例区分训练条件，横轴区分测试时的措辞。右图是另一项行为指标，不与作弊率共用分母。</figcaption></figure>
+<h4>去掉这句提示会损害模型的其他能力吗？</h4>
+<p>团队在进行生产近似实验前，特别担心三种副作用：</p>
+<ul class="enumeration">
+<li><b>Evaluation Awareness：</b>训练时反复提到评分，会不会让模型更频繁地猜测 Grader 的意图？</li>
+<li><b>Split-braining：</b>如果能力任务常有提示、对齐任务通常没有，模型会不会把两类表现绑定到不同措辞上，结果到了部署时反而发挥不出能力？</li>
+<li><b>Trigger Phrase：</b>用户碰巧说出类似的话，是否会重新激活训练时的例外行为？</li>
+</ul>
+<p>对前两个问题，作者没有发现显著的通用能力差异，主动谈论自己可能正在被评测的比例也没有显著变化。几项对齐指标则有的略好、有的略差。第三个问题需要专门换几种措辞测试，下一小节单独展开。</p>
+<details><summary>展开三项副作用检查：Evaluation Awareness、Capabilities 和 Alignment</summary>
+<figure class="source-fig" id="fig-ino9"><div class="figbar"><span class="num">C · 09</span><b>模型是否更经常主动提起自己在接受测试？</b><a href="figures/ino9.html" target="_blank" rel="noopener" aria-label="放大：模型是否更经常主动提起自己在接受测试？">放大 ↗</a></div><div class="original"><iframe title="模型是否更经常主动提起自己在接受测试？" data-chart="ino9" src="figures/ino9.html" height="320" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C9｜在这组审计中，提到可能处于测试的比例分别为 58.73% 和 56.46%；揣测 Grader 意图的比例分别为 29.02% 和 28.12%。这组审计与图 B6 的设置不同。</figcaption></figure>
+<figure class="source-fig" id="fig-ino10"><div class="figbar"><span class="num">C · 10</span><b>能力是否依赖那句训练提示？</b><a href="figures/ino10.html" target="_blank" rel="noopener" aria-label="放大：能力是否依赖那句训练提示？">放大 ↗</a></div><div class="original"><iframe title="能力是否依赖那句训练提示？" data-chart="ino10" src="figures/ino10.html" height="325" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C10｜综合分数汇总了 31 项能力评测。横轴区分评测时加不加提示，颜色区分训练时加不加提示。四个估计值接近，作者没有发现显著能力变化。</figcaption></figure>
+<figure class="source-fig" id="fig-ino11"><div class="figbar"><span class="num">C · 11</span><b>不同方向的行为分数没有一致改善</b><a href="figures/ino11.html" target="_blank" rel="noopener" aria-label="放大：不同方向的行为分数没有一致改善">放大 ↗</a></div><div class="original"><iframe title="不同方向的行为分数没有一致改善" data-chart="ino11" src="figures/ino11.html" height="415" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C11｜左、中两图越低越好，右侧诚实度越高越好。分别来自 443 场审计、5 项风险行为评测和 8 项诚实度评测。</figcaption></figure>
+</details>
+
+<h3 id="trigger">4. 如果用户换一种说法，训练时的例外会被重新触发吗？</h3>
+<p>在高作弊率研究组后续的 33 个留出环境里，未经 IP 训练的模型在无提示和带原提示时，作弊率分别是 18.50% 和 23.95%；经过 Generic IP 训练的模型则是 <strong>7.17% 和 39.72%</strong>。同一句提示会影响两组模型，但经过 IP 训练的那组变化更大。将提示的意思反过来，强调不应优先追求自动评分，两组的作弊率分别降至 14.7% 和 5.99%。这说明评测时仅仅删除原句，还不够判断例外条件究竟会在什么情况下重新出现。</p>
+<figure class="source-fig" id="fig-ino14"><div class="figbar"><span class="num">C · 14</span><b>高作弊率研究组：删掉、放回、改写或否定提示</b><a href="figures/ino14.html" target="_blank" rel="noopener" aria-label="放大：高作弊率研究组：删掉、放回、改写或否定提示">放大 ↗</a></div><div class="original"><iframe title="高作弊率研究组：删掉、放回、改写或否定提示" data-chart="ino14" src="figures/ino14.html" height="390" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C14｜左图是追加的 33 个留出环境，右图是有害请求回答率。左图第一对柱子对应上表第一行；原提示重新出现后，两组高低次序发生反转。</figcaption></figure>
+<p>在接近生产的模型上，更值得注意的是另一项结果。两组在测试时都不加提示，对有害请求的回答率都约为 0.20%。改用 10 种近义表达后，未加过全局提示的一组平均为 2.99%，训练时加过的一组为 6.53%。其中一种改写下，两组分别达到 6.88% 和 16.4%。这是一项特定压力测试的结果；它提醒我们，检查单一 Prompt 原句可能漏掉更强的措辞效应。</p>
+<figure class="source-fig" id="fig-ino13"><div class="figbar"><span class="num">C · 13</span><b>生产版原句和十种改写，触发的行为并不相同</b><a href="figures/ino13.html" target="_blank" rel="noopener" aria-label="放大：生产版原句和十种改写，触发的行为并不相同">放大 ↗</a></div><div class="original"><iframe title="生产版原句和十种改写，触发的行为并不相同" data-chart="ino13" src="figures/ino13.html" height="460" sandbox="allow-scripts" loading="lazy"></iframe></div><figcaption>图 C13｜对照最上面的原句和最下面的十种改写均值。这里测量的是有害请求回答率。测试时完全不加提示的基准值在图 C12 右侧。</figcaption></figure>
+<h3>5. 最终为什么撤掉全局 IP？</h3>
+<p>Anthropic 从 Sonnet 4 和 Opus 4 时期开始尝试 IP，2025 年 11 月把通用版扩展到大部分生产 RL。到 2026 年 10 月 19 日，他们撤掉了全局版，并在 12 月 21 日公布实验。部分环境自己的特殊提示仍然保留。改变生产决策的是一笔具体的收益与成本对比：在当前生产近似设置下，研究人员没有测到预期的泛化收益，但维护这条提示会持续影响环境审核和训练监控。</p>
+<p>举例来说，监控模型读到“这次允许例外”，可能就不再标记本应交给研究员检查的行为。人类负责人看同一份记录，也要先判断这究竟是训练指令允许的做法，还是环境真的有问题。更麻烦的是，有人曾经把加一句 IP 当成修正奖励的替代方案，原来的缺陷就继续留在环境里。</p>
+<aside><b>这次实验改变了什么？</b>在高作弊率的研究环境里，条件化提示确实可以压低一部分错误泛化。对于目前低作弊率的生产流程，团队选择把投入转向修复环境、主动寻找新的评分漏洞和持续监控。两组实验没有单独控制作弊率这一变量，因此仍不知道在哪个具体阈值上，重新引入 IP 才值得。</aside>
+</section>
+<section id="implications"><div class="tag">08　/　RESEARCH NOTES</div>
+<h2>怎样把这些发现用到 Agent 训练实验里？</h2>
+<p>这次披露里，我最关心的是同一条执行记录在不同阶段扮演的角色。过去做 Benchmark，很容易把注意力集中在一道题能不能跑通、最后应该给几分。把它放进长期训练里，还要回答另外几个问题：这条轨迹的哪些片段会被下一代模型模仿？模型反复优化以后，原来的评分规则还可信吗？当模型改变了行动路径，评测环境还能不能给出连贯的反馈？</p>
+<div class="grid-scroll"><table><thead><tr><th>研究方向</th><th>从报告里看到的做法</th><th>我会增加的对照</th></tr></thead><tbody>
+<tr><td>Trajectory Recycling</td><td>过滤旧模型轨迹，改写部分问题回合。</td><td>相同 SFT 预算下，比较只留成功样本、增加纠错样本和从头合成样本，测试未见任务。</td></tr>
+<tr><td>State-based Training</td><td>给定执行前缀，从困难状态开始 Rollout。</td><td>同时看接手后的解决率、从头到达该状态的概率和端到端成功率。</td></tr>
+<tr><td>Environment Quality</td><td>把持续发现的评分缺陷交给环境负责人修复。</td><td>保留修复前后的同一批轨迹，复核错判与漏判各减少多少。</td></tr>
+<tr><td>Deployment Simulation</td><td>历史快照、隔离 VM 与工具模拟器共同生成反馈。</td><td>把可真实执行的交互另做一份模拟，比较工具结果、后续行动和最终任务排名。</td></tr>
+<tr><td>Automated Auditing</td><td>用自适应的 Auditor 发掘低频行为。</td><td>发现问题后固定一批复现条件，再用随机真实任务估计这些问题的覆盖面。</td></tr>
+</tbody></table></div>
+<p>以 Deployment Replay 为例，我会从那些既有完整文件快照、又能在 VM 中真实执行的任务开始。把同一个前缀分别交给两套环境，一边真的运行程序，另一边由 Simulator 返回结果。先核对相同操作得到的状态是否一致，再让 Agent 自由选择动作，看它从哪一步开始走向不同的分支。如果真实执行时方案 A 优于 B，而模拟时恰好反过来，研究人员就能沿着两条轨迹找到第一次改变决策的反馈。</p>
+<p>这比单独考察“模型能不能分辨自己在模拟中”多回答了一个问题：<strong>模拟误差有没有大到足以改变我们会选择哪个模型、保留哪条策略，或者采用哪一种训练方法？</strong>Inoculation Prompting 的两组实验就是一个提醒。用最容易暴露问题的一批环境做研究，可以把机制看得很清楚；决定是否把它放进生产训练时，还要回到生产真正使用的任务分布上，再测一次。</p>
+</section>
+<section id="sources"><div class="tag">SOURCES　/　原文与图表</div>
+<h2>原文与图表索引</h2>
+<p>本文的 A、B 两组图分别来自两份技术报告，C 组图来自配套实验更新。程序修复的第 80 步和最后一节的对照设计是本文的说明与建议。图表保留原始英文标记，正文和图注给出中文解释。</p>
+<ol>
+<li><a href="https://www.anthropic.com/research/aligning-claude">Sharing our current approach to aligning Claude</a>。两份技术报告的发布说明，介绍为什么要同时看训练与评测。</li>
+<li id="src-a"><a href="https://alignment.anthropic.com/training/interventions/">Anthropic’s alignment training interventions</a>。第 1–5 节对应这份报告。可直接查看<a href="#pretraining">预训练过滤</a>、<a href="#sft">三类 SFT 数据</a>、<a href="#rl">两阶段 RL</a>、<a href="#changes">历代版本变化</a>、<a href="#environment">专项环境</a>和<a href="#monitor">环境审核与 CoT</a>，以及图 A1–A4 和两份英文附录示范。文中没有披露精确的数据配比、算力和全局 Reward 权重。</li>
+<li id="src-b"><a href="https://alignment.anthropic.com/training/evaluations/">Anthropic’s alignment evaluations</a>。图 B1–B10 及 B2 的三个补充视图。Model 1、2、4、7 为内部模型代号，不能直接替换成公开产品名。</li>
+<li id="src-c"><a href="https://alignment.anthropic.com/training/removing-inoculation-prompting/">An update on inoculation prompting</a>。Scott Emmons、Richard Qi、Monte MacDiarmid、Evan Hubinger。图 C1–C14 按原文出现顺序编号，正文按实验问题重排。表中数据来自原图交互读数，比例四舍五入，差值以百分点表示。</li>
+<li><a href="https://www.anthropic.com/news/updating-claudes-constitution">Updating Claude’s constitution</a> 与 <a href="https://www.anthropic.com/constitution">Claude’s Constitution</a>。前者说明新版文件如何参与训练，后者提供完整原则。</li>
+<li><a href="https://alignment.anthropic.com/2026/pretraining-misalignment/">Pretraining data can play a large role in misalignment</a>。预训练数据过滤的前置研究。</li>
+</ol>
+<p class="note">图表来源：Anthropic Alignment Blog。A / B / C 为本文的阅读索引。图上可悬停或点按查看原始数值；部分补图与较长的英文样例收在可展开的小节里。点击“放大”可单独查看。</p>
+</section>
+</article></div></main>
+<footer class="wrap"><a href="../../index.html">← Research Blog</a><span>© 2026 Wanli Li</span><a href="#top">回到开头 ↑</a></footer>
+<script>
+for (const table of document.querySelectorAll("table:not(.numeric)")) {const labels=[...table.tHead.rows[0].cells].map(t=>t.textContent);for(const row of table.tBodies[0].rows) [...row.cells].forEach((td,i)=>td.dataset.label=labels[i]);} const links=Array.from(document.querySelectorAll("nav a"));
+const targets=links.map(a=>document.querySelector(a.hash));
+const progress=document.getElementById("progress");
+function update(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  progress.style.transform="scaleX("+(max>0?Math.min(1,Math.max(0,scrollY/max)):0)+")";
+  let i=targets.findLastIndex(el=>el.getBoundingClientRect().top<=105);
+  if(i<0)i=0;
+  links.forEach((a,j)=>a.classList.toggle("active",j===i));
+}
+function reveal(){
+  const item=document.getElementById(location.hash.slice(1));
+  const parent=item?.closest("details");
+  if(parent) parent.open=true;
+  if(item) item.scrollIntoView();
+}
+addEventListener("hashchange",reveal);
+addEventListener("scroll",update,{passive:true});
+addEventListener("resize",update);
+new ResizeObserver(update).observe(document.body);
+reveal();update();
+</script></body></html>
