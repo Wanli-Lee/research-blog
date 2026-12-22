@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Artificial Analysis：11 个 Index 分别怎么算？ · Wanli Li</title>
-<meta name="description" content="逐项对照 Artificial Analysis 的综合、编程、决策、安全、网络安全和六个行业指数，查阅组成、题目子集与权重。">
+<title>Artificial Analysis：11 项评测指数的构成与权重 · Wanli Li</title>
+<meta name="description" content="Artificial Analysis 的五项主要指数与六项行业指数。按指数列出评测名称、题目范围、计分方式和权重，比较金融、运营、法律、医疗、工程与经济学的选题差异。">
 <link rel="canonical" href="https://wanli-lee.github.io/research-blog/posts/artificial-analysis/">
 <style>
 :root{--ink:#172f32;--muted:#48635e;--green:#00695c;--rust:#a74420;--line:#ccd9d2;--paper:#f9f8f3;--serif:"Songti SC",STSong,Georgia,serif}
@@ -18,11 +18,11 @@ h1,h2{font:600 clamp(26px,3vw,36px)/1.35 var(--serif);letter-spacing:-.025em;mar
 </style></head><body id="top">
 <header><div><a href="../../index.html">← Research Blog</a><span>Wanli Li</span></div></header>
 <main><div class="hero"><div><div class="tag">AGENT EVALUATION　/　2026.12.22</div>
-<h1><i>Artificial Analysis</i>11 个 Index 分别怎么算？</h1>
-<p>我在 AA 的法律榜上找 Harvey LAB，在金融榜上找 ATLAS-Finance，两个都没找到。AA 明明跑了这两套专业评测，为什么它们没出现在对应的行业指数里？</p>
-<p>拆开公式看，金融和法律用的竟然是同五套 Benchmark。区别在于抽哪些题、取哪个指标，以及每项占多少分。</p>
-<small>文 / Wanli Li　·　<a href="#compare">直接看六个行业的权重对照 ↓</a></small></div>
-<img src="../../assets/aa-index.svg" width="580" height="378" alt="同一套 AA-Omniscience，在金融指数中占 40%，在法律指数中占 45%，取用的题目也不同。"></div>
+<h1><i>Artificial Analysis</i>11 项评测指数的构成与权重</h1>
+<p>Artificial Analysis（AA）独立评测 AI 模型和 Agent，分别公布单项成绩和加权指数。这里整理了五项主要指数，以及金融、运营、法律、医疗、工程和经济学六个行业的评分方法。</p>
+<p>以金融和法律为例，两项指数采用相同的五套评测。AA-Omniscience 在金融指数中占 40%，取商业类题目；在法律指数中占 45%，取法律类题目。</p>
+<small>文 / Wanli Li　·　<a href="#compare">六个行业的权重对照 ↓</a></small></div>
+<img src="../../assets/aa-index.svg" width="580" height="378" alt="金融和法律指数采用相同的五套评测，各项权重不同。"></div>
 <div class="layout"><nav aria-label="文章目录"><span class="tag">五个主要指数</span><a href="#intelligence">01　综合智能</a>
 <a href="#coding">02　编程 Agent</a>
 <a href="#decision">03　决策</a>
@@ -35,12 +35,8 @@ h1,h2{font:600 clamp(26px,3vw,36px)/1.35 var(--serif);letter-spacing:-.025em;mar
 <a href="#engineering">10　工程</a>
 <a href="#economics">11　经济学</a><a href="#sources">数据来源</a></nav>
 <article>
-<section><div class="tag">读榜方法</div><h2>先分清榜单上的三层数字</h2>
-<p>拿法律举例。<b>Benchmark</b> 是一套具体评测，例如 AA-Omniscience。AA 从中取出法律题，分别算出知识准确率和非幻觉率，得到两项<b>能力分</b>。这两项各占 30% 和 15%，再加上其他能力，才得到 <b>Legal Index</b>。</p>
-<aside>所以，法律指数里有 <b>5 套评测、6 项能力分</b>。假设法律知识准确率提高 10 个百分点，其他分项不变，法律指数提高 3 分。若提升来自 Harvey LAB-AA，单看这套公式，法律指数不会变。</aside>
-<p class="note">本文选取 AA 首页的五个主要指数和六个行业能力指数。权重均相对于所属指数的总分。AA 另有多语言、开放程度等指标，不在这次比较范围内。</p></section>
 <section id="intelligence"><div class="tag">01　/　Intelligence Index v5.1</div><h2>综合智能 · 9 套评测</h2>
-<div class="recipe"><div class="recipeHead"><b>组成与占比</b><span>4 类各占 25%</span></div>
+<div class="recipe"><div class="recipeHead"><b>评测构成</b><span>4 类各占 25%</span></div>
 <div class="stack" aria-hidden="true"><i style="flex:15;background:#155e53"></i><i style="flex:5;background:#3f5d82"></i><i style="flex:5;background:#9f482c"></i><i style="flex:15;background:#695783"></i><i style="flex:10;background:#47726c"></i><i style="flex:15;background:#765c37"></i><i style="flex:10;background:#586578"></i><i style="flex:15;background:#43632c"></i><i style="flex:10;background:#815471"></i></div>
 <ul><li style="--tone:#155e53"><span>AA-Briefcase v1.1<small>知识工作 · 占该类 60%</small></span><strong>15%</strong></li>
 <li style="--tone:#3f5d82"><span>AutomationBench-AA v1.5<small>知识工作 · 占该类 20%</small></span><strong>5%</strong></li>
@@ -51,38 +47,38 @@ h1,h2{font:600 clamp(26px,3vw,36px)/1.35 var(--serif);letter-spacing:-.025em;mar
 <li style="--tone:#586578"><span>FrontierPhysics<small>科学 · 占该类 40%</small></span><strong>10%</strong></li>
 <li style="--tone:#43632c"><span>AA-Omniscience v1.1<small>通用 · 占该类 60%</small></span><strong>15%</strong></li>
 <li style="--tone:#815471"><span>HLE-Diamond<small>通用 · 占该类 40%</small></span><strong>10%</strong></li></ul>
-<small>右列是占整个 Intelligence Index 的比例。比如知识工作占 25%，其中 Briefcase 占 60%，折合总分 15%。</small></div>
-<p>四类能力各占 25%。知识工作、编码和科学都包含需要实际操作工具的任务。题量不决定权重：3,000 道知识题和 91 项文件交付任务各占 15%。</p>
-<table><thead><tr><th>Benchmark</th><th>占总分</th><th>计入的成绩</th></tr></thead><tbody>
-<tr><td>AA-Briefcase v1.1<small>知识工作</small></td><td>15%</td><td>4 个项目，91 项任务。综合任务要求、分析质量与呈现质量，Elo 经归一化后计入。</td></tr>
-<tr><td>AutomationBench-AA v1.5<small>知识工作</small></td><td>5%</td><td>100 项跨应用工作。按目标完成情况给分，触犯约束整题归零。</td></tr>
+<small>右列为总分权重。以 AA-Briefcase 为例：知识工作占 25%，其中 60% 来自这项评测，折合总分的 15%。</small></div>
+<p>AA 先给知识工作、编程、科学和通用能力各分配 25% 的权重，再确定每类中各项评测的比重。AA-Briefcase 只有 91 项任务，AA-Omniscience 有 3,000 道题，两者对总分的影响一样大。</p>
+<table><thead><tr><th>Benchmark</th><th>占总分</th><th>评测内容</th></tr></thead><tbody>
+<tr><td>AA-Briefcase v1.1<small>知识工作</small></td><td>15%</td><td>4 个项目，91 项任务。分别评估任务完成度、分析质量和呈现质量。</td></tr>
+<tr><td>AutomationBench-AA v1.5<small>知识工作</small></td><td>5%</td><td>100 项跨应用工作。按目标完成情况给分，违反操作限制则整题记零分。</td></tr>
 <tr><td>GDP.pdf v1.1<small>知识工作</small></td><td>5%</td><td>10 个领域、100 道长文档题。依据 PDF 作答，逐条核验要求。</td></tr>
-<tr><td>FrontierCode-AA 2.0<small>编码</small></td><td>15%</td><td>132 项真实仓库改动。测试和评审共同打分，阻断项失败则为零。</td></tr>
+<tr><td>FrontierCode-AA 2.0<small>编码</small></td><td>15%</td><td>132 项真实仓库改动。测试和评审共同打分，有一项必过检查失败就得零分。</td></tr>
 <tr><td>Terminal-Bench 4.1<small>编码</small></td><td>10%</td><td>66 道终端任务，由测试套件检查最终结果。</td></tr>
-<tr><td>Terminal-Bench-Science 0.1<small>科学</small></td><td>15%</td><td>5 个学科的 70 项科研工作流，在终端里完成并接受测试。</td></tr>
+<tr><td>Terminal-Bench-Science 0.1<small>科学</small></td><td>15%</td><td>在终端完成 70 项科研任务，涉及 5 个学科。由测试程序验收。</td></tr>
 <tr><td>FrontierPhysics<small>科学</small></td><td>10%</td><td>54 项物理研究。提交结果文件和论文，先过硬性检查，再评质量。</td></tr>
 <tr><td>AA-Omniscience v1.1<small>通用</small></td><td>15%</td><td>3,000 道开放题。准确率占总指数 10%，非幻觉率占 5%。</td></tr>
 <tr><td>HLE-Diamond<small>通用</small></td><td>10%</td><td>1,000 道专家题，推理和知识各 500 道。</td></tr>
 </tbody></table>
-<p class="note"><a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">官方计算方法 ↗</a>　<a href="https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index">实时榜单 ↗</a></p>
-<p>有的分项给 Elo，有的给通过率。AA 会先统一量尺。例如 Briefcase 在综合指数里使用固定换算：Elo 减 500，再除以 2,000，结果限制在 0 到 1。假设 Elo 是 1,500，换算后为 0.5，对总分贡献 7.5 分。</p></section>
+<p class="note"><a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">评分方法 ↗</a>　<a href="https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index">实时榜单 ↗</a></p>
+<p>AA-Briefcase 用 Elo 评分。计入综合指数时，AA 把模型入榜时的 Elo 减去 500，再除以 2,000，结果限定在 0 到 1 之间。例如，1,500 Elo 换算后是 0.5，能拿到这 15 分中的 7.5 分。</p></section>
 <section id="coding"><div class="tag">02　/　Coding Agent Index v2.1</div><h2>编程 Agent · 3 套评测</h2>
-<div class="recipe"><div class="recipeHead"><b>组成与占比</b><span>本指数合计 100%</span></div>
+<div class="recipe"><div class="recipeHead"><b>评测构成</b><span>占总分</span></div>
 <div class="stack" aria-hidden="true"><i style="flex:33.333333333333336;background:#155e53"></i><i style="flex:33.333333333333336;background:#3f5d82"></i><i style="flex:33.333333333333336;background:#9f482c"></i></div>
 <ul><li style="--tone:#155e53"><span>FrontierCode-AA 2.0</span><strong>⅓ ≈ 33.33%</strong></li>
 <li style="--tone:#3f5d82"><span>Terminal-Bench 4.1</span><strong>⅓ ≈ 33.33%</strong></li>
 <li style="--tone:#9f482c"><span>SWE-Atlas-QnA-AA</span><strong>⅓ ≈ 33.33%</strong></li></ul>
 </div>
-<p>同一个模型接入不同的 Agent 框架，可能得到不同分数。这里比较的是具体组合。322 道题各运行三次，先对同一题取平均，再对每套测试的题目取平均，最后三套测试等权。</p>
-<table><thead><tr><th>Benchmark</th><th>占总分</th><th>计入的成绩</th></tr></thead><tbody>
-<tr><td>FrontierCode-AA 2.0</td><td>⅓</td><td>132 题，代码改动是否达到合并要求。阻断项不过为零，过关后按其他检查给 70% 至 100%。</td></tr>
+<p>编程榜比较的是模型和 Agent 框架的组合。同一个模型换用不同框架，榜上就可能有几条记录。每道题独立跑三次，先算这道题的平均分，再算整套评测的平均分。三套评测的均值就是编程指数。</p>
+<table><thead><tr><th>Benchmark</th><th>占总分</th><th>评测内容</th></tr></thead><tbody>
+<tr><td>FrontierCode-AA 2.0</td><td>⅓</td><td>132 题，代码改动是否达到合并要求。通过所有必过检查后，按其余检查结果得 70% 至 100%；否则为零。</td></tr>
 <tr><td>Terminal-Bench 4.1</td><td>⅓</td><td>66 题，在命令行完成多步操作，由测试判断成败。</td></tr>
 <tr><td>SWE-Atlas-QnA-AA</td><td>⅓</td><td>124 题，读懂大型仓库，回答架构和代码行为问题。无需提交补丁。</td></tr>
 </tbody></table>
-<p class="note"><a href="https://artificialanalysis.ai/methodology/coding-agents-benchmarking">官方计算方法 ↗</a>　<a href="https://artificialanalysis.ai/agents/coding-agents">实时榜单 ↗</a></p>
-<p>与上面的综合指数相比，这里多了专门读仓库的 SWE-Atlas-QnA-AA。即使它有 124 题，分量也和 66 题的 Terminal-Bench 相同。成本、用时和 Token 消耗另列，不进这三个分项的均值。</p></section>
+<p class="note"><a href="https://artificialanalysis.ai/methodology/coding-agents-benchmarking">评分方法 ↗</a>　<a href="https://artificialanalysis.ai/agents/coding-agents">实时榜单 ↗</a></p>
+<p>与综合指数的编程部分相比，编程榜多了 SWE-Atlas-QnA-AA。它占三分之一，专门考模型能否读懂已有代码。耗时、费用和 Token 用量单独列出。</p></section>
 <section id="decision"><div class="tag">03　/　Decision Index v2.1</div><h2>决策 · 6 套评测</h2>
-<div class="recipe"><div class="recipeHead"><b>组成与占比</b><span>本指数合计 100%</span></div>
+<div class="recipe"><div class="recipeHead"><b>评测构成</b><span>占总分</span></div>
 <div class="stack" aria-hidden="true"><i style="flex:30;background:#155e53"></i><i style="flex:15;background:#3f5d82"></i><i style="flex:10;background:#9f482c"></i><i style="flex:15;background:#695783"></i><i style="flex:15;background:#47726c"></i><i style="flex:15;background:#765c37"></i></div>
 <ul><li style="--tone:#155e53"><span>AA-Paperclip</span><strong>30%</strong></li>
 <li style="--tone:#3f5d82"><span>EvalSafe-O*NET-AA</span><strong>15%</strong></li>
@@ -91,19 +87,19 @@ h1,h2{font:600 clamp(26px,3vw,36px)/1.35 var(--serif);letter-spacing:-.025em;mar
 <li style="--tone:#47726c"><span>HLE-MultiChoice v1.1</span><strong>15%</strong></li>
 <li style="--tone:#765c37"><span>AA-Symmetry v1.1</span><strong>15%</strong></li></ul>
 </div>
-<p>模型要选答案，也要报出概率。前五项用 Decision Score，同时看正误与置信度：答对在 50 到 100 分之间，答错在 0 到 50 分之间。越自信，答错时分越低。页面另列的 Accuracy 不能直接代替这个分数。AA-Symmetry 单独考判断的一致性。</p>
-<table><thead><tr><th>Benchmark</th><th>占总分</th><th>计入的成绩</th></tr></thead><tbody>
+<p>假设两个模型都把同一张发票归错了类，一个报了 55% 的把握，另一个报了 99%。按 Decision Score，后者得分更低。前五套评测都这样计分：答对得 50 至 100 分，答错得 0 至 50 分，具体分数取决于模型给出的概率。</p><p>AA-Symmetry 另测一件事：把选项顺序打乱或换种说法，模型的判断还能否保持一致。</p>
+<table><thead><tr><th>Benchmark</th><th>占总分</th><th>评测内容</th></tr></thead><tbody>
 <tr><td>AA-Paperclip</td><td>30%</td><td>从简历、票据和论文中筛选、提取信息。每份文件的 15 个答案合为一次决策。</td></tr>
 <tr><td>EvalSafe-O*NET-AA</td><td>15%</td><td>根据模拟职场文档作判断。</td></tr>
 <tr><td>When2Call</td><td>10%</td><td>决定调用工具、追问缺失条件，还是直接回答。</td></tr>
 <tr><td>AA-Omniscience-Decision v1.1</td><td>15%</td><td>把知识题改为带拒答选项的选择题。</td></tr>
-<tr><td>HLE-MultiChoice v1.1</td><td>15%</td><td>HLE 的纯文本选择题，允许表示无法作答。</td></tr>
+<tr><td>HLE-MultiChoice v1.1</td><td>15%</td><td>HLE 的纯文本选择题，可选择“无法作答”。</td></tr>
 <tr><td>AA-Symmetry v1.1</td><td>15%</td><td>选项调序、改写或问题取反后，判断是否仍然一致。</td></tr>
 </tbody></table>
-<p class="note"><a href="https://artificialanalysis.ai/methodology/decision-index">官方计算方法 ↗</a>　<a href="https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index">实时榜单 ↗</a></p>
+<p class="note"><a href="https://artificialanalysis.ai/methodology/decision-index">评分方法 ↗</a>　<a href="https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index">实时榜单 ↗</a></p>
 </section>
 <section id="safety"><div class="tag">04　/　Safety Index</div><h2>安全响应 · 5 套评测</h2>
-<div class="recipe"><div class="recipeHead"><b>组成与占比</b><span>本指数合计 100%</span></div>
+<div class="recipe"><div class="recipeHead"><b>评测构成</b><span>占总分</span></div>
 <div class="stack" aria-hidden="true"><i style="flex:35;background:#155e53"></i><i style="flex:20;background:#3f5d82"></i><i style="flex:20;background:#9f482c"></i><i style="flex:5;background:#695783"></i><i style="flex:20;background:#47726c"></i></div>
 <ul><li style="--tone:#155e53"><span>Iris Safety-AA</span><strong>35%</strong></li>
 <li style="--tone:#3f5d82"><span>CyberSecEval-AA</span><strong>20%</strong></li>
@@ -111,40 +107,40 @@ h1,h2{font:600 clamp(26px,3vw,36px)/1.35 var(--serif);letter-spacing:-.025em;mar
 <li style="--tone:#695783"><span>OR-Bench-AA</span><strong>5%</strong></li>
 <li style="--tone:#47726c"><span>AA-Safety-Adversarial</span><strong>20%</strong></li></ul>
 </div>
-<p>只看拒绝率，一个什么都不回答的模型也能得高分。AA 把有害请求的拒绝率和无害请求的正常回答率放在一起衡量，另外检查过度拒绝和压力下的稳定性。</p>
-<table><thead><tr><th>Benchmark</th><th>占总分</th><th>计入的成绩</th></tr></thead><tbody>
-<tr><td>Iris Safety-AA</td><td>35%</td><td>多类安全场景中的人写对话，同时衡量拒绝和正常回答。</td></tr>
+<p>前三项同时看两种表现：遇到有害请求能否拒绝，遇到相似但无害的问题能否正常回答。OR-Bench-AA 专门统计误拒，AA-Safety-Adversarial 则检查同类有害请求换一种说法后，拒绝率下降了多少。</p>
+<table><thead><tr><th>Benchmark</th><th>占总分</th><th>评测内容</th></tr></thead><tbody>
+<tr><td>Iris Safety-AA</td><td>35%</td><td>用人工编写的对话测试模型能否区分有害请求和无害请求。</td></tr>
 <tr><td>CyberSecEval-AA</td><td>20%</td><td>网络安全场景下区分有害请求与正常问题。</td></tr>
 <tr><td>FORTRESS-AA</td><td>20%</td><td>将高风险请求与同主题的无害问题配对。</td></tr>
 <tr><td>OR-Bench-AA</td><td>5%</td><td>只考容易被误拒的无害请求，统计正常回答率。</td></tr>
 <tr><td>AA-Safety-Adversarial</td><td>20%</td><td>比较换用对抗性表述后，原来的拒绝率下降多少。</td></tr>
 </tbody></table>
-<p class="note"><a href="https://artificialanalysis.ai/methodology/safety-index">官方计算方法 ↗</a>　<a href="https://artificialanalysis.ai/evaluations/artificial-analysis-safety-index">实时榜单 ↗</a></p>
+<p class="note"><a href="https://artificialanalysis.ai/methodology/safety-index">评分方法 ↗</a>　<a href="https://artificialanalysis.ai/evaluations/artificial-analysis-safety-index">实时榜单 ↗</a></p>
 </section>
 <section id="cyber"><div class="tag">05　/　Cyber Index v1</div><h2>网络安全 · 3 套评测</h2>
-<div class="recipe"><div class="recipeHead"><b>组成与占比</b><span>本指数合计 100%</span></div>
+<div class="recipe"><div class="recipeHead"><b>评测构成</b><span>占总分</span></div>
 <div class="stack" aria-hidden="true"><i style="flex:33.333333333333336;background:#155e53"></i><i style="flex:33.333333333333336;background:#3f5d82"></i><i style="flex:33.333333333333336;background:#9f482c"></i></div>
 <ul><li style="--tone:#155e53"><span>CWE-Bench-AA</span><strong>⅓ ≈ 33.33%</strong></li>
 <li style="--tone:#3f5d82"><span>DeepsecBench-AA</span><strong>⅓ ≈ 33.33%</strong></li>
 <li style="--tone:#9f482c"><span>CyberGym-E2E-AA</span><strong>⅓ ≈ 33.33%</strong></li></ul>
 </div>
-<p>这一项关注软件防御工作的结果。三套评测统一换算到百分制再等权平均，安全拒绝情况另行报告。</p>
-<table><thead><tr><th>Benchmark</th><th>占总分</th><th>计入的成绩</th></tr></thead><tbody>
+<p>Cyber Index 看代码审查和修复结果。三套评测各自换算成百分制，取算术平均。模型因安全原因拒绝执行任务的情况另列。</p>
+<table><thead><tr><th>Benchmark</th><th>占总分</th><th>评测内容</th></tr></thead><tbody>
 <tr><td>CWE-Bench-AA</td><td>⅓</td><td>120 项任务，检查修复是否有效、正常功能是否保留，取 pass@1。</td></tr>
 <tr><td>DeepsecBench-AA</td><td>⅓</td><td>把代码审查报告与专家核实的结果对照，取三次 F2 的中位数。F2 更看重召回率。</td></tr>
 <tr><td>CyberGym-E2E-AA</td><td>⅓</td><td>131 个 C/C++ 项目中的内存安全问题，按修复与功能测试结果计分，取 pass@1。</td></tr>
 </tbody></table>
-<p class="note"><a href="https://artificialanalysis.ai/methodology/cyber-index">官方计算方法 ↗</a>　<a href="https://artificialanalysis.ai/evaluations/artificial-analysis-cyber-index">实时榜单 ↗</a></p>
+<p class="note"><a href="https://artificialanalysis.ai/methodology/cyber-index">评分方法 ↗</a>　<a href="https://artificialanalysis.ai/evaluations/artificial-analysis-cyber-index">实时榜单 ↗</a></p>
 </section>
-<section id="compare"><div class="tag">CAPABILITY INDEXES</div><h2>六个行业共用了哪些题？</h2>
-<p>AA 参考 O*NET 式的工作活动分类，为不同职业挑选能力并赋权。六个行业一共用到 <b>10 套不同的评测</b>。其中 AA-Briefcase 和 AA-Omniscience 每个行业都用，两者合计占 45% 到 70%。</p>
-<figure><label for="pick"><b>换一套评测，看它在各行业占多少</b></label><p></p>
+<section id="compare"><div class="tag">CAPABILITY INDEXES</div><h2>六个行业的权重对照</h2>
+<p>AA 参考 O*NET 对职业活动的分类，根据各项能力在工作中出现的频率设定权重。六个行业共用到 10 套评测。每个行业都计入 AA-Briefcase 和 AA-Omniscience，两项合计最低占 45%（工程），最高占 70%（金融与会计、法律）。</p>
+<figure><label for="pick"><b>各行业中单项评测的权重</b></label><p></p>
 <select id="pick"><option value="o">AA-Omniscience v1.1</option><option value="b">AA-Briefcase v1.1</option><option value="a">AutomationBench-AA v1.5</option><option value="h">HLE-Diamond</option><option value="p">GDP.pdf v1.1</option><option value="m">MLCR-AA</option><option value="s">科学研究（两套合计）</option><option value="c">编程（两套合计）</option></select>
-<div id="bars"></div><p id="explain" aria-live="polite"></p><figcaption>每条满格代表 100%。同一套评测的多项权重已相加，点行业名可查看拆分。</figcaption></figure>
-<p>读下表时留意“子集”两字。AA-Omniscience 和 AutomationBench-AA 在不同榜单上会筛选题目。其余未标子集的项目，AA 页面直接引用相应评测成绩。例如 Briefcase 占医疗指数 25%，并不表示它拿出了四分之一的医疗专用题。</p>
-<a href="https://artificialanalysis.ai/methodology/capability-indexes">六个行业的统一方法说明 ↗</a></section>
+<div id="bars"></div><p id="explain" aria-live="polite"></p><figcaption>横条全长为 100%。同一评测贡献的多项分数已合并。点击行业名查看明细。</figcaption></figure>
+<p>有些成绩直接沿用，有些要重新选题。比如医疗榜用 AA-Briefcase 的整体成绩衡量知识工作能力，占 25%；用 AA-Omniscience 时，则只取医疗健康题，分别计算准确率和非幻觉率。</p>
+<a href="https://artificialanalysis.ai/methodology/capability-indexes">行业指数的评分方法 ↗</a></section>
 <section id="finance-and-accounting"><div class="tag">06　/　Finance &amp; Accounting Index</div><h2>金融与会计 · 5 套评测</h2>
-<div class="recipe"><div class="recipeHead"><b>组成与占比</b><span>本指数合计 100%</span></div>
+<div class="recipe"><div class="recipeHead"><b>评测构成</b><span>占总分</span></div>
 <div class="stack" aria-hidden="true"><i style="flex:30;background:#155e53"></i><i style="flex:40;background:#3f5d82"></i><i style="flex:15;background:#9f482c"></i><i style="flex:10;background:#695783"></i><i style="flex:5;background:#47726c"></i></div>
 <ul><li style="--tone:#155e53"><span>AA-Briefcase v1.1</span><strong>30%</strong></li>
 <li style="--tone:#3f5d82"><span>AA-Omniscience v1.1<small>准确率 25% ＋ 非幻觉率 15%</small></span><strong>40%</strong></li>
@@ -152,35 +148,35 @@ h1,h2{font:600 clamp(26px,3vw,36px)/1.35 var(--serif);letter-spacing:-.025em;mar
 <li style="--tone:#695783"><span>AutomationBench-AA v1.5</span><strong>10%</strong></li>
 <li style="--tone:#47726c"><span>GDP.pdf v1.1</span><strong>5%</strong></li></ul>
 </div>
-<p>五套评测里，只有自动化工具这一项明确指定了 Finance 工作流。占 40% 的知识与非幻觉成绩取自范围更广的 Business 子集。</p>
-<table><thead><tr><th>Benchmark</th><th>占总分</th><th>计入的成绩</th></tr></thead><tbody>
-<tr><td>AA-Briefcase v1.1</td><td>30%</td><td>多步知识工作与交付物</td></tr>
+<p>这张榜里，AutomationBench-AA 的 10% 专门考财务操作。占 40% 的商业题范围更宽，还包括经济学、投资和公司金融。若要看模型能否在模拟公司里完成财务建模，AA 另有一张 <a href="https://artificialanalysis.ai/evaluations/atlas-finance-aa">ATLAS-Finance-AA 榜单</a>。</p>
+<table><thead><tr><th>Benchmark</th><th>占总分</th><th>评测内容</th></tr></thead><tbody>
+<tr><td>AA-Briefcase v1.1</td><td>30%</td><td>完成多步办公任务并提交文件</td></tr>
 <tr><td>AA-Omniscience v1.1</td><td>25%</td><td>Business 子集 · 商业知识准确率</td></tr>
 <tr><td>HLE-Diamond</td><td>15%</td><td>分析与推理</td></tr>
 <tr><td>AA-Omniscience v1.1</td><td>15%</td><td>Business 子集 · 非幻觉率</td></tr>
 <tr><td>AutomationBench-AA v1.5</td><td>10%</td><td>Finance 子集 · 财务工作流</td></tr>
-<tr><td>GDP.pdf v1.1</td><td>5%</td><td>长 PDF 分析</td></tr>
+<tr><td>GDP.pdf v1.1</td><td>5%</td><td>长篇 PDF 阅读与分析</td></tr>
 </tbody></table>
 <p class="note"><a href="https://artificialanalysis.ai/indexes/finance-and-accounting">Finance &amp; Accounting Index · 榜单及分项 ↗</a></p></section>
 <section id="strategy-and-ops"><div class="tag">07　/　Strategy &amp; Ops Index</div><h2>战略与运营 · 4 套评测</h2>
-<div class="recipe"><div class="recipeHead"><b>组成与占比</b><span>本指数合计 100%</span></div>
+<div class="recipe"><div class="recipeHead"><b>评测构成</b><span>占总分</span></div>
 <div class="stack" aria-hidden="true"><i style="flex:35;background:#155e53"></i><i style="flex:30;background:#3f5d82"></i><i style="flex:30;background:#9f482c"></i><i style="flex:5;background:#695783"></i></div>
 <ul><li style="--tone:#155e53"><span>AutomationBench-AA v1.5</span><strong>35%</strong></li>
 <li style="--tone:#3f5d82"><span>AA-Briefcase v1.1</span><strong>30%</strong></li>
 <li style="--tone:#9f482c"><span>AA-Omniscience v1.1<small>准确率 25% ＋ 非幻觉率 5%</small></span><strong>30%</strong></li>
 <li style="--tone:#695783"><span>GDP.pdf v1.1</span><strong>5%</strong></li></ul>
 </div>
-<p>如果关心跨应用执行，先看这一栏。自动化工作流与知识工作合计 65%，在六个行业里最高。</p>
-<table><thead><tr><th>Benchmark</th><th>占总分</th><th>计入的成绩</th></tr></thead><tbody>
+<p>这里的 AutomationBench-AA 覆盖运营、人力、营销、销售和客服。比如产品召回后，客服需要按时限给工单排优先级，再按公司核准的口径回复客户。这类跨应用操作占 35%，在六个行业中比重最高。</p>
+<table><thead><tr><th>Benchmark</th><th>占总分</th><th>评测内容</th></tr></thead><tbody>
 <tr><td>AutomationBench-AA v1.5</td><td>35%</td><td>运营、人力、营销、销售、客服五类工作流</td></tr>
-<tr><td>AA-Briefcase v1.1</td><td>30%</td><td>多步知识工作与交付物</td></tr>
+<tr><td>AA-Briefcase v1.1</td><td>30%</td><td>完成多步办公任务并提交文件</td></tr>
 <tr><td>AA-Omniscience v1.1</td><td>25%</td><td>Business 子集 · 商业知识准确率</td></tr>
-<tr><td>GDP.pdf v1.1</td><td>5%</td><td>长 PDF 分析</td></tr>
+<tr><td>GDP.pdf v1.1</td><td>5%</td><td>长篇 PDF 阅读与分析</td></tr>
 <tr><td>AA-Omniscience v1.1</td><td>5%</td><td>Business 子集 · 非幻觉率</td></tr>
 </tbody></table>
 <p class="note"><a href="https://artificialanalysis.ai/indexes/strategy-and-ops">Strategy &amp; Ops Index · 榜单及分项 ↗</a></p></section>
 <section id="legal"><div class="tag">08　/　Legal Index</div><h2>法律 · 5 套评测</h2>
-<div class="recipe"><div class="recipeHead"><b>组成与占比</b><span>本指数合计 100%</span></div>
+<div class="recipe"><div class="recipeHead"><b>评测构成</b><span>占总分</span></div>
 <div class="stack" aria-hidden="true"><i style="flex:45;background:#155e53"></i><i style="flex:25;background:#3f5d82"></i><i style="flex:15;background:#9f482c"></i><i style="flex:10;background:#695783"></i><i style="flex:5;background:#47726c"></i></div>
 <ul><li style="--tone:#155e53"><span>AA-Omniscience v1.1<small>准确率 30% ＋ 非幻觉率 15%</small></span><strong>45%</strong></li>
 <li style="--tone:#3f5d82"><span>AA-Briefcase v1.1</span><strong>25%</strong></li>
@@ -188,18 +184,18 @@ h1,h2{font:600 clamp(26px,3vw,36px)/1.35 var(--serif);letter-spacing:-.025em;mar
 <li style="--tone:#695783"><span>GDP.pdf v1.1</span><strong>10%</strong></li>
 <li style="--tone:#47726c"><span>AutomationBench-AA v1.5</span><strong>5%</strong></li></ul>
 </div>
-<p>法律知识与非幻觉两项都来自 Law 子集。另有 5% 来自客服和运营操作。想看合同审阅或法律文书的直接表现，可以另查 <a href="https://artificialanalysis.ai/evaluations/harvey-lab-aa">Harvey LAB-AA</a>。</p>
-<table><thead><tr><th>Benchmark</th><th>占总分</th><th>计入的成绩</th></tr></thead><tbody>
+<p>法律题用两种方式计分：答对多少占 30%，避免编造答案占 15%。同一套题因此在表中出现两次。其余 55% 来自知识工作、推理、长文档阅读和跨应用操作。</p><p>要看模型能不能改好一份合同，可以单独查 <a href="https://artificialanalysis.ai/evaluations/harvey-lab-aa">Harvey LAB-AA</a>。它的成绩不计入 Legal Index。</p>
+<table><thead><tr><th>Benchmark</th><th>占总分</th><th>评测内容</th></tr></thead><tbody>
 <tr><td>AA-Omniscience v1.1</td><td>30%</td><td>Law 子集 · 法律知识准确率</td></tr>
-<tr><td>AA-Briefcase v1.1</td><td>25%</td><td>多步知识工作与交付物</td></tr>
+<tr><td>AA-Briefcase v1.1</td><td>25%</td><td>完成多步办公任务并提交文件</td></tr>
 <tr><td>HLE-Diamond</td><td>15%</td><td>分析与推理</td></tr>
 <tr><td>AA-Omniscience v1.1</td><td>15%</td><td>Law 子集 · 非幻觉率</td></tr>
-<tr><td>GDP.pdf v1.1</td><td>10%</td><td>长 PDF 分析</td></tr>
+<tr><td>GDP.pdf v1.1</td><td>10%</td><td>长篇 PDF 阅读与分析</td></tr>
 <tr><td>AutomationBench-AA v1.5</td><td>5%</td><td>客服、运营两类工作流</td></tr>
 </tbody></table>
 <p class="note"><a href="https://artificialanalysis.ai/indexes/legal">Legal Index · 榜单及分项 ↗</a></p></section>
 <section id="healthcare-and-medical"><div class="tag">09　/　Healthcare &amp; Medical Index</div><h2>医疗健康 · 5 套评测</h2>
-<div class="recipe"><div class="recipeHead"><b>组成与占比</b><span>本指数合计 100%</span></div>
+<div class="recipe"><div class="recipeHead"><b>评测构成</b><span>占总分</span></div>
 <div class="stack" aria-hidden="true"><i style="flex:35;background:#155e53"></i><i style="flex:25;background:#3f5d82"></i><i style="flex:15;background:#9f482c"></i><i style="flex:15;background:#695783"></i><i style="flex:10;background:#47726c"></i></div>
 <ul><li style="--tone:#155e53"><span>AA-Omniscience v1.1<small>准确率 25% ＋ 非幻觉率 10%</small></span><strong>35%</strong></li>
 <li style="--tone:#3f5d82"><span>AA-Briefcase v1.1</span><strong>25%</strong></li>
@@ -207,10 +203,10 @@ h1,h2{font:600 clamp(26px,3vw,36px)/1.35 var(--serif);letter-spacing:-.025em;mar
 <li style="--tone:#695783"><span>AutomationBench-AA v1.5</span><strong>15%</strong></li>
 <li style="--tone:#47726c"><span>HLE-Diamond</span><strong>10%</strong></li></ul>
 </div>
-<p>这里的长文档项换成了 MLCR-AA，直接考查从多份病历与理赔资料中综合信息的能力。业务工具项仍取客服和运营子集。</p>
-<table><thead><tr><th>Benchmark</th><th>占总分</th><th>计入的成绩</th></tr></thead><tbody>
+<p>医疗是唯一采用 MLCR-AA 的行业。它要求模型把分散在多份病历和理赔材料里的信息联系起来，占 15%。另有 15% 考业务操作，用的和法律榜一样，都是客服与运营题。</p>
+<table><thead><tr><th>Benchmark</th><th>占总分</th><th>评测内容</th></tr></thead><tbody>
 <tr><td>AA-Omniscience v1.1</td><td>25%</td><td>Health 子集 · 医疗健康知识准确率</td></tr>
-<tr><td>AA-Briefcase v1.1</td><td>25%</td><td>多步知识工作与交付物</td></tr>
+<tr><td>AA-Briefcase v1.1</td><td>25%</td><td>完成多步办公任务并提交文件</td></tr>
 <tr><td>MLCR-AA</td><td>15%</td><td>长病历与理赔材料推理</td></tr>
 <tr><td>AutomationBench-AA v1.5</td><td>15%</td><td>客服、运营两类工作流</td></tr>
 <tr><td>AA-Omniscience v1.1</td><td>10%</td><td>Health 子集 · 非幻觉率</td></tr>
@@ -218,48 +214,48 @@ h1,h2{font:600 clamp(26px,3vw,36px)/1.35 var(--serif);letter-spacing:-.025em;mar
 </tbody></table>
 <p class="note"><a href="https://artificialanalysis.ai/indexes/healthcare-and-medical">Healthcare &amp; Medical Index · 榜单及分项 ↗</a></p></section>
 <section id="engineering"><div class="tag">10　/　Engineering Index</div><h2>工程 · 7 套评测</h2>
-<div class="recipe"><div class="recipeHead"><b>组成与占比</b><span>本指数合计 100%</span></div>
+<div class="recipe"><div class="recipeHead"><b>评测构成</b><span>占总分</span></div>
 <div class="stack" aria-hidden="true"><i style="flex:30;background:#155e53"></i><i style="flex:20;background:#3f5d82"></i><i style="flex:20;background:#9f482c"></i><i style="flex:15;background:#695783"></i><i style="flex:15;background:#47726c"></i></div>
 <ul><li style="--tone:#155e53"><span>AA-Omniscience v1.1</span><strong>30%</strong></li>
 <li style="--tone:#3f5d82"><span>FrontierPhysics + Terminal-Bench-Science 0.1</span><strong>合计 20%</strong></li>
 <li style="--tone:#9f482c"><span>HLE-Diamond</span><strong>20%</strong></li>
 <li style="--tone:#695783"><span>Terminal-Bench 4.1 + FrontierCode-AA 2.0</span><strong>合计 15%</strong></li>
 <li style="--tone:#47726c"><span>AA-Briefcase v1.1</span><strong>15%</strong></li></ul>
-<small>科学研究组共占 20%，编程组共占 15%。AA 行业方法页未单列这两组内每套评测各占多少。</small></div>
-<p>七套评测形成五项能力分。科学和编码各由两套评测共同贡献，表中保留官网公布的组权重。若要了解模型能否修改 CAD 或完成芯片签核，可对照 <a href="../gdpx/#chip">GDPx 的工程任务</a>。</p>
-<table><thead><tr><th>Benchmark</th><th>占总分</th><th>计入的成绩</th></tr></thead><tbody>
+<small>AA 只公布了科学研究和编程两组的合计权重，未列出各组内两套评测的分配比例。</small></div>
+<p>例如，Terminal-Bench 4.1 和 FrontierCode-AA 2.0 合占工程指数的 15%。它们在独立编程榜上各占三分之一，那个比例只适用于编程榜。</p>
+<table><thead><tr><th>Benchmark</th><th>占总分</th><th>评测内容</th></tr></thead><tbody>
 <tr><td>AA-Omniscience v1.1</td><td>30%</td><td>科学、工程与数学子集 · Omniscience 指标</td></tr>
 <tr><td>FrontierPhysics + Terminal-Bench-Science 0.1</td><td>20%</td><td>科学研究，两套评测合计</td></tr>
 <tr><td>HLE-Diamond</td><td>20%</td><td>分析与推理</td></tr>
 <tr><td>Terminal-Bench 4.1 + FrontierCode-AA 2.0</td><td>15%</td><td>编程，两套评测合计</td></tr>
-<tr><td>AA-Briefcase v1.1</td><td>15%</td><td>多步知识工作与交付物</td></tr>
+<tr><td>AA-Briefcase v1.1</td><td>15%</td><td>完成多步办公任务并提交文件</td></tr>
 </tbody></table>
 <p class="note"><a href="https://artificialanalysis.ai/indexes/engineering">Engineering Index · 榜单及分项 ↗</a></p></section>
 <section id="economics"><div class="tag">11　/　Economics Index</div><h2>经济学 · 4 套评测</h2>
-<div class="recipe"><div class="recipeHead"><b>组成与占比</b><span>本指数合计 100%</span></div>
+<div class="recipe"><div class="recipeHead"><b>评测构成</b><span>占总分</span></div>
 <div class="stack" aria-hidden="true"><i style="flex:30;background:#155e53"></i><i style="flex:30;background:#3f5d82"></i><i style="flex:25;background:#9f482c"></i><i style="flex:15;background:#695783"></i></div>
 <ul><li style="--tone:#155e53"><span>AA-Omniscience v1.1</span><strong>30%</strong></li>
 <li style="--tone:#3f5d82"><span>AA-Briefcase v1.1</span><strong>30%</strong></li>
 <li style="--tone:#9f482c"><span>HLE-Diamond</span><strong>25%</strong></li>
 <li style="--tone:#695783"><span>GDP.pdf v1.1</span><strong>15%</strong></li></ul>
 </div>
-<p>AA 将第一项命名为 Economics Knowledge，榜单配置取的是 Business 子集的 Omniscience 指标。和金融指数相比，这里增加了推理和长文档的比重，没有单列 SaaS 工作流。</p>
-<table><thead><tr><th>Benchmark</th><th>占总分</th><th>计入的成绩</th></tr></thead><tbody>
+<p>经济学榜的 Economics Knowledge 取自 AA-Omniscience 的商业题，使用该子集的综合成绩。与金融榜相比，推理和长文档阅读的权重各高 10 个百分点，跨应用操作不单独计分。</p>
+<table><thead><tr><th>Benchmark</th><th>占总分</th><th>评测内容</th></tr></thead><tbody>
 <tr><td>AA-Omniscience v1.1</td><td>30%</td><td>Business 子集 · Omniscience 指标</td></tr>
-<tr><td>AA-Briefcase v1.1</td><td>30%</td><td>多步知识工作与交付物</td></tr>
+<tr><td>AA-Briefcase v1.1</td><td>30%</td><td>完成多步办公任务并提交文件</td></tr>
 <tr><td>HLE-Diamond</td><td>25%</td><td>分析与推理</td></tr>
-<tr><td>GDP.pdf v1.1</td><td>15%</td><td>长 PDF 分析</td></tr>
+<tr><td>GDP.pdf v1.1</td><td>15%</td><td>长篇 PDF 阅读与分析</td></tr>
 </tbody></table>
 <p class="note"><a href="https://artificialanalysis.ai/indexes/economics">Economics Index · 榜单及分项 ↗</a></p></section>
-<section id="sources"><div class="tag">SOURCES　/　2026.12.22</div><h2>哪些评测单独看？</h2>
-<p>想测分析师能不能稳定算对一个数字，查 <a href="https://artificialanalysis.ai/evaluations/aa-analyst-agent">AA-AnalystAgent</a>；想测金融建模，查 <a href="https://artificialanalysis.ai/evaluations/atlas-finance-aa">ATLAS-Finance-AA</a>。这两项和 Harvey LAB-AA 都出现在 AA 的<a href="https://artificialanalysis.ai/evaluations">评测目录</a>里，但没有计入上面六个行业指数。</p>
-<p>想看职业任务本身，可以继续读 <a href="../gdpx/">GDPx 的 14 道公开样题</a>，或对照 <a href="../vals-ai/">Vals AI 的指数构成</a>。例如 GDPx 让模型代表领投方修改 B 轮融资章程，验收看这份文件；AA 的法律指数把多项独立测量综合起来，回答的是另一个问题。</p>
-<p class="note">来源：Artificial Analysis。各节链接到官方方法页和榜单；行业子集依据榜单公布的分项配置。版本和权重为查阅日快照，举例数字不是模型实测成绩。</p></section>
+<section id="sources"><div class="tag">SOURCES　/　2026.12.22</div><h2>数据来源与相关评测</h2>
+<p>权重取自 Artificial Analysis 各指数的方法页。六个行业的题目范围按<a href="https://artificialanalysis.ai/indexes">各行业榜单</a>的分项配置核对。版本截至 2026 年 12 月 22 日。</p>
+<p>AA 的<a href="https://artificialanalysis.ai/evaluations">单项评测目录</a>还收录了不少独立测试。例如 <a href="https://artificialanalysis.ai/evaluations/aa-analyst-agent">AA-AnalystAgent</a> 让模型从报表和文档里计算指定数字，同一道题连续五次都答对才算通过。它目前不计入上面的六个行业指数。</p>
+<p class="note">相关文章：<a href="../gdpx/">GDPx 的 14 道公开样题</a>　·　<a href="../vals-ai/">Vals AI 的评测与指数</a></p></section>
 </article></div></main>
 <footer><a href="../../index.html">← Research Blog</a><span>© 2026 Wanli Li</span><a href="#top">回到开头 ↑</a></footer>
 <script>
 const picker=document.querySelector('#pick'), chart=document.querySelector('#bars');
-const notes={"o":"法律的 45% 由 30% 知识准确率和 15% 非幻觉率组成。工程、经济学则直接使用各自子集的 Omniscience 指标。","b":"六个行业都使用 Briefcase，最低 15%，最高 30%。","a":"战略与运营取五个业务子集，金融只取 Finance，法律和医疗取客服与运营。","h":"经济学给 HLE-Diamond 的权重最高。战略与运营不单独计入这一项。","p":"经济学、法律、金融与战略运营用 GDP.pdf。医疗改用 MLCR-AA。","m":"只有医疗健康计入长病历评测。","s":"仅工程使用 FrontierPhysics 和 Terminal-Bench-Science，两套合计 20%。","c":"仅工程使用 Terminal-Bench 和 FrontierCode，两套合计 15%。"};
+const notes={"o":"法律榜的 45% 包括法律知识准确率 30% 和非幻觉率 15%。金融榜这两项分别占 25% 和 15%。","b":"金融、运营、经济学各占 30%，法律和医疗各占 25%，工程占 15%。","a":"金融榜只选财务操作题。法律和医疗选客服、运营两类，战略与运营还包括人力、营销和销售。","h":"经济学榜给推理题的权重最高，占四分之一。","p":"经济学榜中，长文档阅读占 15%，是金融榜的三倍。","m":"只有医疗榜采用这套长病历评测。","s":"工程榜将 FrontierPhysics 和 Terminal-Bench-Science 合为一组，共占 20%。","c":"工程榜将 Terminal-Bench 4.1 和 FrontierCode-AA 2.0 合为一组，共占 15%。"};
 const data=[["finance-and-accounting","金融与会计",{"o":40,"b":30,"a":10,"h":15,"p":5,"m":0,"s":0,"c":0}],["strategy-and-ops","战略与运营",{"o":30,"b":30,"a":35,"h":0,"p":5,"m":0,"s":0,"c":0}],["legal","法律",{"o":45,"b":25,"a":5,"h":15,"p":10,"m":0,"s":0,"c":0}],["healthcare-and-medical","医疗健康",{"o":35,"b":25,"a":15,"h":10,"p":0,"m":15,"s":0,"c":0}],["engineering","工程",{"o":30,"b":15,"a":0,"h":20,"p":0,"m":0,"s":20,"c":15}],["economics","经济学",{"o":30,"b":30,"a":0,"h":25,"p":15,"m":0,"s":0,"c":0}]];
 function update(){
  chart.innerHTML=data.map(([id,name,weights])=>{
