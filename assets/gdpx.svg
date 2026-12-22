@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 400" width="580" height="400">
+<title>GDPx · 工作簿、工程图与行为测试</title>
+<defs>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" fill="none" stroke="#ceddd4"/></pattern>
+<g id="bolt"><circle r="11" fill="#fffaf0" stroke="#1d514c" stroke-width="2"/><circle r="4" fill="#1d514c"/></g>
+</defs>
+<rect width="580" height="400" rx="15" fill="#e5eee7"/><rect width="580" height="400" fill="url(#grid)"/>
+<g transform="translate(37 64) rotate(-9 120 130)">
+<rect width="216" height="260" rx="7" fill="#fffdf5" stroke="#79998c"/>
+<path d="M15 54H200V202H15Z" fill="#e2eee4"/><path d="M15 54H200M15 79H200M15 104H200M15 129H200M15 154H200M15 179H200M15 203H200M66 54V203M122 54V203" fill="none" stroke="#85a99b"/>
+<path d="M15 208h165M15 214h165" stroke="#1d514c"/><rect x="16" y="105" width="49" height="23" fill="#efa67c"/>
+<text x="15" y="36" font-family="Georgia" font-size="22" fill="#16453f">01 / EBITDA</text></g>
+<g transform="translate(360 60) rotate(8 90 120)">
+<rect width="181" height="253" rx="9" fill="#153d3c"/><text x="29" y="40" font-family="monospace" font-size="15" fill="#e4f4df">03 / TESTS</text>
+<path d="M43 65h115M43 99h85M43 133h103M43 167h88M43 201h100" stroke="#99bfb2" stroke-width="6"/>
+<path d="M19 63l6 6 9-12M19 97l6 6 9-12M19 165l6 6 9-12M19 199l6 6 9-12" stroke="#9edcbd" fill="none" stroke-width="3"/>
+<path d="M20 126l13 13m0-13-13 13" stroke="#ff9c64" stroke-width="4"/></g>
+<rect x="155" y="77" width="240" height="284" rx="9" fill="#153d3c" opacity=".12"/>
+<rect x="148" y="68" width="240" height="284" rx="9" fill="#fffaf0" stroke="#43746a"/>
+<g transform="translate(268 211)" fill="none" stroke="#1d514c" stroke-width="2">
+<path d="M-84-55Q-84-85-54-85H54Q84-85 84-55V55Q84 85 54 85H-54Q-84 85-84 55Z" fill="#b3d2c3"/>
+<circle r="60" fill="#fffaf0"/><circle r="49"/><circle r="35" fill="#e68348"/>
+<use href="#bolt" x="-61" y="-62"/><use href="#bolt" x="61" y="-62"/><use href="#bolt" x="-61" y="62"/><use href="#bolt" x="61" y="62"/>
+<path d="M-103 0h206M0-97V97" stroke-dasharray="7 5" stroke-width="1"/>
+<path d="M-84 96v19m168-19v19m-168-8H84m-78 0" stroke-width="1.5"/></g>
+<text x="168" y="100" font-family="monospace" font-size="15" fill="#1d514c">02 / REVISION B</text>
+<text x="25" y="30" font-family="monospace" font-size="13" letter-spacing="2" fill="#1d514c">GDPx  /  FIELD NOTES</text></svg>
