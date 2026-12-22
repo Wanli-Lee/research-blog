@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research Blog · Wanli Li</title>
-<meta name="description" content="Wanli Li’s research notes on multimodal models, embodied intelligence and agents.">
+<meta name="description" content="Wanli Li 的研究手记：Agent 评测、视频生成与世界模型、具身智能。">
 <link rel="canonical" href="https://wanli-lee.github.io/research-blog/">
 <style>
 *{box-sizing:border-box}
@@ -19,19 +19,24 @@ header .wrap{padding:18px 0;font-size:14px}
 .name{font:600 22px Georgia,serif}
 h1,h2,p{margin:0}
 h1{font:normal clamp(44px,7vw,82px)/1.05 Georgia,serif;letter-spacing:-.05em;margin:14px 0 18px}
-.intro{padding:clamp(38px,7vw,80px) 0 42px}
-.intro p{color:#506762;max-width:610px;font-size:18px}
+.intro{padding:clamp(32px,4vw,54px) 0 20px}
+.topics{display:flex;flex-wrap:wrap;gap:6px 26px;border-bottom:1px solid #cad9d3}
+.topics[hidden]{display:none}
+.topics a{display:flex;align-items:baseline;gap:7px;font-size:15px;padding:9px 0;border-bottom:3px solid transparent;color:#48605e}
+.topics a:hover,.topics a[aria-current]{color:#006758;border-color:#006758}
+.topics a[aria-current]{font-weight:650}
+.topics small{font:12px ui-monospace,monospace}
 .kicker,.metadata,footer{font:12px/1.6 ui-monospace,monospace;letter-spacing:.05em;color:#486360}
 .kicker{color:#036957;font-weight:bold;letter-spacing:.14em}
-.story{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:34px 0 42px;border-block:1px solid #cad9d3}
+.story{display:grid;grid-template-columns:27% 1fr;gap:5%;align-items:center;padding:26px 0;border-bottom:1px solid #cad9d3}
 .story img{display:block;width:100%;height:auto}
-article+article .story{border-top:0}
-.story h2{font-size:clamp(22px,3vw,34px);text-wrap:balance;letter-spacing:-.025em;line-height:1.4;margin:13px 0;color:#162c35}
+.story h2{font-size:clamp(21px,2.5vw,29px);text-wrap:balance;letter-spacing:-.025em;line-height:1.4;margin:9px 0;color:#162c35}
 .story:hover h2,.read{color:#006758}
 .story p{color:#48605e;font-size:16px}
 .read{display:inline-block;font-size:14px;font-weight:600;margin-top:18px;border-bottom:1px solid #99b8ae}
 footer{padding:25px 0 50px}
-@media(max-width:760px){.story{grid-template-columns:1fr;gap:20px;padding:24px 0 30px}.intro{padding:36px 0 26px}.intro p{font-size:16px}.metadata{font-size:11px}.story h2{margin:10px 0}footer{letter-spacing:0}}
+@media(max-width:760px){.story{grid-template-columns:1fr;gap:16px;padding:24px 0}.intro{padding:30px 0 8px}.topics{gap:2px 18px}.topics a{font-size:14px}.metadata{font-size:11px}.story h2{margin:10px 0}footer{letter-spacing:0}.story img{max-width:320px;justify-self:center}}
+@media(max-width:540px){.topics{display:grid;grid-template-columns:auto 1fr;column-gap:24px}.topics a{justify-self:start}.story img{display:none}.story p{font-size:15px}.read{margin-top:10px}}
 </style>
 </head>
 <body>
@@ -40,20 +45,25 @@ footer{padding:25px 0 50px}
   <div class="intro">
     <div class="kicker">WANLI LI　/　研究手记</div>
     <h1>Research Blog</h1>
-    <p>Notes on multimodal models, embodied intelligence and agents.</p>
   </div>
-  <article>
+  <nav class="topics" aria-label="按研究方向筛选" hidden>
+    <a href="#all">全部文章</a>
+    <a href="#evaluation">Agent 评测</a>
+    <a href="#world">视频生成与世界模型</a>
+    <a href="#embodied">具身智能</a>
+  </nav>
+  <article data-topic="evaluation">
     <a class="story" href="posts/gdpx/">
       <img src="assets/gdpx.svg" width="580" height="400" alt="三份工作交付物：财务工作簿、工程零件和测试记录，分别接受不同的复核">
       <div>
-        <div class="metadata"><span>AGENT EVALUATION</span><time datetime="2026-12-21">2026.12.21</time></div>
+        <div class="metadata"><span>AGENT EVALUATION</span><time datetime="2026-12-22">2026.12.22</time></div>
         <h2 lang="zh-CN">GDPx：11 个领域的任务与评测方法</h2>
         <p lang="zh-CN">SemiAnalysis 请 14 家团队用 11 个领域的专业任务评测 AI Agent。从排查训练故障、做并购尽调到验证芯片设计，逐一介绍出题团队、任务环境和验收标准。</p>
         <span class="read" lang="zh-CN">阅读文章　→</span>
       </div>
     </a>
   </article>
-  <article>
+  <article data-topic="world">
     <a class="story" href="posts/videogen/">
       <img src="assets/videogen.svg" width="580" height="415" alt="橙色杯子和机械夹爪从噪声中逐渐显现">
       <div>
@@ -64,7 +74,7 @@ footer{padding:25px 0 50px}
       </div>
     </a>
   </article>
-  <article>
+  <article data-topic="world">
     <a class="story" href="posts/code-world-model/">
       <img src="assets/code-world-model.svg" width="480" height="270" alt="杯子被连续推了两次，第二次越过桌沿">
       <div>
@@ -75,7 +85,7 @@ footer{padding:25px 0 50px}
       </div>
     </a>
   </article>
-  <article>
+  <article data-topic="embodied">
     <a class="story" href="posts/pi-series/">
       <img src="assets/pi-series.svg" width="480" height="270" alt="A robot gripper moving a cup to a tray">
       <div>
@@ -88,5 +98,27 @@ footer{padding:25px 0 50px}
   </article>
 </main>
 <footer class="wrap"><span>© 2026 Wanli Li</span><a href="https://github.com/Wanli-Lee/research-blog">GitHub ↗</a></footer>
+<script>
+const nav = document.querySelector('.topics');
+const topics = [...nav.querySelectorAll('a')];
+const posts = [...document.querySelectorAll('article')];
+const matches = (post, hash) => hash === '#all' || '#' + post.dataset.topic === hash;
+for (const topic of topics) {
+  const count = document.createElement('small');
+  count.textContent = posts.filter(post => matches(post, topic.hash)).length;
+  topic.append(count);
+}
+function filterPosts() {
+  const current = topics.find(topic => topic.hash === location.hash) || topics[0];
+  for (const topic of topics) {
+    if (topic === current) topic.setAttribute('aria-current', 'true');
+    else topic.removeAttribute('aria-current');
+  }
+  for (const post of posts) post.hidden = !matches(post, current.hash);
+}
+window.addEventListener('hashchange', filterPosts);
+filterPosts();
+nav.hidden = false;
+</script>
 </body>
 </html>
