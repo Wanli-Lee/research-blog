@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="180" height="180">
+  <title>Vals AI · 竹叶 V</title>
+  <defs>
+    <linearGradient id="zivals-ink" x1="0" y1="0" x2="0.167" y2="1">
+      <stop offset="0" stop-color="#122f32"/>
+      <stop offset="0.25" stop-color="#215a54"/>
+      <stop offset="0.5" stop-color="#418576"/>
+      <stop offset="0.75" stop-color="#8db49c"/>
+      <stop offset="1" stop-color="#214d4a"/>
+    </linearGradient>
+    <linearGradient id="zivals-wash" x1="0" y1="0" x2="0.022" y2="1">
+      <stop offset="0" stop-color="#779f88"/>
+      <stop offset="0.33" stop-color="#679a8b"/>
+      <stop offset="0.67" stop-color="#226763"/>
+      <stop offset="1" stop-color="#153d42"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#zivals-ink)" d="M7 31Q33 31 56 26L49 34L82 108L117 24Q125 17 150 17Q127 30 117 53L78 135L68 139L22 42Z"/>
+  <clipPath id="zivals-letter">
+    <path d="M7 31Q33 31 56 26L49 34L82 108L117 24Q125 17 150 17Q127 30 117 53L78 135L68 139L22 42Z"/>
+  </clipPath>
+  <g clip-path="url(#zivals-letter)">
+    <path fill="#d6dfbf" d="M-12 123L-3 91L10 73L15 76L22 67L29 68L41 51L46 48L48 42L54 60L64 71L72 75L81 68L85 72L92 55L100 51L108 66L113 73L117 71L142 91L170 72V170H-12Z" opacity=".27"/>
+    <path fill="#eae6c7" d="M-10 111L13 88L18 90L31 70L38 68L45 58L50 75L57 73L71 97L50 93L38 100L21 99ZM58 108L91 84L102 67L109 74L114 85L123 79L147 101L172 80V126Z" opacity=".37"/>
+    <path fill="url(#zivals-wash)" d="M-10 122L5 99L19 93L34 76L39 78L50 68L64 98L72 107L98 80L108 86L111 80L118 86L127 95L137 91L159 80L169 91V161H-7Z"/>
+    <path fill="#f6edcb" d="M-4 109Q19 111 51 95Q64 89 74 93Q51 94 44 102Q38 107 18 110ZM38 121Q67 119 90 105Q119 86 153 103Q120 92 102 103Q78 117 38 121Z" opacity=".76"/>
+    <path fill="#164c48" d="M0 103L10 103L27 95L34 93L43 84L55 101L85 123L114 94L121 96L130 92L156 111L169 109V171H0Z"/>
+    <path fill="#112f33" d="M0 120L22 109L41 106L50 114L63 117L74 126L94 122L111 112L127 110L139 100L166 109V165H0Z"/>
+    <path fill="none" stroke="#c29451" stroke-width="0.96" stroke-linecap="round" stroke-linejoin="round" d="M0 125Q25 109 48 118Q75 132 98 126T166 111M0 133Q37 114 61 128M90 134Q118 128 147 124" opacity="0.98"/>
+  </g>
+  <path fill="#112f33" d="M13 35L10 27L53 26L33 38Z"/>
+  <path fill="none" stroke="#c29451" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" d="M38 41L74 122L124 29"/>
+  <path fill="none" stroke="#1d4541" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M132 15Q113 32 84 40M104 34L89 25M98 36L90 51"/>
+  <path fill="#21655d" d="M111 29Q92 8 64 17Q93 19 111 29M90 26Q67 19 57 35Q69 28 90 26M106 34Q77 32 68 49Q81 40 106 34M98 36Q85 50 89 68Q92 48 98 36M119 37Q133 30 149 47Q137 43 119 37M120 42Q135 51 132 71Q124 62 120 42Z"/>
+  <g transform="translate(119 102) scale(1.3)">
+    <path fill="#b83e2e" d="M0 0L9 .3L8.8 13L.2 12.8Z"/>
+    <path fill="none" stroke="#fff2da" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" d="M2 2H7V6H2ZM4 2V6M2 8H7M2 10H5V12M7 8V12"/>
+  </g>
+</svg>

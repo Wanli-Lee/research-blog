@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="32" height="32">
+  <title>GDPx · 四字合印</title>
+  <style>@media(prefers-color-scheme:dark){svg{background:#faf8ee;border-radius:18%}}</style>
+  <g transform="translate(-10 -10) scale(1.12)">
+    <path fill="#112f33" d="M74 23L73 42Q62 20 44 30Q32 36 36 58Q40 75 59 67L59 53L50 48H78L73 53V70C44 86 16 71 19 45Q22 11 62 19ZM82 19H109C152 18 151 75 110 75H82L88 70V25ZM102 25V69C132 71 132 23 102 25ZM20 83H49C88 81 87 119 47 119H42V135L52 140H20L25 134V90ZM42 89V113Q61 114 60 100Q60 89 42 89Z" stroke="#112f33" stroke-width="3"/>
+    <path fill="#bc422c" d="M80 86H101L112 102L125 86H142L120 110L142 140H118L107 122L92 140H74L99 111Z"/>
+  </g>
+</svg>

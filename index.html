@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research Blog · Wanli Li</title>
-<meta name="description" content="Wanli Li 的研究手记：模型训练、Agent 评测、视频生成与世界模型、具身智能。">
+<meta name="description" content="Wanli Li 的研究手记：模型训练、AI 评测、视频生成与世界模型、具身智能。">
 <link rel="canonical" href="https://wanli-lee.github.io/research-blog/">
+<link rel="icon" type="image/png" sizes="180x180" href="assets/icons/blog.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="assets/icons/blog.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/blog.png">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#faf9f6;color:#162c35;font:16px/1.7 system-ui,-apple-system,"PingFang SC",sans-serif}
@@ -17,9 +20,14 @@ header{border-bottom:1px solid #d6dfd9}
 header .wrap,footer,.metadata{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header .wrap{padding:18px 0;font-size:14px}
 .name{font:600 22px Georgia,serif}
+.name,.metadata span{display:inline-flex;align-items:center;gap:9px}
+.name:before{content:"";width:62px;height:36px;background:center/contain no-repeat url(assets/icons/signature.svg)}
+.metadata span:before{content:"";flex:none;width:38px;height:38px;background:center/contain no-repeat var(--icon)}
 h1,h2,p{margin:0}
 h1{font:normal clamp(44px,7vw,82px)/1.05 Georgia,serif;letter-spacing:-.05em;margin:14px 0 18px}
 .intro{padding:clamp(32px,4vw,54px) 0 20px}
+.intro h1{display:flex;align-items:center;gap:.32em}
+.intro h1:after{content:"";width:1.12em;height:1.12em;background:center/contain no-repeat url(assets/icons/prints/blog.svg)}
 .topics{display:flex;flex-wrap:wrap;gap:6px 26px;border-bottom:1px solid #cad9d3}
 .topics[hidden]{display:none}
 .topics a{display:flex;align-items:baseline;gap:7px;font-size:15px;padding:9px 0;border-bottom:3px solid transparent;color:#48605e}
@@ -37,6 +45,9 @@ h1{font:normal clamp(44px,7vw,82px)/1.05 Georgia,serif;letter-spacing:-.05em;mar
 footer{padding:25px 0 50px}
 @media(max-width:760px){.story{grid-template-columns:1fr;gap:16px;padding:24px 0}.intro{padding:30px 0 8px}.topics{gap:2px 18px}.topics a{font-size:14px}.metadata{font-size:11px}.story h2{margin:10px 0}footer{letter-spacing:0}.story img{max-width:320px;justify-self:center}}
 @media(max-width:540px){.topics{display:grid;grid-template-columns:auto 1fr;column-gap:24px}.topics a{justify-self:start}.story img{display:none}.story p{font-size:15px}.read{margin-top:10px}}
+@media(max-width:540px){.metadata{letter-spacing:0;gap:6px}.metadata span{gap:6px}.name:before{width:52px}}
+@media(max-width:540px){.metadata span:before{width:30px;height:30px}.intro h1{font-size:clamp(38px,11.5vw,52px)}}
+@media(max-width:360px){.metadata{font-size:10px}.metadata span:before{width:24px;height:24px}}
 </style>
 </head>
 <body>
@@ -49,12 +60,12 @@ footer{padding:25px 0 50px}
   <nav class="topics" aria-label="按研究方向筛选" hidden>
     <a href="#all">全部文章</a>
     <a href="#training">模型训练</a>
-    <a href="#evaluation">Agent 评测</a>
+    <a href="#evaluation">AI 评测</a>
     <a href="#world">视频生成与世界模型</a>
     <a href="#embodied">具身智能</a>
   </nav>
   <article data-topic="training">
-    <a class="story" href="posts/aligning-claude/">
+    <a class="story" style="--icon:url(assets/icons/prints/claude.svg)" href="posts/aligning-claude/">
       <img src="posts/aligning-claude/cover.svg" width="580" height="396" alt="上一代 Claude 的执行记录在出错处被截断，改写后进入下一代训练">
       <div>
         <div class="metadata"><span>MODEL TRAINING　/　ALIGNMENT</span><time datetime="2026-12-23">2026.12.23</time></div>
@@ -65,40 +76,40 @@ footer{padding:25px 0 50px}
     </a>
   </article>
   <article data-topic="evaluation">
-    <a class="story" href="posts/artificial-analysis/">
+    <a class="story" style="--icon:url(assets/icons/prints/aa.svg)" href="posts/artificial-analysis/">
       <img src="assets/aa-index.svg" width="580" height="378" alt="金融与法律的五套评测权重对照">
       <div>
-        <div class="metadata"><span>AGENT EVALUATION</span><time datetime="2026-12-22">2026.12.22</time></div>
-        <h2 lang="zh-CN">Artificial Analysis：11 项评测指数的构成与权重</h2>
-        <p lang="zh-CN">整理 AA 的综合智能、编程、决策、安全响应和网络安全五项指数，比较六个行业在选题和权重上的差异。</p>
+        <div class="metadata"><span>AI EVALUATION</span><time datetime="2026-12-22">2026.12.22</time></div>
+        <h2 lang="zh-CN">Artificial Analysis：模型能力评测与指数体系</h2>
+        <p lang="zh-CN">AA 的 11 项指数由哪些评测组成？对照 60 个单项条目，查看同一套题在六个行业中的权重。</p>
         <span class="read" lang="zh-CN">阅读文章　→</span>
       </div>
     </a>
   </article>
   <article data-topic="evaluation">
-    <a class="story" href="posts/vals-ai/">
+    <a class="story" style="--icon:url(assets/icons/prints/vals.svg)" href="posts/vals-ai/">
       <img src="assets/vals-ai.svg" width="580" height="378" alt="Vals 综合指数中金融与编程合计占 88.9%">
       <div>
-        <div class="metadata"><span>AGENT EVALUATION</span><time datetime="2026-12-22">2026.12.22</time></div>
-        <h2 lang="zh-CN">Vals AI：自研 Benchmark 与评测指数</h2>
-        <p lang="zh-CN">Vals Index 的八项评测里，六项由 Vals 自研。按出题团队梳理各项评测的动机、任务和验收方法，再看它们如何进入不同指数。</p>
+        <div class="metadata"><span>AI EVALUATION</span><time datetime="2026-12-22">2026.12.22</time></div>
+        <h2 lang="zh-CN">Vals AI：专业工作评测与行业指数体系</h2>
+        <p lang="zh-CN">从 Excel 建模、法律检索到软件开发，拆解 Vals 如何出题和验收。目录收录 48 个条目，可反查各项评测的指数权重。</p>
         <span class="read" lang="zh-CN">阅读文章　→</span>
       </div>
     </a>
   </article>
   <article data-topic="evaluation">
-    <a class="story" href="posts/gdpx/">
+    <a class="story" style="--icon:url(assets/icons/prints/gdpx.svg)" href="posts/gdpx/">
       <img src="assets/gdpx.svg" width="580" height="400" alt="三份工作交付物：财务工作簿、工程零件和测试记录，分别接受不同的复核">
       <div>
-        <div class="metadata"><span>AGENT EVALUATION</span><time datetime="2026-12-22">2026.12.22</time></div>
-        <h2 lang="zh-CN">GDPx：11 个领域的任务与评测方法</h2>
-        <p lang="zh-CN">SemiAnalysis 请 14 家团队用 11 个领域的专业任务评测 AI Agent。从排查训练故障、做并购尽调到验证芯片设计，逐一介绍出题团队、任务环境和验收标准。</p>
+        <div class="metadata"><span>AI EVALUATION</span><time datetime="2026-12-22">2026.12.22</time></div>
+        <h2 lang="zh-CN">SemiAnalysis GDPx：高价值行业的 Agent 评测</h2>
+        <p lang="zh-CN">14 家团队为 11 个领域设计专业任务。以训练故障排查、并购尽调和芯片验证为例，介绍任务环境、交付物与验收标准。</p>
         <span class="read" lang="zh-CN">阅读文章　→</span>
       </div>
     </a>
   </article>
   <article data-topic="world">
-    <a class="story" href="posts/videogen/">
+    <a class="story" style="--icon:url(assets/icons/prints/video.svg)" href="posts/videogen/">
       <img src="assets/videogen.svg" width="580" height="415" alt="橙色杯子和机械夹爪从噪声中逐渐显现">
       <div>
         <div class="metadata"><span>VIDEO GENERATION</span><time datetime="2026-12-21">2026.12.21</time></div>
@@ -109,7 +120,7 @@ footer{padding:25px 0 50px}
     </a>
   </article>
   <article data-topic="world">
-    <a class="story" href="posts/code-world-model/">
+    <a class="story" style="--icon:url(assets/icons/prints/world.svg)" href="posts/code-world-model/">
       <img src="assets/code-world-model.svg" width="480" height="270" alt="杯子被连续推了两次，第二次越过桌沿">
       <div>
         <div class="metadata"><span>WORLD MODELS</span><time datetime="2026-12-21">2026.12.21</time></div>
@@ -120,7 +131,7 @@ footer{padding:25px 0 50px}
     </a>
   </article>
   <article data-topic="embodied">
-    <a class="story" href="posts/pi-series/">
+    <a class="story" style="--icon:url(assets/icons/prints/pi.svg)" href="posts/pi-series/">
       <img src="assets/pi-series.svg" width="480" height="270" alt="A robot gripper moving a cup to a tray">
       <div>
         <div class="metadata"><span>EMBODIED INTELLIGENCE</span><time datetime="2026-12-20">2026.12.20</time></div>

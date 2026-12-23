@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="32" height="32">
+  <title>Code World Model · CWM</title>
+  <style>@media(prefers-color-scheme:dark){svg{background:#faf8ee;border-radius:18%}}</style>
+  <path fill="#112f33" d="M131 22L129 52Q114 22 75 28C19 39 29 126 83 132Q108 135 137 108Q129 144 78 144C-12 141-13 23 74 17Q101 14 118 24Z" stroke="#112f33" stroke-width="5"/>
+  <path fill="#112f33" d="M46 55H63L70 85L79 55H89L98 85L106 55H118L103 112H91L83 83L74 112H61Z"/>
+  <path fill="#bc422c" d="M106 112L118 55H128L134 80L143 55H154L158 112H145L143 81L137 106H128L122 81L118 112Z"/>
+</svg>

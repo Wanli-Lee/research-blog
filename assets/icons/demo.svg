@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="32" height="32">
+  <title>Code to Video · C ▸ V</title>
+  <style>@media(prefers-color-scheme:dark){svg{background:#faf8ee;border-radius:18%}}</style>
+  <g transform="translate(0 -12) scale(1 1.1)">
+    <path fill="#112f33" d="M72 40L70 69Q63 43 44 49C14 59 24 143 68 105Q74 102 76 97C61 149 4 136 5 85C5 48 35 25 64 42ZM72 47L101 43L98 49L117 106L139 51L131 45L157 41Q147 53 143 63L115 132L108 132L79 56Z" stroke="#112f33" stroke-width="4"/>
+    <path fill="#bc422c" d="M45 60L82 84L45 106Z"/>
+  </g>
+</svg>

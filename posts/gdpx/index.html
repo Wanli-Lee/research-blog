@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GDPx 调研：11 个领域的任务与评测方法 · Wanli Li</title>
+<title>SemiAnalysis GDPx：高价值行业的 Agent 评测 · Wanli Li</title>
 <meta name="description" content="SemiAnalysis 的 GDPx 覆盖哪些领域？整理 14 家团队的出题思路、实际任务、评分方法和模型表现。">
 <meta name="author" content="Wanli Li">
 <link rel="canonical" href="https://wanli-lee.github.io/research-blog/posts/gdpx/">
+<link rel="icon" type="image/png" sizes="180x180" href="../../assets/icons/gdpx.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../../assets/icons/gdpx.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/icons/gdpx.png">
 <style>
 :root{--paper:#f9f8f3;--ink:#172f32;--muted:#49635f;--green:#00695c;--rule:#d0dcd5;--rust:#a8451e;--mint:#e5efe8;--serif:"Songti SC","Noto Serif CJK SC",STSong,serif;--mono:Menlo,Consolas,monospace}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.9 system-ui,"PingFang SC",sans-serif;overflow-wrap:anywhere}
@@ -35,13 +38,15 @@ details{border-top:1px solid var(--rule);margin-top:14px;padding:10px 0 0;font-s
 @media(max-width:550px){.spec pre{font-size:13px;padding:12px}.spec figcaption{padding:9px 12px}}
 .prompt{overflow-wrap:anywhere}.prompt p:last-child,.prompt ul:last-child{margin-bottom:0}.prompt li{margin:.45em 0}.prompt code{white-space:normal;overflow-wrap:anywhere}.case-title{font-size:16px;color:var(--muted)}.case-title a{white-space:nowrap}article h3[id]{scroll-margin-top:85px;overflow-wrap:anywhere}.tasklinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 24px;font-size:15px}
 .row .sample-link{display:block;font-size:14px;line-height:1.6;text-decoration:underline;text-decoration-color:#a7c8bd;text-underline-offset:3px;overflow-wrap:anywhere}.row .sample-link+.sample-link{margin-top:6px}.row .field-link{font-weight:650}.sample-note{margin:20px 0 10px}.row small{overflow-wrap:anywhere}@media(max-width:850px){.row .field-link{grid-column:2}.row .sample-link{font-size:15px}}
+h1 i{font-size:clamp(30px,5.1vw,61px);line-height:1.15;text-wrap:balance;letter-spacing:-.04em}
+@media(max-width:850px){h1 i{font-size:clamp(30px,9vw,60px)}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a href="../../index.html">← Research Blog</a><span class="tag">WANLI LI　/　GDPx</span><a href="#map">领域目录 ↓</a></div></header>
+<header><div class="wrap"><a href="../../index.html#evaluation">← AI 评测</a><span class="tag">WANLI LI　/　GDPx</span><a href="#map">领域目录 ↓</a></div></header>
 <main class="wrap">
-<div class="hero"><div><div class="tag">AGENT EVALUATION　 /　 <time datetime="2026-12-22">2026.12.22</time></div>
-<h1><i>GDPx</i>11 个领域的任务与评测方法</h1>
+<div class="hero"><div><div class="tag">AI EVALUATION　 /　 <time datetime="2026-12-22">2026.12.22</time></div>
+<h1><i>SemiAnalysis GDPx</i>高价值行业的 Agent 评测</h1>
 <p>GDPx 是 SemiAnalysis 推出的 AI Agent 评测。14 家团队围绕 11 个领域设计了专业任务，让 Agent 在给定时间内使用行业软件和项目资料完成工作，再按各行业的标准验收。</p>
 <p>例如，财务尽调要求改好一份已有的 Excel 工作簿，芯片设计的第一题要求实现运行 TensorFlow Lite int8 计算图的硬件加速器，量化交易则要在未见过的交易日里跑赢原有策略。</p>
 <small>文 / Wanli Li　·　11 个领域　/　14 家出题团队</small></div>
@@ -797,7 +802,7 @@ tools/            board.cpp、ppa.py、lec.py、flow/ 等
 <p><a href="https://gdpx.semianalysis.com/rollouts">GDPx by SemiAnalysis · 公开运行记录</a>：14 家团队各一道样题，每题 12 次运行。2026 年 12 月 22 日复核。中文译文依据对应任务页的 The task；文件数量和工具信息补自公开执行记录，验收说明另标出题面、工单或首发报告的依据。得分取自各题的 <code>score</code> 字段。</p>
 <p>Watchtower、Surface Marker Binding 和 Current Payments 给出题意概述和官网列出的时间与机器配置，评分部分为团队说明。其余 11 题给出中文译文。环境框的 # 数字是相应主会话中的事件编号，链接打开该题的公开运行页。</p></section>
 </article></div>
-<footer><a href="../../index.html">← Research Blog</a><span>© 2026 Wanli Li</span><a href="#map">返回目录 ↑</a></footer>
+<footer><a href="../../index.html#evaluation">← AI 评测</a><span>© 2026 Wanli Li</span><a href="#map">返回目录 ↑</a></footer>
 </main>
 <script>
 const spanInput=document.querySelector('#span'), prob=document.querySelector('#prob');

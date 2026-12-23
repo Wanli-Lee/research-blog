@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="32" height="32">
+  <title>π Series · 机械关节</title>
+  <style>@media(prefers-color-scheme:dark){svg{background:#faf8ee;border-radius:18%}}</style>
+  <path fill="#112f33" d="M42 43L65 45Q65 89 45 119Q34 137 14 125L12 119Q36 102 42 43M91 42L119 37L105 99Q103 125 139 99Q136 133 101 133Q78 133 82 107Z" stroke="#112f33" stroke-width="5"/>
+  <path fill="#21655d" d="M4 58Q14 31 39 30L154 20Q150 48 110 50Z"/>
+  <path fill="#bc422c" d="M112 73L124 57H154V71H132L127 78L133 84H154V98H123L112 84Z"/>
+  <circle fill="#c29451" cx="103" cy="77" r="10"/>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="180" height="180">
+  <title>VG</title>
+  <defs>
+    <linearGradient id="zivg-ink" x1="0" y1="0" x2="0.167" y2="1">
+      <stop offset="0" stop-color="#112e4b"/>
+      <stop offset="0.25" stop-color="#1b4d6c"/>
+      <stop offset="0.5" stop-color="#287896"/>
+      <stop offset="0.75" stop-color="#6d9bba"/>
+      <stop offset="1" stop-color="#21506b"/>
+    </linearGradient>
+    <linearGradient id="zivg-vermilion" x1="0" y1="0" x2="0.278" y2="1">
+      <stop offset="0" stop-color="#932c20"/>
+      <stop offset="0.5" stop-color="#cf5532"/>
+      <stop offset="1" stop-color="#e18543"/>
+    </linearGradient>
+    <linearGradient id="zivg-wash" x1="0" y1="0" x2="0.022" y2="1">
+      <stop offset="0" stop-color="#4d8191"/>
+      <stop offset="0.33" stop-color="#457e93"/>
+      <stop offset="0.67" stop-color="#183e56"/>
+      <stop offset="1" stop-color="#153d42"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#zivg-ink)" d="M146 33L144 62Q133 38 113 46C86 56 78 126 112 122Q127 123 126 111V93L105 83L155 79L147 94V119C118 142 74 132 71 94Q70 48 109 34Q125 28 139 36Z"/>
+  <clipPath id="zivg-g">
+    <path d="M146 33L144 62Q133 38 113 46C86 56 78 126 112 122Q127 123 126 111V93L105 83L155 79L147 94V119C118 142 74 132 71 94Q70 48 109 34Q125 28 139 36Z"/>
+  </clipPath>
+  <g clip-path="url(#zivg-g)">
+    <path fill="#d6dfbf" d="M-12 123L-3 91L10 73L15 76L22 67L29 68L41 51L46 48L48 42L54 60L64 71L72 75L81 68L85 72L92 55L100 51L108 66L113 73L117 71L142 91L170 72V170H-12Z" opacity=".27"/>
+    <path fill="#eae6c7" d="M-10 111L13 88L18 90L31 70L38 68L45 58L50 75L57 73L71 97L50 93L38 100L21 99ZM58 108L91 84L102 67L109 74L114 85L123 79L147 101L172 80V126Z" opacity=".37"/>
+    <path fill="url(#zivg-wash)" d="M-10 122L5 99L19 93L34 76L39 78L50 68L64 98L72 107L98 80L108 86L111 80L118 86L127 95L137 91L159 80L169 91V161H-7Z"/>
+    <path fill="#f6edcb" d="M-4 109Q19 111 51 95Q64 89 74 93Q51 94 44 102Q38 107 18 110ZM38 121Q67 119 90 105Q119 86 153 103Q120 92 102 103Q78 117 38 121Z" opacity=".76"/>
+    <path fill="#25465f" d="M0 103L10 103L27 95L34 93L43 84L55 101L85 123L114 94L121 96L130 92L156 111L169 109V171H0Z"/>
+    <path fill="#132f41" d="M0 120L22 109L41 106L50 114L63 117L74 126L94 122L111 112L127 110L139 100L166 109V165H0Z"/>
+    <path fill="none" stroke="#c29451" stroke-width="0.96" stroke-linecap="round" stroke-linejoin="round" d="M0 125Q25 109 48 118Q75 132 98 126T166 111M0 133Q37 114 61 128M90 134Q118 128 147 124" opacity="0.98"/>
+  </g>
+  <path fill="#faf8ed" d="M50 111L88 31L99 29L58 133Z"/>
+  <path fill="url(#zivg-ink)" d="M2 35L42 32L36 39L58 100L83 33L101 30Q94 34 89 49L54 133L48 134L12 45Z"/>
+  <clipPath id="zivg-v">
+    <path d="M2 35L42 32L36 39L58 100L83 33L101 30Q94 34 89 49L54 133L48 134L12 45Z"/>
+  </clipPath>
+  <g clip-path="url(#zivg-v)">
+    <path fill="#d6dfbf" d="M-12 123L-3 91L10 73L15 76L22 67L29 68L41 51L46 48L48 42L54 60L64 71L72 75L81 68L85 72L92 55L100 51L108 66L113 73L117 71L142 91L170 72V170H-12Z" opacity=".27"/>
+    <path fill="#eae6c7" d="M-10 111L13 88L18 90L31 70L38 68L45 58L50 75L57 73L71 97L50 93L38 100L21 99ZM58 108L91 84L102 67L109 74L114 85L123 79L147 101L172 80V126Z" opacity=".37"/>
+    <path fill="url(#zivg-wash)" d="M-10 122L5 99L19 93L34 76L39 78L50 68L64 98L72 107L98 80L108 86L111 80L118 86L127 95L137 91L159 80L169 91V161H-7Z"/>
+    <path fill="#f6edcb" d="M-4 109Q19 111 51 95Q64 89 74 93Q51 94 44 102Q38 107 18 110ZM38 121Q67 119 90 105Q119 86 153 103Q120 92 102 103Q78 117 38 121Z" opacity=".76"/>
+    <path fill="#25465f" d="M0 103L10 103L27 95L34 93L43 84L55 101L85 123L114 94L121 96L130 92L156 111L169 109V171H0Z"/>
+    <path fill="#132f41" d="M0 120L22 109L41 106L50 114L63 117L74 126L94 122L111 112L127 110L139 100L166 109V165H0Z"/>
+    <path fill="none" stroke="#c29451" stroke-width="0.96" stroke-linecap="round" stroke-linejoin="round" d="M0 125Q25 109 48 118Q75 132 98 126T166 111M0 133Q37 114 61 128M90 134Q118 128 147 124" opacity="0.98"/>
+  </g>
+  <path fill="url(#zivg-vermilion)" d="M49 32L72 46L49 60Z"/>
+  <path fill="none" stroke="#c29451" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" d="M18 44L51 123L73 70M97 56Q74 84 94 114"/>
+  <g transform="translate(15 109) scale(1.12)">
+    <path fill="#b83e2e" d="M0 0L9 .3L8.8 13L.2 12.8Z"/>
+    <path fill="none" stroke="#fff2da" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" d="M2 2H7V6H2ZM4 2V6M2 8H7M2 10H5V12M7 8V12"/>
+  </g>
+</svg>
