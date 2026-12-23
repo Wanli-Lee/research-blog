@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="32" height="32">
-  <title>Artificial Analysis · AA 双峰</title>
-  <style>@media(prefers-color-scheme:dark){svg{background:#faf8ee;border-radius:18%}}</style>
-  <path fill="#347364" d="M60 126L99 20H111L154 127H130L119 98H86L75 126ZM92 82H114L103 51Z"/>
-  <path fill="#112f33" d="M2 127L43 20H56L99 127H73L63 98H31L21 127ZM37 82H58L48 51Z"/>
-  <path fill="#c29451" d="M13 91L123 79L126 87L14 100Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="32" height="32">
+  <title>Artificial Analysis</title>
+  <style>@media (prefers-color-scheme:dark){path{fill:#e1f1e9}}</style>
+  <path fill="#146151" fill-rule="evenodd" d="M.5 39 12.9 9H19L23 18L19.6 26L15.8 17.5L11.6 28H17.5L15.1 34H9.2L7.2 39ZM16.5 39L29.2 9H35.5L48 39H41.3L39.3 34H27L24.9 39ZM29 28H37L32.8 17Z"/>
 </svg>

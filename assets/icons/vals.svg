@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="32" height="32">
-  <title>Vals AI · 竹叶 V</title>
-  <style>@media(prefers-color-scheme:dark){svg{background:#faf8ee;border-radius:18%}}</style>
-  <path fill="#112f33" d="M3 24L49 20L80 101L115 19L150 15L82 142H65Z"/>
-  <path fill="#48897e" d="M122 23Q90 1 60 14L115 29Q77 22 70 58L116 33L146 63Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="32" height="32">
+  <title>Vals AI</title>
+  <style>@media (prefers-color-scheme:dark){path{fill:#e1f1e9}}</style>
+  <path fill="#223b40" d="M3 7H13L27.5 40.5H18ZM27.1 30.4 37.3 7H46L31.4 40.5Z"/>
 </svg>

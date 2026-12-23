@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="32" height="32">
-  <title>GDPx · 四字合印</title>
-  <style>@media(prefers-color-scheme:dark){svg{background:#faf8ee;border-radius:18%}}</style>
-  <g transform="translate(-10 -10) scale(1.12)">
-    <path fill="#112f33" d="M74 23L73 42Q62 20 44 30Q32 36 36 58Q40 75 59 67L59 53L50 48H78L73 53V70C44 86 16 71 19 45Q22 11 62 19ZM82 19H109C152 18 151 75 110 75H82L88 70V25ZM102 25V69C132 71 132 23 102 25ZM20 83H49C88 81 87 119 47 119H42V135L52 140H20L25 134V90ZM42 89V113Q61 114 60 100Q60 89 42 89Z" stroke="#112f33" stroke-width="3"/>
-    <path fill="#bc422c" d="M80 86H101L112 102L125 86H142L120 110L142 140H118L107 122L92 140H74L99 111Z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="32" height="32">
+  <title>SemiAnalysis GDPx</title>
+  <style>@media (prefers-color-scheme:dark){path{fill:#e1f1e9}}</style>
+  <path fill="#294e61" fill-rule="evenodd" d="M22.5 10A10.5 10.5 0 1 0 22.5 18V12H12.5V16H18.1A6.3 6.3 0 1 1 18.4 10ZM26 3H34A10 10 0 0 1 34 23H26ZM31 7.5V18.5H34A5.5 5.5 0 1 0 34 7.5ZM4 26H15A7.3 7.3 0 1 1 15 40.6H9V46H4ZM9 30.3V36.3H14.5A3 3 0 1 0 14.5 30.3ZM25 28H31.5L35 33.1 38.6 28H45L38.3 36.8 45.3 46H38.7L35 40.6 31.2 46H24.7L31.7 36.8Z"/>
 </svg>

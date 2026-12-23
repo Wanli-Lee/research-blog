@@ -1,9 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="32" height="32">
-  <title>VG</title>
-  <style>@media(prefers-color-scheme:dark){svg{background:#faf8ee;border-radius:18%}}</style>
-  <g transform="translate(0 -14) scale(1 1.15)">
-    <path fill="#163d57" d="M146 33L144 62Q133 38 113 46C86 56 78 126 112 122Q127 123 126 111V93L105 83L155 79L147 94V119C118 142 74 132 71 94Q70 48 109 34Q125 28 139 36Z" stroke="#163d57" stroke-width="3"/>
-    <path fill="#1d5d6a" d="M2 35L42 32L36 39L58 100L83 33L101 30Q94 34 89 49L54 133L48 134L12 45Z" stroke="#1d5d6a" stroke-width="5"/>
-    <path fill="#bc422c" d="M49 29L76 46L49 63Z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="32" height="32">
+  <title>VideoGen</title>
+  <style>@media (prefers-color-scheme:dark){path{fill:#e1f1e9}}</style>
+  <path fill="#4b577d" d="M40.6 12.8A20 20 0 1 0 44 24V21H34V27H37.2A13.5 13.5 0 1 1 35.1 16.4ZM19 15.5V32.5L32.5 24Z"/>
 </svg>

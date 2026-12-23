@@ -1,29 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="32" height="32">
-  <title>Claude · C 与十二瓣花</title>
-  <style>@media(prefers-color-scheme:dark){svg{background:#faf8ee;border-radius:18%}}</style>
-  <path fill="#823623" d="M132 21Q128 36 129 62Q112 22 83 26C30 33 28 126 82 132Q111 134 136 102Q128 142 79 143C-13 140 1 11 87 16Q103 15 121 25Z" stroke="#823623" stroke-width="6"/>
-  <g transform="rotate(0 101 81)">
-    <path fill="#c85731" d="M93 84L92 45L108 40L106 85Z"/>
-  </g>
-  <g transform="rotate(45 101 81)">
-    <path fill="#c85731" d="M93 84L92 45L108 40L106 85Z"/>
-  </g>
-  <g transform="rotate(90 101 81)">
-    <path fill="#c85731" d="M93 84L92 45L108 40L106 85Z"/>
-  </g>
-  <g transform="rotate(135 101 81)">
-    <path fill="#c85731" d="M93 84L92 45L108 40L106 85Z"/>
-  </g>
-  <g transform="rotate(180 101 81)">
-    <path fill="#c85731" d="M93 84L92 45L108 40L106 85Z"/>
-  </g>
-  <g transform="rotate(225 101 81)">
-    <path fill="#c85731" d="M93 84L92 45L108 40L106 85Z"/>
-  </g>
-  <g transform="rotate(270 101 81)">
-    <path fill="#c85731" d="M93 84L92 45L108 40L106 85Z"/>
-  </g>
-  <g transform="rotate(315 101 81)">
-    <path fill="#c85731" d="M93 84L92 45L108 40L106 85Z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="32" height="32">
+  <title>Claude</title>
+  <style>@media (prefers-color-scheme:dark){path{fill:#f6aa87}}</style>
+  <path fill="#c35f3d" d="M35.2 9.3A19.4 19.4 0 1 0 35.2 38.7L30.7 33.5A12.5 12.5 0 1 1 30.7 14.5ZM34.8 13C36.8 21.2 37.6 22 45.8 24C37.6 26 36.8 26.8 34.8 35C32.8 26.8 32 26 23.8 24C32 22 32.8 21.2 34.8 13Z"/>
 </svg>
