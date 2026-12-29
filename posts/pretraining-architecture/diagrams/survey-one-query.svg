@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370" width="760" height="370" role="img" aria-labelledby="t desc" font-family="system-ui,-apple-system,PingFang SC,Microsoft YaHei,sans-serif"><title id="t">Multi-Head Attention 的计算与残差相加</title><desc id="desc">以「是」为例。左图用一个 Head 的 Q4 对四个 Key 做匹配，再对四个 Value 加权求和。右图把 32 个 Head 的结果拼回 4096 维，再做输出投影和第一次残差相加。</desc><defs><marker id="m0" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#00695c"/></marker><marker id="m1" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#a74420"/></marker><marker id="m2" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#345d89"/></marker><marker id="m3" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#48635e"/></marker></defs>
+<rect width="100%" height="100%" fill="#f9f8f3"/>
+<text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">A</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">一个 Head 读四个位置</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">Head 1 / 32</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="118.5" y="58" width="143" height="32" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="190" y="74" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#345d89">“是” 的 Q4  [128]</text>
+<path d="M190 91V105H52M190 105H328" fill="none" stroke="#345d89" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M52 105V119" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<rect x="13" y="121" width="78" height="30" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="52" y="136" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">K1 · 中国</text>
+<path d="M52 152V175" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<path d="M144 105V119" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<rect x="105" y="121" width="78" height="30" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="144" y="136" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">K2 · 的</text>
+<path d="M144 152V175" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<path d="M236 105V119" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<rect x="197" y="121" width="78" height="30" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="236" y="136" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">K3 · 首都</text>
+<path d="M236 152V175" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<path d="M328 105V119" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<rect x="289" y="121" width="78" height="30" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="328" y="136" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">K4 · 是</text>
+<path d="M328 152V175" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="14" y="176.5" width="352" height="29" rx="5" fill="#fffefa" stroke="#bfcfc8"/>
+<text x="190" y="191" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#173d38">Scaled Dot Product  →  Softmax</text>
+<path d="M52 206V220" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<text x="52" y="236" dy=".34em" text-anchor="middle" font-size="15" font-weight="675" fill="#345d89">0.55</text>
+<rect x="17" y="255.5" width="70" height="29" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="52" y="270" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">× V1</text>
+<path d="M52 286V302H190" fill="none" stroke="#a74420" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M144 206V220" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<text x="144" y="236" dy=".34em" text-anchor="middle" font-size="15" font-weight="675" fill="#345d89">0.05</text>
+<rect x="109" y="255.5" width="70" height="29" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="144" y="270" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">× V2</text>
+<path d="M144 286V302H190" fill="none" stroke="#a74420" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236 206V220" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<text x="236" y="236" dy=".34em" text-anchor="middle" font-size="15" font-weight="675" fill="#345d89">0.30</text>
+<rect x="201" y="255.5" width="70" height="29" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="236" y="270" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">× V3</text>
+<path d="M236 286V302H190" fill="none" stroke="#a74420" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M328 206V220" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<text x="328" y="236" dy=".34em" text-anchor="middle" font-size="15" font-weight="675" fill="#345d89">0.10</text>
+<rect x="293" y="255.5" width="70" height="29" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="328" y="270" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">× V4</text>
+<path d="M328 286V302H190" fill="none" stroke="#a74420" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M190 302V317" fill="none" stroke="#a74420" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<rect x="82" y="319" width="216" height="32" rx="5" fill="#00695c" stroke="#00695c"/>
+<text x="190" y="335" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#fffefa">Weighted sum  [128]</text>
+<g transform="translate(380 0)"><text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">B</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">合并 32 个 Head</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">第 4 个位置</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="13" y="58" width="78" height="32" rx="5" fill="#00695c" stroke="#00695c"/>
+<text x="52" y="74" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#fffefa">Head 1</text>
+<text x="52" y="107" dy=".34em" text-anchor="middle" font-size="13" font-weight="580" fill="#48635e">[128]</text>
+<path d="M52 120V136H191" fill="none" stroke="#345d89" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="105" y="58" width="78" height="32" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="144" y="74" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#345d89">Head 2</text>
+<text x="144" y="107" dy=".34em" text-anchor="middle" font-size="13" font-weight="580" fill="#48635e">[128]</text>
+<path d="M144 120V136H191" fill="none" stroke="#345d89" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="289" y="58" width="78" height="32" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="328" y="74" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#345d89">Head 32</text>
+<text x="328" y="107" dy=".34em" text-anchor="middle" font-size="13" font-weight="580" fill="#48635e">[128]</text>
+<path d="M328 120V136H191" fill="none" stroke="#345d89" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="236" y="73" dy=".34em" text-anchor="middle" font-size="22" font-weight="720" fill="#48635e">···</text>
+<path d="M191 136V149" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<rect x="61.5" y="150" width="259" height="32" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="191" y="166" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#345d89">Concat   32 × 128 = 4096</text>
+<path d="M191 183V207" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<rect x="61" y="209" width="260" height="32" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="191" y="225" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#345d89">Output Projection  ·  Wo</text>
+<path d="M191 242V282" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<text x="204" y="261" dy=".34em" text-anchor="start" font-size="14" font-weight="620" fill="#345d89">a₄  [4096]</text>
+<rect x="152.5" y="283.5" width="77" height="31" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="191" y="299" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">Add</text>
+<path d="M100 299H150" fill="none" stroke="#a74420" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<text x="56" y="299" dy=".34em" text-anchor="middle" font-size="14" font-weight="620" fill="#a74420">x₄  [4096]</text>
+<path d="M191 315V334" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="191" y="350" dy=".34em" text-anchor="middle" font-size="15" font-weight="650" fill="#00695c">h₄  [4096]  →  FFN</text></g>
+<path stroke="#bfcfc8" d="M380 12V358"/>
+</svg>

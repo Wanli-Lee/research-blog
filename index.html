@@ -65,6 +65,17 @@ footer{padding:25px 0 50px}
     <a href="#embodied">具身智能</a>
   </nav>
   <article data-topic="training">
+    <a class="story" style="--icon:url(posts/pretraining-architecture/mark.svg)" href="posts/pretraining-architecture/">
+      <img src="posts/pretraining-architecture/cover.svg" width="580" height="396" alt="四个 Query Head 分别读取四组、两组和一组 KV">
+      <div>
+        <div class="metadata"><span>MODEL TRAINING　/　ARCHITECTURE</span><time datetime="2026-12-29">2026.12.29</time></div>
+        <h2 lang="zh-CN">Pre-training 架构调研</h2>
+        <p lang="zh-CN">一段 128K 的上下文，为什么光 KV Cache 就能占掉 96 GiB？跟着一个 token 走完 Transformer，再看 GQA、MLA、MoE 和 Engram 各自改了哪一步。</p>
+        <span class="read" lang="zh-CN">阅读文章　→</span>
+      </div>
+    </a>
+  </article>
+  <article data-topic="training">
     <a class="story" style="--icon:url(assets/icons/prints/claude.svg)" href="posts/aligning-claude/">
       <img src="posts/aligning-claude/cover.svg" width="580" height="396" alt="上一代 Claude 的执行记录在出错处被截断，改写后进入下一代训练">
       <div>

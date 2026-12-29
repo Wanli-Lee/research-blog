@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 264" width="760" height="264" role="img" aria-labelledby="t desc" font-family="system-ui,-apple-system,PingFang SC,Microsoft YaHei,sans-serif"><title id="t">Sparse Attention · 第 8 个 Query</title><desc id="desc">Indexer 选出位置，主分支读原始 KV。</desc><defs><marker id="m0" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#00695c"/></marker><marker id="m1" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#a74420"/></marker><marker id="m2" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#345d89"/></marker><marker id="m3" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#48635e"/></marker></defs>
+<rect width="100%" height="100%" fill="#f9f8f3"/>
+<text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">A</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">Indexer 选位置</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">Top-3</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="87" y="58.5" width="206" height="31" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="190" y="74" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#345d89">Index Query 8</text>
+<path d="M190 90V112" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="41" y="114.5" width="32" height="31" rx="5" fill="#ebeee9" stroke="#d6dbd5"/>
+<text x="57" y="130" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#75847f">1</text>
+<rect x="79" y="114.5" width="32" height="31" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="95" y="130" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">2</text>
+<path d="M95 146V163H190V181" fill="none" stroke="#a74420" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<rect x="117" y="114.5" width="32" height="31" rx="5" fill="#ebeee9" stroke="#d6dbd5"/>
+<text x="133" y="130" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#75847f">3</text>
+<rect x="155" y="114.5" width="32" height="31" rx="5" fill="#ebeee9" stroke="#d6dbd5"/>
+<text x="171" y="130" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#75847f">4</text>
+<rect x="193" y="114.5" width="32" height="31" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="209" y="130" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">5</text>
+<path d="M209 146V163H190V181" fill="none" stroke="#a74420" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<rect x="231" y="114.5" width="32" height="31" rx="5" fill="#ebeee9" stroke="#d6dbd5"/>
+<text x="247" y="130" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#75847f">6</text>
+<rect x="269" y="114.5" width="32" height="31" rx="5" fill="#ebeee9" stroke="#d6dbd5"/>
+<text x="285" y="130" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#75847f">7</text>
+<rect x="307" y="114.5" width="32" height="31" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="323" y="130" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">8</text>
+<path d="M323 146V163H190V181" fill="none" stroke="#a74420" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<rect x="78" y="182.5" width="224" height="33" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="190" y="199" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">IDs   { 2, 5, 8 }</text>
+<text x="190" y="239" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">8 个可见位置，先选出 3 个。</text>
+<g transform="translate(380 0)"><text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">B</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">Attention 取出原始 KV</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">Gather</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="82.5" y="60" width="79" height="32" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="122" y="76" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">K2   V2</text>
+<path d="M122 93V109H219V129" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="178.5" y="60" width="79" height="32" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="218" y="76" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">K5   V5</text>
+<path d="M218 93V109H219V129" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="274.5" y="60" width="79" height="32" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="314" y="76" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">K8   V8</text>
+<path d="M314 93V109H219V129" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="16" y="60" width="48" height="32" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="40" y="76" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#345d89">Q8</text>
+<path d="M40 93V148H74" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<rect x="76" y="130" width="272" height="36" rx="5" fill="#fffefa" stroke="#bfcfc8"/>
+<text x="212" y="148" dy=".34em" text-anchor="middle" font-size="13.5" font-weight="640" fill="#173d38">Scaled Dot-Product Attention</text>
+<path d="M212 167V184" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="130" y="185" width="164" height="30" rx="5" fill="#00695c" stroke="#00695c"/>
+<text x="212" y="200" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#fffefa">Output 8</text>
+<text x="190" y="239" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">用 Q8 重新打分，再对 3 个 V 加权求和。</text></g>
+<path stroke="#bfcfc8" d="M380 12V252"/>
+</svg>

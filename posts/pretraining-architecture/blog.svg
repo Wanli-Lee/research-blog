@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="32" height="32">
+  <title>Research Blog · LWL</title>
+  <style>@media(prefers-color-scheme:dark){svg{background:#faf8ee;border-radius:18%}}</style>
+  <path fill="#193e3d" d="M6 27Q48 19 76 41V131Q43 112 6 120ZM84 41Q113 19 154 27V120Q117 112 84 131Z"/>
+  <g transform="translate(23 48) scale(.8 .75)">
+    <g stroke="#fffdf4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="10">
+      <path d="M4 54C28 41 52 25 43 19C34 13 22 58 7 68C24 58 43 68 54 48L61 35L56 62C61 62 74 46 81 33L76 59C88 53 126 9 112 12C102 14 94 50 81 64Q103 55 137 48"/>
+    </g>
+    <path fill="#fffdf4" d="M43 19Q35 22 19 51L7 68Q17 65 33 34Z M112 12Q104 16 92 44L81 64Q90 59 102 32Z"/>
+  </g>
+  <path fill="#c35b3b" d="M109 104H126V143L117 136L109 143Z"/>
+</svg>

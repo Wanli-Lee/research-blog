@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 612" width="760" height="612" role="img" aria-labelledby="title desc">
+<title id="title">MHA、GQA 和 MQA 的 KV 共享关系</title><desc id="desc">每行固定 32 个蓝色 Query。连线指向一对上下排列的 Key 和 Value。MHA 有 32 对，GQA 有 4 对，MQA 有 1 对。128K 上下文、BF16、Head Dim 128、Batch 1 的单层缓存依次为 2048、256 和 64 MiB。</desc>
+<rect width="100%" height="100%" fill="#f9f8f3"/>
+<circle cx="31" cy="24" r="6" fill="#375d87"/>
+<text x="43" y="29" text-anchor="start" font-size="15" fill="#375d87" font-weight="500" font-family="system-ui, -apple-system, PingFang SC, sans-serif">Query</text>
+<rect x="137" y="19" width="10" height="10" rx="2" fill="#00695c"/>
+<text x="153" y="29" text-anchor="start" font-size="15" fill="#00695c" font-weight="500" font-family="system-ui, -apple-system, PingFang SC, sans-serif">Key</text>
+<rect x="223" y="19" width="10" height="10" rx="2" fill="#b04c28"/>
+<text x="239" y="29" text-anchor="start" font-size="15" fill="#b04c28" font-weight="500" font-family="system-ui, -apple-system, PingFang SC, sans-serif">Value</text>
+<text x="734" y="29" text-anchor="end" font-size="15" fill="#48635e" font-weight="500" font-family="system-ui, -apple-system, PingFang SC, sans-serif">KV Cache / layer</text>
+<path d="M26 48H734" stroke="#bdcfc6" stroke-width="1" fill="none"/>
+<text x="26" y="73" text-anchor="start" font-size="21" fill="#00695c" font-weight="700" font-family="system-ui, -apple-system, PingFang SC, sans-serif">MHA</text>
+<text x="114" y="72" text-anchor="start" font-size="16" fill="#48635e" font-weight="500" font-family="system-ui, -apple-system, PingFang SC, sans-serif">32 Q  →  32 KV</text>
+<text x="734" y="73" text-anchor="end" font-size="20" fill="#183c36" font-weight="650" font-family="system-ui, -apple-system, PingFang SC, sans-serif">2048 MiB</text>
+<path d="M49 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="49" cy="115" r="6.7" fill="#375d87"/>
+<rect x="42" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="42" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M69 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="69" cy="115" r="6.7" fill="#375d87"/>
+<rect x="62" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="62" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M89 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="89" cy="115" r="6.7" fill="#375d87"/>
+<rect x="82" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="82" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M109 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="109" cy="115" r="6.7" fill="#375d87"/>
+<rect x="102" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="102" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M129 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="129" cy="115" r="6.7" fill="#375d87"/>
+<rect x="122" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="122" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M149 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="149" cy="115" r="6.7" fill="#375d87"/>
+<rect x="142" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="142" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M169 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="169" cy="115" r="6.7" fill="#375d87"/>
+<rect x="162" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="162" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M189 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="189" cy="115" r="6.7" fill="#375d87"/>
+<rect x="182" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="182" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M223 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="223" cy="115" r="6.7" fill="#375d87"/>
+<rect x="216" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="216" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M243 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="243" cy="115" r="6.7" fill="#375d87"/>
+<rect x="236" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="236" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M263 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="263" cy="115" r="6.7" fill="#375d87"/>
+<rect x="256" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="256" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M283 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="283" cy="115" r="6.7" fill="#375d87"/>
+<rect x="276" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="276" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M303 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="303" cy="115" r="6.7" fill="#375d87"/>
+<rect x="296" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="296" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M323 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="323" cy="115" r="6.7" fill="#375d87"/>
+<rect x="316" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="316" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M343 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="343" cy="115" r="6.7" fill="#375d87"/>
+<rect x="336" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="336" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M363 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="363" cy="115" r="6.7" fill="#375d87"/>
+<rect x="356" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="356" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M397 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="397" cy="115" r="6.7" fill="#375d87"/>
+<rect x="390" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="390" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M417 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="417" cy="115" r="6.7" fill="#375d87"/>
+<rect x="410" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="410" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M437 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="437" cy="115" r="6.7" fill="#375d87"/>
+<rect x="430" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="430" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M457 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="457" cy="115" r="6.7" fill="#375d87"/>
+<rect x="450" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="450" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M477 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="477" cy="115" r="6.7" fill="#375d87"/>
+<rect x="470" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="470" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M497 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="497" cy="115" r="6.7" fill="#375d87"/>
+<rect x="490" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="490" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M517 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="517" cy="115" r="6.7" fill="#375d87"/>
+<rect x="510" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="510" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M537 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="537" cy="115" r="6.7" fill="#375d87"/>
+<rect x="530" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="530" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M571 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="571" cy="115" r="6.7" fill="#375d87"/>
+<rect x="564" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="564" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M591 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="591" cy="115" r="6.7" fill="#375d87"/>
+<rect x="584" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="584" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M611 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="611" cy="115" r="6.7" fill="#375d87"/>
+<rect x="604" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="604" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M631 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="631" cy="115" r="6.7" fill="#375d87"/>
+<rect x="624" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="624" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M651 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="651" cy="115" r="6.7" fill="#375d87"/>
+<rect x="644" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="644" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M671 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="671" cy="115" r="6.7" fill="#375d87"/>
+<rect x="664" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="664" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M691 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="691" cy="115" r="6.7" fill="#375d87"/>
+<rect x="684" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="684" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M711 115V158" stroke="#648980" stroke-width="1.3" fill="none"/>
+<circle cx="711" cy="115" r="6.7" fill="#375d87"/>
+<rect x="704" y="158" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="704" y="175" width="14" height="15" rx="2" fill="#b04c28"/>
+<text x="189" y="104" text-anchor="middle" font-size="11" fill="#375d87" font-weight="650" font-family="system-ui, -apple-system, PingFang SC, sans-serif">Q8</text>
+<text x="223" y="104" text-anchor="middle" font-size="11" fill="#375d87" font-weight="650" font-family="system-ui, -apple-system, PingFang SC, sans-serif">Q9</text>
+<text x="380" y="210" text-anchor="middle" font-size="15" fill="#183c36" font-weight="550" font-family="system-ui, -apple-system, PingFang SC, sans-serif">每个 Q 独用一组 KV</text>
+<path d="M26 223H734" stroke="#bdcfc6" stroke-width="1" fill="none"/>
+<text x="26" y="248" text-anchor="start" font-size="21" fill="#00695c" font-weight="700" font-family="system-ui, -apple-system, PingFang SC, sans-serif">GQA</text>
+<text x="114" y="247" text-anchor="start" font-size="16" fill="#48635e" font-weight="500" font-family="system-ui, -apple-system, PingFang SC, sans-serif">32 Q  →  4 KV</text>
+<text x="734" y="248" text-anchor="end" font-size="20" fill="#183c36" font-weight="650" font-family="system-ui, -apple-system, PingFang SC, sans-serif">256 MiB</text>
+<path d="M49 313H189 M119 313V333" stroke="#648980" stroke-width="1.6" fill="none"/>
+<path d="M49 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="49" cy="290" r="6.7" fill="#375d87"/>
+<path d="M69 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="69" cy="290" r="6.7" fill="#375d87"/>
+<path d="M89 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="89" cy="290" r="6.7" fill="#375d87"/>
+<path d="M109 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="109" cy="290" r="6.7" fill="#375d87"/>
+<path d="M129 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="129" cy="290" r="6.7" fill="#375d87"/>
+<path d="M149 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="149" cy="290" r="6.7" fill="#375d87"/>
+<path d="M169 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="169" cy="290" r="6.7" fill="#375d87"/>
+<path d="M189 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="189" cy="290" r="6.7" fill="#375d87"/>
+<rect x="112" y="333" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="112" y="350" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M223 313H363 M293 313V333" stroke="#648980" stroke-width="1.6" fill="none"/>
+<path d="M223 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="223" cy="290" r="6.7" fill="#375d87"/>
+<path d="M243 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="243" cy="290" r="6.7" fill="#375d87"/>
+<path d="M263 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="263" cy="290" r="6.7" fill="#375d87"/>
+<path d="M283 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="283" cy="290" r="6.7" fill="#375d87"/>
+<path d="M303 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="303" cy="290" r="6.7" fill="#375d87"/>
+<path d="M323 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="323" cy="290" r="6.7" fill="#375d87"/>
+<path d="M343 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="343" cy="290" r="6.7" fill="#375d87"/>
+<path d="M363 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="363" cy="290" r="6.7" fill="#375d87"/>
+<rect x="286" y="333" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="286" y="350" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M397 313H537 M467 313V333" stroke="#648980" stroke-width="1.6" fill="none"/>
+<path d="M397 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="397" cy="290" r="6.7" fill="#375d87"/>
+<path d="M417 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="417" cy="290" r="6.7" fill="#375d87"/>
+<path d="M437 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="437" cy="290" r="6.7" fill="#375d87"/>
+<path d="M457 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="457" cy="290" r="6.7" fill="#375d87"/>
+<path d="M477 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="477" cy="290" r="6.7" fill="#375d87"/>
+<path d="M497 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="497" cy="290" r="6.7" fill="#375d87"/>
+<path d="M517 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="517" cy="290" r="6.7" fill="#375d87"/>
+<path d="M537 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="537" cy="290" r="6.7" fill="#375d87"/>
+<rect x="460" y="333" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="460" y="350" width="14" height="15" rx="2" fill="#b04c28"/>
+<path d="M571 313H711 M641 313V333" stroke="#648980" stroke-width="1.6" fill="none"/>
+<path d="M571 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="571" cy="290" r="6.7" fill="#375d87"/>
+<path d="M591 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="591" cy="290" r="6.7" fill="#375d87"/>
+<path d="M611 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="611" cy="290" r="6.7" fill="#375d87"/>
+<path d="M631 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="631" cy="290" r="6.7" fill="#375d87"/>
+<path d="M651 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="651" cy="290" r="6.7" fill="#375d87"/>
+<path d="M671 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="671" cy="290" r="6.7" fill="#375d87"/>
+<path d="M691 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="691" cy="290" r="6.7" fill="#375d87"/>
+<path d="M711 290V313" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="711" cy="290" r="6.7" fill="#375d87"/>
+<rect x="634" y="333" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="634" y="350" width="14" height="15" rx="2" fill="#b04c28"/>
+<text x="189" y="279" text-anchor="middle" font-size="11" fill="#375d87" font-weight="650" font-family="system-ui, -apple-system, PingFang SC, sans-serif">Q8</text>
+<text x="223" y="279" text-anchor="middle" font-size="11" fill="#375d87" font-weight="650" font-family="system-ui, -apple-system, PingFang SC, sans-serif">Q9</text>
+<text x="380" y="385" text-anchor="middle" font-size="15" fill="#183c36" font-weight="550" font-family="system-ui, -apple-system, PingFang SC, sans-serif">每 8 个 Q 共用一组 KV</text>
+<path d="M26 398H734" stroke="#bdcfc6" stroke-width="1" fill="none"/>
+<text x="26" y="423" text-anchor="start" font-size="21" fill="#00695c" font-weight="700" font-family="system-ui, -apple-system, PingFang SC, sans-serif">MQA</text>
+<text x="114" y="422" text-anchor="start" font-size="16" fill="#48635e" font-weight="500" font-family="system-ui, -apple-system, PingFang SC, sans-serif">32 Q  →  1 KV</text>
+<text x="734" y="423" text-anchor="end" font-size="20" fill="#183c36" font-weight="650" font-family="system-ui, -apple-system, PingFang SC, sans-serif">64 MiB</text>
+<path d="M49 488H711 M380 488V508" stroke="#648980" stroke-width="1.6" fill="none"/>
+<path d="M49 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="49" cy="465" r="6.7" fill="#375d87"/>
+<path d="M69 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="69" cy="465" r="6.7" fill="#375d87"/>
+<path d="M89 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="89" cy="465" r="6.7" fill="#375d87"/>
+<path d="M109 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="109" cy="465" r="6.7" fill="#375d87"/>
+<path d="M129 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="129" cy="465" r="6.7" fill="#375d87"/>
+<path d="M149 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="149" cy="465" r="6.7" fill="#375d87"/>
+<path d="M169 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="169" cy="465" r="6.7" fill="#375d87"/>
+<path d="M189 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="189" cy="465" r="6.7" fill="#375d87"/>
+<path d="M223 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="223" cy="465" r="6.7" fill="#375d87"/>
+<path d="M243 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="243" cy="465" r="6.7" fill="#375d87"/>
+<path d="M263 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="263" cy="465" r="6.7" fill="#375d87"/>
+<path d="M283 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="283" cy="465" r="6.7" fill="#375d87"/>
+<path d="M303 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="303" cy="465" r="6.7" fill="#375d87"/>
+<path d="M323 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="323" cy="465" r="6.7" fill="#375d87"/>
+<path d="M343 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="343" cy="465" r="6.7" fill="#375d87"/>
+<path d="M363 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="363" cy="465" r="6.7" fill="#375d87"/>
+<path d="M397 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="397" cy="465" r="6.7" fill="#375d87"/>
+<path d="M417 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="417" cy="465" r="6.7" fill="#375d87"/>
+<path d="M437 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="437" cy="465" r="6.7" fill="#375d87"/>
+<path d="M457 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="457" cy="465" r="6.7" fill="#375d87"/>
+<path d="M477 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="477" cy="465" r="6.7" fill="#375d87"/>
+<path d="M497 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="497" cy="465" r="6.7" fill="#375d87"/>
+<path d="M517 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="517" cy="465" r="6.7" fill="#375d87"/>
+<path d="M537 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="537" cy="465" r="6.7" fill="#375d87"/>
+<path d="M571 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="571" cy="465" r="6.7" fill="#375d87"/>
+<path d="M591 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="591" cy="465" r="6.7" fill="#375d87"/>
+<path d="M611 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="611" cy="465" r="6.7" fill="#375d87"/>
+<path d="M631 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="631" cy="465" r="6.7" fill="#375d87"/>
+<path d="M651 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="651" cy="465" r="6.7" fill="#375d87"/>
+<path d="M671 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="671" cy="465" r="6.7" fill="#375d87"/>
+<path d="M691 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="691" cy="465" r="6.7" fill="#375d87"/>
+<path d="M711 465V488" stroke="#88a09b" stroke-width="1.3" fill="none"/>
+<circle cx="711" cy="465" r="6.7" fill="#375d87"/>
+<rect x="373" y="508" width="14" height="15" rx="2" fill="#00695c"/>
+<rect x="373" y="525" width="14" height="15" rx="2" fill="#b04c28"/>
+<text x="189" y="454" text-anchor="middle" font-size="11" fill="#375d87" font-weight="650" font-family="system-ui, -apple-system, PingFang SC, sans-serif">Q8</text>
+<text x="223" y="454" text-anchor="middle" font-size="11" fill="#375d87" font-weight="650" font-family="system-ui, -apple-system, PingFang SC, sans-serif">Q9</text>
+<text x="380" y="560" text-anchor="middle" font-size="15" fill="#183c36" font-weight="550" font-family="system-ui, -apple-system, PingFang SC, sans-serif">全部 32 个 Q 共用一组 KV</text>
+<path d="M26 576H734" stroke="#bdcfc6" stroke-width="1" fill="none"/>
+<text x="380" y="600" text-anchor="middle" font-size="14" fill="#48635e" font-weight="500" font-family="system-ui, -apple-system, PingFang SC, sans-serif">Batch 1    ·    128K tokens    ·    Head Dim 128    ·    BF16</text>
+</svg>

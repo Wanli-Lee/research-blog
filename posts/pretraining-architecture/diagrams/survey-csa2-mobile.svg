@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 718" width="380" height="718" role="img" aria-labelledby="t desc" font-family="system-ui,-apple-system,PingFang SC,Microsoft YaHei,sans-serif"><title id="t">DeepSeek V4.1-Flash 的 CSA2 共享关系</title><desc id="desc">L21 生成全局主 KV。L22 到 L24 复用名单 A，L25 从同一份 KV 重新挑选名单 B。所有层仍用自己的 Q 计算 Attention。图中省略每层的局部窗口。</desc><defs><marker id="m0" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#00695c"/></marker><marker id="m1" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#a74420"/></marker><marker id="m2" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#345d89"/></marker><marker id="m3" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#48635e"/></marker></defs>
+<rect width="100%" height="100%" fill="#f9f8f3"/>
+<text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">A</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">CSA2 · Decoder</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">L21 – L40</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="41" y="70" dy=".34em" text-anchor="middle" font-size="13" font-weight="600" fill="#48635e">Layer</text>
+<text x="126" y="70" dy=".34em" text-anchor="middle" font-size="13" font-weight="600" fill="#48635e">Mode</text>
+<text x="235" y="70" dy=".34em" text-anchor="middle" font-size="13" font-weight="650" fill="#00695c">KV</text>
+<text x="322" y="70" dy=".34em" text-anchor="middle" font-size="13" font-weight="650" fill="#a74420">Top-512</text>
+<rect x="204" y="89" width="62" height="233" rx="5" fill="#e0efe8" stroke="#93bbaf"/>
+<text x="235" y="194" dy=".34em" text-anchor="middle" font-size="15" font-weight="710" fill="#00695c">L21</text>
+<text x="235" y="216" dy=".34em" text-anchor="middle" font-size="13" font-weight="620" fill="#00695c">共享</text>
+<text x="41" y="99" dy=".34em" text-anchor="middle" font-size="13" font-weight="610" fill="#173d38">21</text>
+<text x="126" y="99" dy=".34em" text-anchor="middle" font-size="13" font-weight="680" fill="#345d89">Full</text>
+<rect x="285" y="90.5" width="74" height="41" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="322" y="111" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">A</text>
+<text x="41" y="123" dy=".34em" text-anchor="middle" font-size="13" font-weight="610" fill="#173d38">22–24</text>
+<text x="126" y="123" dy=".34em" text-anchor="middle" font-size="13" font-weight="500" fill="#48635e">Reuse</text>
+<text x="41" y="147" dy=".34em" text-anchor="middle" font-size="13" font-weight="610" fill="#173d38">25</text>
+<text x="126" y="147" dy=".34em" text-anchor="middle" font-size="13" font-weight="680" fill="#345d89">Reindex</text>
+<rect x="285" y="138.5" width="74" height="41" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="322" y="159" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">B</text>
+<text x="41" y="171" dy=".34em" text-anchor="middle" font-size="13" font-weight="610" fill="#173d38">26–28</text>
+<text x="126" y="171" dy=".34em" text-anchor="middle" font-size="13" font-weight="500" fill="#48635e">Reuse</text>
+<text x="41" y="195" dy=".34em" text-anchor="middle" font-size="13" font-weight="610" fill="#173d38">29</text>
+<text x="126" y="195" dy=".34em" text-anchor="middle" font-size="13" font-weight="680" fill="#345d89">Reindex</text>
+<rect x="285" y="186.5" width="74" height="41" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="322" y="207" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">C</text>
+<text x="41" y="219" dy=".34em" text-anchor="middle" font-size="13" font-weight="610" fill="#173d38">30–32</text>
+<text x="126" y="219" dy=".34em" text-anchor="middle" font-size="13" font-weight="500" fill="#48635e">Reuse</text>
+<text x="41" y="243" dy=".34em" text-anchor="middle" font-size="13" font-weight="610" fill="#173d38">33</text>
+<text x="126" y="243" dy=".34em" text-anchor="middle" font-size="13" font-weight="680" fill="#345d89">Reindex</text>
+<rect x="285" y="234.5" width="74" height="41" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="322" y="255" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">D</text>
+<text x="41" y="267" dy=".34em" text-anchor="middle" font-size="13" font-weight="610" fill="#173d38">34–36</text>
+<text x="126" y="267" dy=".34em" text-anchor="middle" font-size="13" font-weight="500" fill="#48635e">Reuse</text>
+<text x="41" y="291" dy=".34em" text-anchor="middle" font-size="13" font-weight="610" fill="#173d38">37</text>
+<text x="126" y="291" dy=".34em" text-anchor="middle" font-size="13" font-weight="680" fill="#345d89">Reindex</text>
+<rect x="285" y="282.5" width="74" height="41" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="322" y="303" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">E</text>
+<text x="41" y="315" dy=".34em" text-anchor="middle" font-size="13" font-weight="610" fill="#173d38">38–40</text>
+<text x="126" y="315" dy=".34em" text-anchor="middle" font-size="13" font-weight="500" fill="#48635e">Reuse</text>
+<text x="190" y="344" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">20 层共用一份 KV，检索 5 次</text>
+<g transform="translate(0 359)"><text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">B</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">Full / Reuse / Reindex</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">局部放大</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="67" y="70" dy=".34em" text-anchor="middle" font-size="15" font-weight="680" fill="#173d38">L21</text>
+<text x="67" y="93" dy=".34em" text-anchor="middle" font-size="13" font-weight="580" fill="#48635e">Full</text>
+<rect x="20" y="111" width="94" height="30" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="67" y="126" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">新建 KV</text>
+<path d="M116 126h24" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="20" y="188" width="94" height="30" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="67" y="203" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#a74420">选出 A</text>
+<path d="M67 143V186" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<text x="76" y="164" dy=".34em" text-anchor="start" font-size="12" font-weight="630" fill="#345d89">Index Q</text>
+<path d="M116 203H140" fill="none" stroke="#a74420" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<path d="M67 220V259" fill="none" stroke="#a74420" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<rect x="17" y="261.5" width="100" height="31" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="67" y="277" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#345d89">Q21 → Attn</text>
+<text x="190" y="70" dy=".34em" text-anchor="middle" font-size="15" font-weight="680" fill="#173d38">L22</text>
+<text x="190" y="93" dy=".34em" text-anchor="middle" font-size="13" font-weight="580" fill="#48635e">Reuse</text>
+<rect x="143" y="111" width="94" height="30" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="190" y="126" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">沿用 KV</text>
+<path d="M239 126h24" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="143" y="188" width="94" height="30" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="190" y="203" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#a74420">沿用 A</text>
+<path d="M190 220V259" fill="none" stroke="#a74420" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<rect x="140" y="261.5" width="100" height="31" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="190" y="277" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#345d89">Q22 → Attn</text>
+<text x="313" y="70" dy=".34em" text-anchor="middle" font-size="15" font-weight="680" fill="#173d38">L25</text>
+<text x="313" y="93" dy=".34em" text-anchor="middle" font-size="13" font-weight="580" fill="#48635e">Reindex</text>
+<rect x="266" y="111" width="94" height="30" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="313" y="126" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">沿用 KV</text>
+<rect x="266" y="188" width="94" height="30" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="313" y="203" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#a74420">重选 B</text>
+<path d="M313 143V186" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<text x="322" y="164" dy=".34em" text-anchor="start" font-size="12" font-weight="630" fill="#345d89">Index Q</text>
+<path d="M313 220V259" fill="none" stroke="#a74420" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<rect x="263" y="261.5" width="100" height="31" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="313" y="277" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#345d89">Q25 → Attn</text>
+<text x="190" y="320" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">L22 省下检索，L25 可以换一批位置</text>
+<text x="190" y="342" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">每层都要重新计算 Attention 权重</text></g>
+<path stroke="#bfcfc8" d="M12 359h356"/>
+</svg>

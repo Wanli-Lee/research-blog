@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 776" width="380" height="776" role="img" aria-labelledby="t desc" font-family="system-ui,-apple-system,PingFang SC,Microsoft YaHei,sans-serif"><title id="t">Transformer 架构研究维度总览</title><desc id="desc">按计算位置归类。蓝色区域是 Attention 子层，绿色区域是 FFN 子层，两者一起重复 L 次。Precision 影响整个模型。</desc><defs><marker id="m0" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#00695c"/></marker><marker id="m1" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#a74420"/></marker><marker id="m2" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#345d89"/></marker><marker id="m3" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#48635e"/></marker></defs>
+<rect width="100%" height="100%" fill="#f9f8f3"/>
+<text x="13" y="23" dy=".34em" text-anchor="start" font-size="15" font-weight="700" fill="#00695c">Transformer</text>
+<text x="191" y="23" dy=".34em" text-anchor="start" font-size="14" font-weight="700" fill="#00695c">Architecture Research</text>
+<path d="M12 43H368" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="5" y="204" width="153" height="213" rx="9" fill="#edf2f8" stroke="none"/>
+<path d="M155 311H178" fill="none" stroke="#345d89" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M178 236v150" fill="none" stroke="#345d89" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="5" y="429" width="153" height="213" rx="9" fill="#eaf2ec" stroke="none"/>
+<path d="M155 536H178" fill="none" stroke="#00695c" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M178 461v150" fill="none" stroke="#00695c" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M81 105V141" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="12" y="68.5" width="138" height="35" rx="5" fill="#fffefa" stroke="#bfcfc8"/>
+<text x="81" y="86" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#173d38">Token Embedding</text>
+<path d="M154 86H178" fill="none" stroke="#a74420" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="178" cy="86" r="3.4" fill="#a74420"/>
+<text x="191" y="69" dy=".34em" text-anchor="start" font-size="14" font-weight="690" fill="#a74420">Memory</text>
+<text x="191" y="90" dy=".34em" text-anchor="start" font-size="13" font-weight="550" fill="#173d38">N-gram · Engram</text>
+<text x="191" y="110" dy=".34em" text-anchor="start" font-size="12" font-weight="460" fill="#48635e">按短语查表</text>
+<path d="M81 180V216" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="12" y="143.5" width="138" height="35" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="81" y="161" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#a74420">Residual Stream</text>
+<path d="M154 161H178" fill="none" stroke="#00695c" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="178" cy="161" r="3.4" fill="#00695c"/>
+<text x="191" y="144" dy=".34em" text-anchor="start" font-size="14" font-weight="690" fill="#00695c">Residual</text>
+<text x="191" y="165" dy=".34em" text-anchor="start" font-size="13" font-weight="550" fill="#173d38">HC · mHC · GR</text>
+<text x="191" y="185" dy=".34em" text-anchor="start" font-size="12" font-weight="460" fill="#48635e">扩展残差通路</text>
+<path d="M81 255V291" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="12" y="218.5" width="138" height="35" rx="5" fill="#fffefa" stroke="#bfcfc8"/>
+<text x="81" y="236" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#173d38">Read + Norm</text>
+<circle cx="178" cy="236" r="3.4" fill="#345d89"/>
+<text x="191" y="219" dy=".34em" text-anchor="start" font-size="14" font-weight="690" fill="#345d89">Head</text>
+<text x="191" y="240" dy=".34em" text-anchor="start" font-size="13" font-weight="550" fill="#173d38">GQA · MQA</text>
+<text x="191" y="260" dy=".34em" text-anchor="start" font-size="12" font-weight="460" fill="#48635e">减少 KV Heads</text>
+<path d="M81 330V366" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="12" y="293.5" width="138" height="35" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="81" y="311" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#345d89">Self-Attention</text>
+<circle cx="178" cy="311" r="3.4" fill="#345d89"/>
+<text x="191" y="294" dy=".34em" text-anchor="start" font-size="14" font-weight="690" fill="#345d89">Sequence</text>
+<text x="191" y="315" dy=".34em" text-anchor="start" font-size="13" font-weight="550" fill="#173d38">QSA · CSA · GDN</text>
+<text x="191" y="335" dy=".34em" text-anchor="start" font-size="12" font-weight="460" fill="#48635e">决定读哪些历史</text>
+<path d="M81 405V441" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="12" y="368.5" width="138" height="35" rx="5" fill="#fffefa" stroke="#bfcfc8"/>
+<text x="81" y="386" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#173d38">Add</text>
+<circle cx="178" cy="386" r="3.4" fill="#345d89"/>
+<text x="191" y="369" dy=".34em" text-anchor="start" font-size="14" font-weight="690" fill="#345d89">Layer</text>
+<text x="191" y="390" dy=".34em" text-anchor="start" font-size="13" font-weight="550" fill="#173d38">YOCO · CSA2</text>
+<text x="191" y="410" dy=".34em" text-anchor="start" font-size="12" font-weight="460" fill="#48635e">跨层复用 KV 或索引</text>
+<path d="M81 480V516" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="12" y="443.5" width="138" height="35" rx="5" fill="#fffefa" stroke="#bfcfc8"/>
+<text x="81" y="461" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#173d38">Read + Norm</text>
+<circle cx="178" cy="461" r="3.4" fill="#00695c"/>
+<text x="191" y="444" dy=".34em" text-anchor="start" font-size="14" font-weight="690" fill="#00695c">Expert</text>
+<text x="191" y="465" dy=".34em" text-anchor="start" font-size="13" font-weight="550" fill="#173d38">Router · Top-K</text>
+<text x="191" y="485" dy=".34em" text-anchor="start" font-size="12" font-weight="460" fill="#48635e">选择激活的专家</text>
+<path d="M81 555V591" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="12" y="518.5" width="138" height="35" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="81" y="536" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">FFN</text>
+<circle cx="178" cy="536" r="3.4" fill="#00695c"/>
+<text x="191" y="519" dy=".34em" text-anchor="start" font-size="14" font-weight="690" fill="#00695c">Hidden</text>
+<text x="191" y="540" dy=".34em" text-anchor="start" font-size="13" font-weight="550" fill="#173d38">Latent MoE</text>
+<text x="191" y="560" dy=".34em" text-anchor="start" font-size="12" font-weight="460" fill="#48635e">压缩专家输入</text>
+<path d="M81 630V666" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="12" y="593.5" width="138" height="35" rx="5" fill="#fffefa" stroke="#bfcfc8"/>
+<text x="81" y="611" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#173d38">Add</text>
+<circle cx="178" cy="611" r="3.4" fill="#00695c"/>
+<text x="191" y="594" dy=".34em" text-anchor="start" font-size="14" font-weight="690" fill="#00695c">Intermediate</text>
+<text x="191" y="615" dy=".34em" text-anchor="start" font-size="13" font-weight="550" fill="#173d38">FFN Width</text>
+<text x="191" y="635" dy=".34em" text-anchor="start" font-size="12" font-weight="460" fill="#48635e">调整中间层宽度</text>
+<rect x="12" y="668.5" width="138" height="35" rx="5" fill="#fffefa" stroke="#bfcfc8"/>
+<text x="81" y="686" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#173d38">Norm → LM Head</text>
+<circle cx="178" cy="686" r="3.4" fill="#48635e"/>
+<text x="191" y="669" dy=".34em" text-anchor="start" font-size="14" font-weight="690" fill="#48635e">Precision</text>
+<text x="191" y="690" dy=".34em" text-anchor="start" font-size="13" font-weight="550" fill="#173d38">BF16 · FP8 · FP4</text>
+<text x="191" y="710" dy=".34em" text-anchor="start" font-size="12" font-weight="460" fill="#48635e">影响全模型存储与计算</text>
+<path d="M12 732H368" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="190" y="756" dy=".34em" text-anchor="middle" font-size="12" font-weight="530" fill="#48635e">Attention + FFN  ×  L    ·    Precision applies throughout</text>
+</svg>

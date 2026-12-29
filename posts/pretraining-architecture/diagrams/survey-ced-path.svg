@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 278" width="760" height="278" role="img" aria-labelledby="t desc" font-family="system-ui,-apple-system,PingFang SC,Microsoft YaHei,sans-serif"><title id="t">DeepSeek V4.1-Flash · CED</title><desc id="desc">前 20 层分组共享，后 20 层共用一份全局主 KV。</desc><defs><marker id="m0" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#00695c"/></marker><marker id="m1" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#a74420"/></marker><marker id="m2" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#345d89"/></marker><marker id="m3" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#48635e"/></marker></defs>
+<rect width="100%" height="100%" fill="#f9f8f3"/>
+<text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">A</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">Causal Encoder</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">L1–20</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="31" y="55.5" width="176" height="31" rx="5" fill="#ebeee9" stroke="#c7d1c9"/>
+<text x="119" y="71" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#48635e">L1–2   ·   SWA</text>
+<text x="285" y="71" dy=".34em" text-anchor="middle" font-size="13" font-weight="510" fill="#48635e">局部窗口</text>
+<path d="M119 87V100" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="31" y="101.5" width="176" height="31" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="119" y="117" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">L3–8   ·   CSA2</text>
+<text x="285" y="117" dy=".34em" text-anchor="middle" font-size="13" font-weight="510" fill="#48635e">KV 来自 L3</text>
+<path d="M119 133V146" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="31" y="147.5" width="176" height="31" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="119" y="163" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">L9–14   ·   CSA2</text>
+<text x="285" y="163" dy=".34em" text-anchor="middle" font-size="13" font-weight="510" fill="#48635e">KV 来自 L9</text>
+<path d="M119 179V192" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="31" y="193.5" width="176" height="31" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="119" y="209" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">L15–20   ·   CSA2</text>
+<text x="285" y="209" dy=".34em" text-anchor="middle" font-size="13" font-weight="510" fill="#48635e">KV 来自 L15</text>
+<path d="M119 225V238" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="31" y="239" width="176" height="28" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="119" y="253" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">L20 输出</text>
+<g transform="translate(380 0)"><text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">B</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">Causal Decoder</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">L21–40</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="46" y="56.5" width="288" height="33" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="190" y="73" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">L20 输出 → L21 的 KV Projection</text>
+<path d="M190 90V106" fill="none" stroke="#a74420" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<rect x="71.5" y="107" width="237" height="32" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="190" y="123" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">Shared Global KV</text>
+<path d="M190 140V155H62V174" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="5" y="175" width="114" height="40" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="62" y="195" dy=".34em" text-anchor="middle" font-size="12" font-weight="640" fill="#345d89">Q21 + 局部 KV</text>
+<path d="M190 140V155H190V174" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="133" y="175" width="114" height="40" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="190" y="195" dy=".34em" text-anchor="middle" font-size="12" font-weight="640" fill="#345d89">Q22 + 局部 KV</text>
+<path d="M190 140V155H318V174" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="261" y="175" width="114" height="40" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="318" y="195" dy=".34em" text-anchor="middle" font-size="12" font-weight="640" fill="#345d89">Q40 + 局部 KV</text>
+<text x="255" y="195" dy=".34em" text-anchor="middle" font-size="14" font-weight="510" fill="#48635e">···</text>
+<text x="190" y="245" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">每层使用自己的 Q，保留各自的局部 SWA。</text></g>
+<path stroke="#bfcfc8" d="M380 12V266"/>
+</svg>

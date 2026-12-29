@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 381" width="760" height="381" role="img" aria-labelledby="t desc" font-family="system-ui,-apple-system,PingFang SC,Microsoft YaHei,sans-serif"><title id="t">四路 Hyper-Connections 的 Read、Mixing 和 Write</title><desc id="desc">面板 A 中四路先 Read，只执行一次 Attention。面板 B 中把四路旧表示 X 混合后，分别加上同一个更新 y 乘以各自的写入权重。</desc><defs><marker id="m0" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#00695c"/></marker><marker id="m1" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#a74420"/></marker><marker id="m2" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#345d89"/></marker><marker id="m3" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#48635e"/></marker></defs>
+<rect width="100%" height="100%" fill="#f9f8f3"/>
+<text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">A</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">Read · 四路输入</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">R = 4</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="19" y="60.5" width="66" height="33" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="52" y="77" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">x1</text>
+<path d="M52 95V125H190" fill="none" stroke="#345d89" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="111" y="60.5" width="66" height="33" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="144" y="77" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">x2</text>
+<path d="M144 95V125H190" fill="none" stroke="#345d89" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="203" y="60.5" width="66" height="33" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="236" y="77" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">x3</text>
+<path d="M236 95V125H190" fill="none" stroke="#345d89" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="295" y="60.5" width="66" height="33" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="328" y="77" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">x4</text>
+<path d="M328 95V125H190" fill="none" stroke="#345d89" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M190 125V148" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<rect x="117.5" y="151" width="145" height="34" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="190" y="168" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#345d89">Read</text>
+<path d="M190 186V228" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<text x="204" y="206" dy=".34em" text-anchor="start" font-size="13" font-weight="600" fill="#345d89">[D]</text>
+<rect x="84" y="231" width="212" height="38" rx="5" fill="#00695c" stroke="#00695c"/>
+<text x="190" y="250" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#fffefa">Norm → Attention</text>
+<path d="M190 271V290" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="137.5" y="293.5" width="105" height="31" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="190" y="309" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">y  [D]</text>
+<text x="190" y="357" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">四个 D 维向量聚合后，Attention 只算一次</text>
+<g transform="translate(380 0)"><text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">B</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">Mixing + Write</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">四路输出</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="22.5" y="62" width="159" height="32" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="102" y="78" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">X  [4,D]</text>
+<rect x="215.5" y="62" width="135" height="32" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="283" y="78" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">y  [D]</text>
+<path d="M102 96V114" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<path d="M283 96V114" fill="none" stroke="#a74420" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<rect x="22.5" y="116" width="159" height="32" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="102" y="132" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">Mixing · M @ X</text>
+<rect x="215.5" y="116" width="135" height="32" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="283" y="132" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">Write · w × y</text>
+<text x="102" y="166" dy=".34em" text-anchor="middle" font-size="13" font-weight="610" fill="#00695c">[4,D]</text>
+<text x="283" y="166" dy=".34em" text-anchor="middle" font-size="13" font-weight="610" fill="#a74420">[4,D]</text>
+<rect x="27" y="182.5" width="104" height="27" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="79" y="196" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">(MX)1</text>
+<text x="149" y="196" dy=".34em" text-anchor="middle" font-size="17" font-weight="680" fill="#173d38">+</text>
+<rect x="166" y="182.5" width="86" height="27" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="209" y="196" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#a74420">w1 × y</text>
+<path d="M258 196H286" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="293" y="182.5" width="62" height="27" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="324" y="196" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#345d89">x1′</text>
+<rect x="27" y="222.5" width="104" height="27" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="79" y="236" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">(MX)2</text>
+<text x="149" y="236" dy=".34em" text-anchor="middle" font-size="17" font-weight="680" fill="#173d38">+</text>
+<rect x="166" y="222.5" width="86" height="27" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="209" y="236" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#a74420">w2 × y</text>
+<path d="M258 236H286" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="293" y="222.5" width="62" height="27" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="324" y="236" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#345d89">x2′</text>
+<rect x="27" y="262.5" width="104" height="27" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="79" y="276" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">(MX)3</text>
+<text x="149" y="276" dy=".34em" text-anchor="middle" font-size="17" font-weight="680" fill="#173d38">+</text>
+<rect x="166" y="262.5" width="86" height="27" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="209" y="276" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#a74420">w3 × y</text>
+<path d="M258 276H286" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="293" y="262.5" width="62" height="27" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="324" y="276" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#345d89">x3′</text>
+<rect x="27" y="302.5" width="104" height="27" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="79" y="316" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">(MX)4</text>
+<text x="149" y="316" dy=".34em" text-anchor="middle" font-size="17" font-weight="680" fill="#173d38">+</text>
+<rect x="166" y="302.5" width="86" height="27" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="209" y="316" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#a74420">w4 × y</text>
+<path d="M258 316H286" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="293" y="302.5" width="62" height="27" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="324" y="316" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#345d89">x4′</text>
+<text x="190" y="357" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">每一路都可以写入不同份量的 y</text></g>
+<path stroke="#bfcfc8" d="M380 12V369"/>
+</svg>

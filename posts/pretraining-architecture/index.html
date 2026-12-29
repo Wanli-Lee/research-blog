@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="description" content="跟着一个 token 走过 Transformer，从 KV Cache、稀疏注意力到 MoE 和 Engram，读懂预训练架构的取舍。">
+<meta name="author" content="Wanli Li">
+<link rel="canonical" href="https://wanli-lee.github.io/research-blog/posts/pretraining-architecture/">
+<title>Pre-training 架构调研 · Wanli Li</title>
+<link rel="icon" href="blog.svg"><link rel="stylesheet" href="article.css"><link rel="stylesheet" href="notes.css"><link rel="stylesheet" href="story.css"><link rel="stylesheet" href="dimensions.css">
+<link rel="stylesheet" href="survey-typeset.css"></head><body id="top" class="survey">
+<header><div class="wrap"><a href="../../">Research Blog</a><span class="tag">WANLI LI　/　RESEARCH BLOG</span><a href="#summary">分类汇总 ↓</a></div><div id="progress"></div></header>
+<main class="wrap layout">
+
+<nav aria-label="文章目录"><span class="tag">IN THIS NOTE</span>
+<a href="#transformer"><span>01</span> Transformer</a>
+<a href="#attention"><span>02</span> Head</a>
+<a href="#sequence"><span>03</span> Sequence</a>
+<a href="#layer"><span>04</span> Layer</a>
+<a href="#hidden"><span>05</span> Hidden</a>
+<a href="#expert"><span>06</span> Expert</a>
+<a href="#residual"><span>07</span> Residual Stream</a>
+<a href="#memory"><span>08</span> Memory · N-gram</a>
+<a href="#overview"><span>09</span> 架构总图</a>
+<a href="#summary"><span>10</span> 分类汇总</a>
+</nav><article>
+<div class="tag">PRETRAINING　/　ARCHITECTURE　　 2026.12.29</div>
+<h1>Pre-training 架构调研</h1>
+<p class="opening">预测“中国的首都是”后面的一个 token，和在一份 128K 的文档末尾预测下一个 token，模型走的是同一套计算流程。为什么上下文一长，光是留着前文的计算结果，就可能用掉 96 GiB 显存？</p>
+<p>这篇调研按改动发生的位置，整理了 Qwen3.8、DeepSeek、MiniMax、NVIDIA 和 Google 公开的架构工作。先跟着一个 token 走完标准 Transformer，再回到每一步，看看哪些计算可以少做，哪些信息可以共享，哪些地方反而值得增加参数。</p>
+<section id="transformer"><h2>1. 先把一个标准 Transformer 展开</h2>
+<p>选一个现代语言模型常用的 Decoder-only Transformer 作对照。它有 48 层，每层都用 Multi-Head Self-Attention 和 Dense FFN。下面这组数字是教学算例。</p>
+<div class="data-scroll"><table class="numeric compact-data config-data"><thead><tr><th scope="col">参数</th><th scope="col">取值</th><th scope="col">参数</th><th scope="col">取值</th></tr></thead><tbody>
+<tr><th scope="row">Batch Size · B</th><td>1</td><td>Hidden Size · D</td><td>4096</td></tr>
+<tr><th scope="row">Sequence · T</th><td>4 → 128K</td><td>FFN · I</td><td>11008</td></tr>
+<tr><th scope="row">Query Heads · H</th><td>32</td><td>Head Dim · d</td><td>128</td></tr>
+<tr><th scope="row">Layers · L</th><td>48</td><td>Vocab Size</td><td>100000</td></tr>
+</tbody></table></div>
+
+<p>先看图 A。输入是 token 的编号，输出是词表里每个候选 token 的分数。中间重复了 48 次的 Block，展开就是图 B 里的 Attention 和 FFN。</p>
+<figure id="fig-decoder">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-decoder-mobile.svg">
+<img src="diagrams/survey-decoder.svg" alt="Decoder-only Transformer 的单层结构，展开 QKV 投影、32 个 Head、SwiGLU 门控与两次残差连接">
+</picture>
+<figcaption>图 1a　蓝色框展开 Multi-Head Self-Attention，绿色框展开 SwiGLU FFN。橙色线是残差路径。图里的 @ 表示矩阵乘法，⊙ 表示逐元素相乘。 <a href="diagrams/survey-decoder.svg">查看原图 ↗</a></figcaption>
+</figure>
+<h3 id="token-path">Token ID → Embedding</h3>
+<p>假设 Tokenizer 把“中国的首都是北京”切成下面 5 个 token。先把前 4 个送给模型，看看它怎样预测第 5 个。分词和 ID 都是示意。</p>
+<figure class="token-table" style="--tokens:4"><div><b>位置</b><span>1</span><span>2</span><span>3</span><span>4</span></div><div><b>Token</b><span>中国</span><span>的</span><span>首都</span><span class="focus">是</span></div><div><b>ID</b><span>158</span><span>12</span><span>906</span><span class="focus">37</span></div></figure><div class="data-scroll"><table class="numeric compact-data "><thead><tr><th scope="col">张量</th><th scope="col">含义</th><th scope="col">Shape</th></tr></thead><tbody>
+<tr><th scope="row">E</th><td>词表</td><td>[100000,4096]</td></tr>
+<tr><th scope="row">X</th><td>四个位置 <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false">[</mo><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">_</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">s</mi></mrow><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">E[\mathrm{input\_ids}]</annotation></semantics></math></span></td><td>[1,4,4096]</td></tr>
+<tr><th scope="row">x₄</th><td><span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false">[</mo><mn>37</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">E[37]</annotation></semantics></math></span></td><td>[4096]</td></tr>
+</tbody></table></div>
+
+<p>Embedding Table 有 10 万行，每行 4096 个数。“是”的 ID 假设为 37，就取出 <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false">[</mo><mn>37</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">E[37]</annotation></semantics></math></span> 这一行。后面沿着网络往下传的，是这个 4096 维的向量。</p>
+<p>这时“中国的首都是”和“法国的首都是”里的“是”查到的是同一行。模型要给出不同的答案，前面的“中国”或“法国”就得影响第 4 个位置。这个跨位置的计算由 Self-Attention 完成。</p>
+<h3 id="self-attention">Multi-Head Self-Attention　Q、K、V 从哪来？</h3>
+<p>第 1 层收到四行向量，每行 4096 维。先对每行做 RMSNorm，调整数值尺度，得到 U。接下来，同一份 U 分别乘三块不同的权重矩阵。下图和公式省略大小为 1 的 Batch 维。PyTorch 示例保留 Batch 维。</p>
+<div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>U</mi><mo>=</mo><mi mathvariant="normal">RMSNorm</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">U=\operatorname{RMSNorm}(X)</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Q</mi><mo>=</mo><mi>U</mi><msub><mi>W</mi><mi>q</mi></msub><mo separator="true">,</mo><mspace width="1em"/><mi>K</mi><mo>=</mo><mi>U</mi><msub><mi>W</mi><mi>k</mi></msub><mo separator="true">,</mo><mspace width="1em"/><mi>V</mi><mo>=</mo><mi>U</mi><msub><mi>W</mi><mi>v</mi></msub></mrow><annotation encoding="application/x-tex">Q=UW_q,\quad K=UW_k,\quad V=UW_v</annotation></semantics></math></span></div><div class="data-scroll"><table class="numeric compact-data "><thead><tr><th scope="col">张量</th><th scope="col">Shape</th></tr></thead><tbody>
+<tr><th scope="row">U, Q, K, V</th><td>[4,4096]</td></tr>
+<tr><th scope="row"><span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>q</mi></msub><mo separator="true">,</mo><msub><mi>W</mi><mi>k</mi></msub><mo separator="true">,</mo><msub><mi>W</mi><mi>v</mi></msub></mrow><annotation encoding="application/x-tex">W_q,W_k,W_v</annotation></semantics></math></span></th><td>[4096,4096]</td></tr>
+</tbody></table></div>
+
+<p>看“是”这一行。它要从前文找信息，所以生成一个 <strong>Query</strong>。它自己也是其他位置可以读取的内容，所以还会生成一个用来匹配的 <strong>Key</strong> 和一个被读取的 <strong>Value</strong>。这就是为什么一个 token 同时有 Q、K、V。四个位置的 Q、K、V 都来自同一段输入，这里的 Self 就是这个意思。</p>
+<p>现在有三张 [4,4096] 的矩阵，32 个 Head 在哪里？看下图 B。每行按列切成 32 段，每段 128 个数。取出所有位置的第 1 段，就是 Head 1 拿到的四行向量。</p>
+<figure id="fig-qkv-split">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-qkv-split-mobile.svg">
+<img src="diagrams/survey-qkv-split.svg" alt="四个 token 经过三组不同的投影得到 Q、K、V，各自从 4 行 4096 维重排为 32 个 Head，每个 Head 4 行 128 维。">
+</picture>
+<figcaption>图 1b　图 A 的三条深色横线都来自“是”。图 B 只画 Q 的拆分，K 和 V 也按同样的方式拆开。<a href="diagrams/survey-qkv-split.svg">查看原图 ↗</a></figcaption>
+</figure>
+<figure class="tensor-lane"><div><div><b>Projection</b><span>[4,4096]</span></div><div><b>Reshape</b><span>[4,32,128]</span></div><div><b>Transpose</b><span>[32,4,128]</span></div></div><figcaption>Q、K、V 各自重排。每个 Head 各取一张 [4,128] 的矩阵。</figcaption></figure>
+
+<p>每个 Head 的 128 个数都是从完整的 4096 维输入算出来的。例如 Head 1 用 Wq 的前 128 列，Head 2 用接下来的 128 列。<strong>先投影再分头</strong>，所以每个 Head 都能用到输入的全部通道。训练时，这些投影参数会随着预测误差一起更新。</p>
+<h3 id="attention-score">一个 Head 怎么算 Attention？</h3>
+<p>固定看 Head 1。它有四个 Query、四个 Key、四个 Value。一个 Query 跟四个 Key 分别做点积，就得到一行四个分数。四个 Query 一起算，得到一张 4 × 4 的分数矩阵。下面省略位置编码，用行号表示 token 的位置。</p>
+<div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo>=</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><mn>128</mn></msqrt></mfrac></mrow><annotation encoding="application/x-tex">S=\frac{QK^\top}{\sqrt{128}}</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo>+</mo><mi>M</mi><mo>=</mo><mrow><mo fence="true">(</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msub><mi>s</mi><mn>11</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msub><mi>s</mi><mn>21</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><msub><mi>s</mi><mn>22</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msub><mi>s</mi><mn>31</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><msub><mi>s</mi><mn>32</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><msub><mi>s</mi><mn>33</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msub><mi>s</mi><mn>41</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><msub><mi>s</mi><mn>42</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><msub><mi>s</mi><mn>43</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><msub><mi>s</mi><mn>44</mn></msub></mstyle></mtd></mtr></mtable><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">S+M=\begin{pmatrix}s_{11}&amp;-\infty&amp;-\infty&amp;-\infty\\s_{21}&amp;s_{22}&amp;-\infty&amp;-\infty\\s_{31}&amp;s_{32}&amp;s_{33}&amp;-\infty\\s_{41}&amp;s_{42}&amp;s_{43}&amp;s_{44}\end{pmatrix}</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>=</mo><msub><mrow><mi mathvariant="normal">softmax</mi><mo>⁡</mo></mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi></mrow></msub><mo stretchy="false">(</mo><mi>S</mi><mo>+</mo><mi>M</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="1em"/><mi>Z</mi><mo>=</mo><mi>A</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">A=\operatorname{softmax}_{\rm row}(S+M),\quad Z=AV</annotation></semantics></math></span></div><div class="data-scroll"><table class="numeric compact-data "><thead><tr><th scope="col">计算</th><th scope="col">矩阵相乘</th><th scope="col">输出</th></tr></thead><tbody>
+<tr><th scope="row"><span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><annotation encoding="application/x-tex">QK^\top</annotation></semantics></math></span></th><td>[4,128] × [128,4]</td><td>[4,4]</td></tr>
+<tr><th scope="row"><span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">AV</annotation></semantics></math></span></th><td>[4,4] × [4,128]</td><td>[4,128]</td></tr>
+</tbody></table></div>
+
+<p>为什么要除以 <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>128</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{128}</annotation></semantics></math></span>？点积累加了 128 个乘积。维度越大，分数的波动通常也越大，Softmax 就容易把权重过早地集中到一个位置。除以 Head Dimension 的平方根，可以让分数的尺度更稳定。</p>
+<p>矩阵里的 <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow><annotation encoding="application/x-tex">-\infty</annotation></semantics></math></span> 来自 <strong>Causal Mask</strong>。第 2 个位置看不到第 3、4 个位置，Softmax 后这两项的权重都是 0。第 4 个位置能看见前面三个位置和自己。下面只跟着最后一行走。</p>
+<figure id="fig-one-query">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-one-query-mobile.svg">
+<img src="diagrams/survey-one-query.svg" alt="“是”的 Query 匹配四个 Key，用注意力权重汇总四个 Value。32 个 Head 的结果拼接投影后与输入相加。">
+</picture>
+<figcaption>图 1c　图 A 的 Q4 表示第 4 个位置的 Query。图 B 把这个位置在 32 个 Head 上的输出拼回去。权重是手算示例。<a href="diagrams/survey-one-query.svg">查看原图 ↗</a></figcaption>
+</figure>
+<p>假设第 4 行 Softmax 后得到 0.55、0.05、0.30、0.10。每个权重都乘到相应位置的整条 128 维 Value 上，再把四条向量相加。</p>
+<div class="data-scroll"><table class="numeric compact-data "><thead><tr><th scope="col">位置</th><th scope="col">Token</th><th scope="col">Value</th><th scope="col">权重</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>中国</td><td>V₁</td><td>0.55</td></tr>
+<tr><th scope="row">2</th><td>的</td><td>V₂</td><td>0.05</td></tr>
+<tr><th scope="row">3</th><td>首都</td><td>V₃</td><td>0.30</td></tr>
+<tr><th scope="row">4</th><td>是</td><td>V₄</td><td>0.10</td></tr>
+</tbody></table></div><div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>z</mi><mn>4</mn></msub><mo>=</mo><mn>0.55</mn><msub><mi>V</mi><mn>1</mn></msub><mo>+</mo><mn>0.05</mn><msub><mi>V</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">z_4=0.55V_1+0.05V_2</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mphantom><msub><mi>z</mi><mn>4</mn></msub><mo>=</mo></mphantom><mo>+</mo><mn>0.30</mn><msub><mi>V</mi><mn>3</mn></msub><mo>+</mo><mn>0.10</mn><msub><mi>V</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">\phantom{z_4=}+0.30V_3+0.10V_4</annotation></semantics></math></span></div>
+
+<p>所以，把“中国”换成“法国”，即使“是”的初始向量没变，第 1 个位置的 K、V 也变了。第 4 个位置可能给它不同的权重，也会读到不同的内容。</p>
+<h3 id="merge-heads">Concat → Output Projection → Residual Add</h3>
+<p>32 个 Head 并行做同样的计算，各有一张自己的 Attention 权重矩阵。把输出的前两维换回来，每个位置就有 32 条 128 维向量。沿最后一维拼接，恢复到 4096 维。</p>
+<figure class="tensor-lane"><div><div><b>Heads</b><span>[32,4,128]</span></div><div><b>Transpose</b><span>[4,32,128]</span></div><div><b>Concat</b><span>[4,4096]</span></div></div><figcaption>输出矩阵 Wo 为 [4096,4096]，投影和残差相加后的 shape 都为 [4,4096]。</figcaption></figure><div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>a</mi><mo>=</mo><mi mathvariant="normal">Concat</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>Z</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>Z</mi><mn>32</mn></msub><mo stretchy="false">)</mo><msub><mi>W</mi><mi>o</mi></msub></mrow><annotation encoding="application/x-tex">a=\operatorname{Concat}(Z_1,\ldots,Z_{32})W_o</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo>=</mo><mi>X</mi><mo>+</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">h=X+a</annotation></semantics></math></span></div><figure class="pt-sample"><figcaption><b>PyTorch · Multi-Head Attention</b><a href="architecture_examples.py" download>完整示例 ↓</a></figcaption><pre><code><span class="py-kw">def</span> <span class="py-fn">mha</span>(u, wq, wk, wv, wo,
+        heads, causal=<span class="py-kw">True</span>):
+    b, t, d = u.shape
+
+    <span class="py-kw">def</span> <span class="py-fn">split</span>(w):
+        z = u @ w
+        z = z.<span class="py-fn">view</span>(b, t, heads, d // heads)
+        <span class="py-kw">return</span> z.<span class="py-fn">transpose</span>(<span class="py-num">1</span>, <span class="py-num">2</span>)
+
+    q, k, v = <span class="py-fn">map</span>(split, (wq, wk, wv))
+    z = <span class="py-lib">F</span>.<span class="py-fn">scaled_dot_product_attention</span>(
+        q, k, v, is_causal=causal
+    )
+    z = z.<span class="py-fn">transpose</span>(<span class="py-num">1</span>, <span class="py-num">2</span>).<span class="py-fn">reshape</span>(b, t, d)
+    <span class="py-kw">return</span> z @ wo</code></pre><div class="pt-note">u 为归一化后的 [B,T,D]。示例省略位置编码，F 指 torch.nn.functional。完整示例使用 PyTorch 2.4 或更高版本。</div></figure>
+
+<p>Concat 只把各个 Head 的结果排在一起。Wo 是一块学出来的矩阵，负责混合不同 Head 提供的特征。再看“是”这个位置，<span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>4</mn></msub><mo>=</mo><msub><mi>x</mi><mn>4</mn></msub><mo>+</mo><msub><mi>a</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">h_4=x_4+a_4</annotation></semantics></math></span>。原来的表示保留了下来，还加上了从前文读到的更新。</p>
+<h3 id="swiglu">FFN　Gate、Up 和 Down 分别算什么？</h3>
+<p>Attention 已经让“是”读到了“中国”和“首都”。接下来，FFN 要处理的是这些信息在同一个位置上形成的组合。四个位置用同一套 FFN 参数，各算各的。下面单独取出 h₄，看看这一行为什么要经过三块矩阵。</p>
+<p>这个例子使用 <strong>SwiGLU</strong>。先做第二次 RMSNorm，得到 u₄。接着从同一个 u₄ 分出两路。Up 分支生成 11008 个中间特征，Gate 分支给每个特征算一个随输入变化的系数。</p>
+<figure id="fig-swiglu">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-swiglu-mobile.svg">
+<img src="diagrams/survey-swiglu.svg" alt="SwiGLU 将归一化后的向量分别送到 Gate 和 Up，逐元素相乘后由 Down 投回 4096 维，与原输入相加。">
+</picture>
+<figcaption>图 1d　图 A 画出完整的 FFN 和残差路径。图 B 只取 11008 个通道中的 3 个，展示逐元素乘法 ⊙。<a href="diagrams/survey-swiglu.svg">查看原图 ↗</a></figcaption>
+</figure>
+<div class="data-scroll"><table class="numeric compact-data "><thead><tr><th scope="col">投影矩阵</th><th scope="col">输入维度</th><th scope="col">输出维度</th></tr></thead><tbody>
+<tr><th scope="row">Gate · <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">W_g</annotation></semantics></math></span></th><td>4096</td><td>11008</td></tr>
+<tr><th scope="row">Up · <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">W_u</annotation></semantics></math></span></th><td>4096</td><td>11008</td></tr>
+<tr><th scope="row">Down · <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">W_d</annotation></semantics></math></span></th><td>11008</td><td>4096</td></tr>
+</tbody></table></div><div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">RMSNorm</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mn>4</mn></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>u</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">\operatorname{RMSNorm}(h_4)=u_4</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>g</mi><mo>=</mo><mi mathvariant="normal">SiLU</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>u</mi><mn>4</mn></msub><msub><mi>W</mi><mi>g</mi></msub><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="1em"/><mi>p</mi><mo>=</mo><msub><mi>u</mi><mn>4</mn></msub><msub><mi>W</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">g=\operatorname{SiLU}(u_4W_g),\quad p=u_4W_u</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>f</mi><mn>4</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mi>g</mi><mo>⊙</mo><mi>p</mi><mo stretchy="false">)</mo><msub><mi>W</mi><mi>d</mi></msub><mo separator="true">,</mo><mspace width="2em"/><msub><mi>y</mi><mn>4</mn></msub><mo>=</mo><msub><mi>h</mi><mn>4</mn></msub><mo>+</mo><msub><mi>f</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">f_4=(g\odot p)W_d,\qquad y_4=h_4+f_4</annotation></semantics></math></span></div><figure class="pt-sample"><figcaption><b>PyTorch · SwiGLU</b><a href="architecture_examples.py" download>完整示例 ↓</a></figcaption><pre><code><span class="py-kw">def</span> <span class="py-fn">swiglu</span>(u, gate, up, down):
+    g = <span class="py-lib">F</span>.<span class="py-fn">silu</span>(u @ gate)
+    <span class="py-kw">return</span> (g * (u @ up)) @ down</code></pre><div class="pt-note">输入 u 已做 RMSNorm。gate、up 和 down 是三块权重矩阵。</div></figure>
+
+<p><strong>为什么要两条分支？</strong> 看图 B 的第二个通道。Up 算出来是 3，但 Gate 在这次输入下算出来是 0，相乘后这个特征对输出就没有贡献。第三个通道的系数是 −0.2，乘上 5 得到 −1。这里的 <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">SiLU</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>t</mi><mtext> </mtext><mi>σ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{SiLU}(t)=t\,\sigma(t)</annotation></semantics></math></span> 可以产生负数，也可以大于 1。各个通道独立调节，不需要像 Attention 的 Softmax 那样加起来等于 1。</p>
+<p><strong>为什么还要 Down？</strong> 现在有 11008 个中间特征，原来的 h₄ 只有 4096 维，两者没法直接相加。<span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi><mi mathvariant="normal">n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">W_{\rm down}</annotation></semantics></math></span> 把这 11008 个特征重新组合成 4096 个数，得到这一层 FFN 写回的更新 f₄。</p>
+<p>至此，第 1 层的两次 Residual Add 都走完了。<strong>Attention 决定从哪些位置取信息，FFN 决定怎样在当前位置组合这些特征。</strong> 两个模块的输出都加回同一条 Residual Stream。</p>
+<figure class="tensor-lane"><div><div><b>输入 x₄</b><span>4096</span></div><div><b>加上 a₄ → h₄</b><span>4096</span></div><div><b>加上 f₄ → y₄</b><span>4096</span></div></div><figcaption>Layer 1 输出与 Layer 2 输入均为 [1,4,4096]。</figcaption></figure>
+
+<p>把 Batch 维放回来，四个位置的输出一起送入第 2 层。它用自己的权重重新生成 Q、K、V，再走一遍 Attention 和 FFN。这样一直算到第 48 层。</p>
+<h3>LM Head → Next Token Prediction</h3>
+<p>最后对第 48 层的输出做一次 RMSNorm，再乘词表投影矩阵。取“是”所在的第 4 行来看，4096 个数到这一步才变成 10 万个候选分数。</p>
+<div class="data-scroll"><table class="numeric compact-data "><thead><tr><th scope="col">张量</th><th scope="col">Shape</th></tr></thead><tbody>
+<tr><th scope="row">Layer 48 输出</th><td>[1,4,4096]</td></tr>
+<tr><th scope="row">词表投影 <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">b</mi></mrow></msub></mrow><annotation encoding="application/x-tex">W_{\rm vocab}</annotation></semantics></math></span></th><td>[4096,100000]</td></tr>
+<tr><th scope="row">Logits</th><td>[1,4,100000]</td></tr>
+</tbody></table></div><div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>p</mi><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">s</mi></mrow><mrow><mn>4</mn><mo separator="true">,</mo><mo>:</mo></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p=\operatorname{softmax}(\mathrm{logits}_{4,:})</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">L</mi><mn>4</mn></msub><mo>=</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\mathcal L_4=-\log p_{\rm target}</annotation></semantics></math></span></div><p class="refline">target 是“北京”对应的 token ID。这里的 4 表示第 4 个位置，PyTorch 下标是 3。</p>
+
+<p><strong>预训练时</strong>，文本里原本就有“北京”。把目标错开一个位置，同一轮前向计算就能同时训练四次预测。上面的 <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">L</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">\mathcal L_4</annotation></semantics></math></span> 只算最后一项。一般会对有效位置的 Cross-Entropy 求平均，再反向传播，更新 Embedding、Attention、FFN 等参数。</p>
+<figure class="token-table" style="--tokens:4"><div><b>位置</b><span>1</span><span>2</span><span>3</span><span>4</span></div><div><b>Input</b><span>中国</span><span>的</span><span>首都</span><span class="focus">是</span></div><div><b>Target</b><span>的</span><span>首都</span><span>是</span><span class="focus">北京</span></div></figure><figure class="pt-sample"><figcaption><b>PyTorch · Next Token Prediction</b><a href="architecture_examples.py" download>完整示例 ↓</a></figcaption><pre><code><span class="py-kw">def</span> <span class="py-fn">next_token_loss</span>(logits, tokens):
+    target = tokens[:, <span class="py-num">1</span>:]
+    <span class="py-kw">return</span> <span class="py-lib">F</span>.<span class="py-fn">cross_entropy</span>(
+        logits.<span class="py-fn">flatten</span>(<span class="py-num">0</span>, <span class="py-num">1</span>),
+        target.<span class="py-fn">flatten</span>()
+    )</code></pre><div class="pt-note">tokens 包含“北京”在内的 5 个 token。模型只读前 4 个位置，logits 与从第二个 token 开始的目标逐一对齐。</div></figure>
+
+<p><strong>生成时</strong>，模型先读完已有的四个位置，这一步叫 Prefill。假设根据最后一行的分布选中了“北京”，下一步就把它作为第 5 个位置的输入，继续预测后面的 token。这种逐个生成的过程叫 Decode。</p>
+<p>前四个位置受 Causal Mask 限制，看不到后来追加的“北京”。所以它们在每一层已经算出的 K、V 都可以保留。下一步只需要算新位置的 Q、K、V，把新的 K、V 追加到各层的 <strong>KV Cache</strong>，再用新的 Q 去读取历史。</p>
+<h3 id="why-optimize">标准 Transformer 的哪些地方需要优化？</h3>
+<p>把输入从 4K 加到 128K。每个新位置只追加一份 KV，却要和前面所有位置打分。</p>
+<figure id="fig-cost-growth">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-cost-growth-mobile.svg">
+<img src="diagrams/survey-cost-growth.svg" alt="上下文从 4K 增至 128K，48 层推理 KV 缓存从 3 GiB 增至 96 GiB。预训练时单层单个 Head 的因果打分次数从约 839 万增至 85.90 亿。">
+</picture>
+<figcaption>图 1e　单条序列，BF16。绿色只计 KV Cache，橙色只计因果 Attention 的有效打分次数。<a href="diagrams/survey-cost-growth.svg">查看原图 ↗</a></figcaption>
+</figure>
+<table class="cost-map numeric" aria-label="标准 Transformer 的开销和对应的优化维度">
+<thead><tr><th scope="col">标准做法</th><th scope="col">可以怎么改？</th><th scope="col">研究维度</th></tr></thead>
+<tbody>
+<tr><td>32 组 KV</td><td>多个 Q 共用一组 KV</td><td><a href="#attention">Head</a></td></tr>
+<tr><td>读全部前文</td><td>选位置或压缩历史</td><td><a href="#sequence">Sequence</a></td></tr>
+<tr><td>48 层各存 KV</td><td>跨层复用 KV</td><td><a href="#layer">Layer</a></td></tr>
+<tr><td>主干宽度 4096</td><td>先降维再计算</td><td><a href="#hidden">Hidden</a></td></tr>
+<tr><td>FFN 宽 11008</td><td>缩窄专家中间层</td><td><a href="#intermediate">Intermediate</a></td></tr>
+<tr><td>全量 FFN</td><td>只激活部分专家</td><td><a href="#expert">Expert</a></td></tr>
+<tr><td>单路残差</td><td>多路读写</td><td><a href="#residual">Residual</a></td></tr>
+<tr><td>单 token 查表</td><td>按短语查表</td><td><a href="#memory">Memory</a></td></tr>
+<tr><td>BF16（16 位）</td><td>部分张量用低精度</td><td><a href="#precision">Precision</a></td></tr>
+</tbody></table>
+<p>先看第一行。保留 32 个 Query Heads，只减少 KV Heads，96 GiB 能降到多少？</p>
+</section>
+<section id="attention"><h2>2. Head 维度 —— MHA → GQA → MQA</h2>
+<p>为什么要有多个 Head？同一个 token 可以同时查询不同的内容。每个 Head 有自己的 Q，得到一组独立的 Attention 权重。标准 MHA 还给每个 Head 单独配了一组 K、V。</p>
+<p>代价在 Decode 时特别明显。生成一个 token 只新增一个位置的 KV，却要读前面整段历史的 KV。假设用 BF16，每个数占 2 字节。按第 1 节的配置，光一层的历史缓存就有多大？</p>
+<div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>M</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">V</mi></mrow></msub><mo>=</mo><mn>2</mn><mtext> </mtext><mi>T</mi><mtext> </mtext><msub><mi>H</mi><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">v</mi></mrow></msub><mtext> </mtext><mi>d</mi><mtext> </mtext><mi>b</mi></mrow><annotation encoding="application/x-tex">M_{\rm KV}=2\,T\,H_{\rm kv}\,d\,b</annotation></semantics></math></span></div><div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>2</mn><mo>×</mo><mn>131072</mn><mo>×</mo><mn>32</mn><mo>×</mo><mn>128</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2\times131072\times32\times128\times2</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow></mrow><mo>=</mo><mn>2</mn><mtext> </mtext><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">B</mi></mrow></mrow><annotation encoding="application/x-tex">{}=2\,\mathrm{GiB}</annotation></semantics></math></span></div><p class="refline">2 份张量（K 和 V） · T 个位置 · Hkv 组 KV · 每头 d 维 · 每个元素 b 字节</p>
+
+<p><strong>32 个 Head 要问 32 个不同的问题，一定要准备 32 套 K、V 吗？</strong> 如果两路 Query 共用同一份 K，它们仍然可以给不同位置更高的分数。</p>
+<figure id="head-sharing">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/head-sharing-mobile.svg">
+<img src="diagrams/head-sharing.svg" alt="三行均有 32 个蓝色 Query Head。MHA 每个 Q 独用一组 KV，GQA 每 8 个 Q 共用一组，MQA 所有 Q 共用一组。单层 KV Cache 从 2048 MiB 降到 256 MiB 和 64 MiB。">
+</picture>
+<figcaption>图 2　每个蓝点代表一个 Query Head。沿线往下看，一对绿色和橙色方块代表一组 K、V Heads。每 8 个蓝点之间留一段空隙，方便计数。参考 <a href="https://aclanthology.org/2023.emnlp-main.298.pdf#page=2">Ainslie et al. (2023), Figure 2</a>，按本文参数重绘。<a href="diagrams/head-sharing.svg">查看原图 ↗</a></figcaption>
+</figure>
+<p>沿着图中标出的 Q8 和 Q9 往下看。MHA 里，它们各用一组 KV。GQA 里，Q8 和 Q1 到 Q7 共用第一组，Q9 开始用第二组。到 MQA，Q8 和 Q9 也读同一组 KV。</p>
+<div class="data-scroll"><table class="numeric compact-data "><caption>128K · Batch 1 · BF16</caption><thead><tr><th scope="col">方法</th><th scope="col">Q 头</th><th scope="col">K 或 V 的 shape</th><th scope="col">每层 K + V</th></tr></thead><tbody>
+<tr><th scope="row">MHA</th><td>32</td><td>[B,32,T,128]</td><td>2048 MiB</td></tr>
+<tr><th scope="row">GQA</th><td>32</td><td>[B,4,T,128]</td><td>256 MiB</td></tr>
+<tr><th scope="row">MQA</th><td>32</td><td>[B,1,T,128]</td><td>64 MiB</td></tr>
+</tbody></table></div>
+
+<p>再乘回第 1 节的 48 层。保持序列长度和精度不变，整条序列的 KV Cache 就从 MHA 的 <strong>96 GiB</strong> 降到 GQA 的 <strong>12 GiB</strong>，再到 MQA 的 <strong>3 GiB</strong>。</p>
+<p>共用 KV，输出也会一样吗？拿 MQA 的这两个 Head 来看，Q8 和 Q9 分别跟同一份 K 打分，得到各自的权重，再对同一份 V 加权求和。</p>
+<div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Z</mi><mn>8</mn></msub><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><mfrac><mrow><msub><mi>Q</mi><mn>8</mn></msub><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><mi>d</mi></msqrt></mfrac><mo fence="true">)</mo></mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">Z_8=\operatorname{softmax}\!\left(\frac{Q_8K^\top}{\sqrt d}\right)V</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Z</mi><mn>9</mn></msub><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><mfrac><mrow><msub><mi>Q</mi><mn>9</mn></msub><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><mi>d</mi></msqrt></mfrac><mo fence="true">)</mo></mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">Z_9=\operatorname{softmax}\!\left(\frac{Q_9K^\top}{\sqrt d}\right)V</annotation></semantics></math></span></div>
+
+<p>共享越多，每个 Head 单独学习 K、V 投影的自由度就越小。GQA 让同组 Query 共享，组与组之间仍能学习不同的 K、V。这里按共享程度排列，<a href="https://arxiv.org/abs/2305.13245">GQA 论文</a>研究的正是怎样在 MHA 和 MQA 之间取舍。</p>
+<p>到这里，缓存已经从 2 GiB 降到 64 MiB。可每个 Q 还是要和 131072 个位置打分。要减少这部分计算，就要动 Sequence 维度。</p>
+</section>
+<section id="sequence"><h2>3. Sequence 维度 —— Sparse Attention、Linear Attention</h2>
+<p>假设上下文从 4K 加到 128K，长度变成 32 倍。Decode 一个 token 要比较的位置多了 32 倍。Prefill 时，每个位置都要和自己之前的位置比较，所有位置加起来，比较次数约为原来的 1024 倍。</p>
+<p>在 Prefill 阶段，标准 Attention 的每个 Head 都有一个逻辑上的 T × T 分数矩阵。下图中，每一行是当前 token，每一列是它可以读取的位置。</p>
+<figure id="fig-masks">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-masks-mobile.svg">
+<img src="diagrams/survey-masks.svg" alt="Full、Sliding Window 和 Sparse Attention 的位置选择">
+</picture>
+<figcaption>图 3　每行是一个 Query，每列是一个 Key。着色的格子参与计算。看橙色的第 8 行，Window 和 Sparse 都读 3 个位置，后者可以直接读到第 2 个位置。 <a href="diagrams/survey-masks.svg">查看原图 ↗</a></figcaption>
+</figure>
+<p>Full Attention 的第 8 行有 8 个着色格子，第 T 行就有 T 个。要减少每行的计算量，可以限制距离、按内容挑位置，或者把历史写进一块固定大小的状态里。</p>
+<h3>路线 A　Sliding Window Attention</h3>
+<p>相邻的词经常互相依赖。最直接的办法是只看最近 W 个位置，窗口外的 KV 可以丢掉。图 3 的 Window 取 W = 3，包含当前位置。</p>
+
+<h3>路线 B　Sparse Attention</h3>
+<p>看 Window 的最后一行。第 8 个位置能直接读到第 6、7、8 个位置。如果答案需要第 2 个位置的数字，就得靠中间层把信息传过来。能不能仍然只读 3 个位置，但让模型自己选哪 3 个？</p>
+<p>图 3 的 Sparse 矩阵里，第 8 个 Query 选了第 2、5、8 个位置。负责打分并返回位置编号的模块叫 <strong>Indexer</strong>。</p>
+
+<figure class="paper-art"><picture><source media="(max-width: 600px)" srcset="diagrams/survey-sparse-gather-mobile.svg"><img loading="lazy" src="diagrams/survey-sparse-gather.svg" alt="Indexer 返回位置编号。主分支只从这些位置取 K、V，再做 Softmax。"></picture><figcaption>Indexer 返回位置编号。主分支只从这些位置取 K、V，再做 Softmax。 <a href="diagrams/survey-sparse-gather.svg">查看原图 ↗</a></figcaption></figure><figure class="pt-sample"><figcaption><b>PyTorch · Top-K + Attention</b><a href="architecture_examples.py" download>完整示例 ↓</a></figcaption><pre><code><span class="py-kw">def</span> <span class="py-fn">sparse_read</span>(q, k, v, iq, ik, count):
+    ids = (ik @ iq).<span class="py-fn">topk</span>(count).indices
+    scores = k[ids] @ q / q.<span class="py-fn">numel</span>()**<span class="py-num">0.5</span>
+    <span class="py-kw">return</span> scores.<span class="py-fn">softmax</span>(dim=<span class="py-num">0</span>) @ v[ids]</code></pre><div class="pt-note">用单个 Query 和已满足因果约束的历史演示。iq、ik 只参与筛选，主分支重新计算权重。</div></figure>
+
+<p>先用便宜的检索选位置，再用主分支的 Q、K、V 在入选位置上重新算权重。<a href="https://arxiv.org/html/2512.02556v1">DeepSeek V3.2 的 DSA</a> 可以按 token 选。按块选能一次读连续的几个位置，代价是块里有些位置可能用不上。</p>
+<div class="data-scroll"><table class="numeric compact-data "><thead><tr><th scope="col">方法</th><th scope="col">选中块数</th><th scope="col">每块 token</th><th scope="col">合计</th></tr></thead><tbody>
+<tr><th scope="row">Qwen3.8-Flash-Next · QSA</th><td>512</td><td>4</td><td>2048</td></tr>
+<tr><th scope="row">MiniMax M4 · MSA2</th><td>128</td><td>16</td><td>2048</td></tr>
+</tbody></table></div>
+
+<p>两者读回的都是原始位置的 KV。<a href="https://huggingface.co/Qwen/Qwen3.8-Flash-Next">QSA</a> 可以把相同预算分给更多零散片段，<a href="https://arxiv.org/html/2612.11484v1#S2">MSA2</a> 每次连续搬运更长的一段。选错的代价也很直接，漏掉的位置不会参与这次主 Attention。下一次查询又可能需要它，所以这次没选中，不能据此删除它的 KV。</p>
+<h3>路线 C　Linear Attention</h3>
+<p>如果连逐个位置保存历史 KV 都太贵呢？一种做法是让每个 Head 维护一个固定大小的矩阵 State。每来一个 token，就把它的信息写进去。后面的 token 直接查询这个矩阵。</p>
+<figure id="fig-gdn-state">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-gdn-state-mobile.svg">
+<img src="diagrams/survey-gdn-state.svg" alt="KV Cache 和 Gated DeltaNet 的 State">
+</picture>
+<figcaption>图 4　普通 Attention 追加一行 K 和一行 V。GDN 在同样大小的矩阵上更新数值。图 B 中的色块示意数值变化，三个时刻的 State 无需同时保留。 <a href="diagrams/survey-gdn-state.svg">查看原图 ↗</a></figcaption>
+</figure>
+<p>以 Qwen3.8-Flash-Next 使用的 <a href="https://arxiv.org/abs/2412.06464">Gated DeltaNet（GDN）</a> 为例。假设同一个 Key 对应的内容更新了。如果一味把新旧值相加，下一次就可能同时读出两个值。Delta Rule 先看旧状态已经能读出什么，再写入差值。下面按列向量写一个 Head 的递推，省略卷积、归一化和输出门控。</p>
+<div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mover accent="true"><mi>S</mi><mo>ˉ</mo></mover><mi>t</mi></msub><mo>=</mo><msub><mi>γ</mi><mi>t</mi></msub><msub><mi>S</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\bar S_t=\gamma_t S_{t-1}</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>S</mi><mi>t</mi></msub><mo>=</mo><msub><mover accent="true"><mi>S</mi><mo>ˉ</mo></mover><mi>t</mi></msub><mo>+</mo><msub><mi>β</mi><mi>t</mi></msub><mo stretchy="false">(</mo><msub><mi>v</mi><mi>t</mi></msub><mo>−</mo><msub><mover accent="true"><mi>S</mi><mo>ˉ</mo></mover><mi>t</mi></msub><msub><mi>k</mi><mi>t</mi></msub><mo stretchy="false">)</mo><msubsup><mi>k</mi><mi>t</mi><mi mathvariant="normal">⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">S_t=\bar S_t+\beta_t(v_t-\bar S_t k_t)k_t^\top</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>o</mi><mi>t</mi></msub><mo>=</mo><msub><mi>S</mi><mi>t</mi></msub><msub><mi>q</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">o_t=S_tq_t</annotation></semantics></math></span></div><figure class="pt-sample"><figcaption><b>PyTorch · GDN</b><a href="architecture_examples.py" download>完整示例 ↓</a></figcaption><pre><code><span class="py-kw">def</span> <span class="py-fn">delta_step</span>(state, q, k, v,
+               decay, beta):
+    prior = decay * state
+    error = v - prior @ k
+    delta = <span class="py-lib">torch</span>.<span class="py-fn">outer</span>(error, k)
+    state = prior + beta * delta
+    <span class="py-kw">return</span> state, state @ q</code></pre><div class="pt-note">单个 Head 的更新。decay 是衰减系数，beta 控制修正量。</div></figure>
+
+<p>例如 k 的长度为 1，旧状态在这个方向上读出 3，新值是 7，β 取 0.5。写回一半差值后，再用同一个 k 读就得到 5。decay 控制旧状态保留多少，β 控制这次修正多少。State 不随 T 变大，但相似的 Key 可能相互干扰，也不能直接按原始位置取回任意一条历史 KV。</p>
+<div class="grid-scroll"><table><thead><tr><th scope="col">方案</th><th scope="col">Prefill 主体计算复杂度</th><th scope="col">历史信息</th></tr></thead><tbody>
+<tr><th scope="row">Full Attention</th><td data-label="Prefill 主体计算复杂度"><span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>T</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(T^2)</annotation></semantics></math></span></td><td data-label="历史信息">全部读取</td></tr>
+<tr><th scope="row">Sliding Window</th><td data-label="Prefill 主体计算复杂度"><span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>T</mi><mi>W</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(TW)</annotation></semantics></math></span></td><td data-label="历史信息">最近 W 个</td></tr>
+<tr><th scope="row">Sparse Attention</th><td data-label="Prefill 主体计算复杂度"><span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>T</mi><mi>K</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(TK)</annotation></semantics></math></span> + Indexer</td><td data-label="历史信息">动态选择 K 个</td></tr>
+<tr><th scope="row">Linear Attention</th><td data-label="Prefill 主体计算复杂度"><span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(T)</annotation></semantics></math></span>，固定特征维度下</td><td data-label="历史信息">压缩到 State</td></tr>
+</tbody></table></div>
+<p>表中 W 是窗口宽度，K 是入选位置数。这里只比较 Attention 主体，Indexer 的开销要单算。若它对每个 Query 都扫描整个历史，即使主分支只读 K 个位置，检索部分仍可能随 T 平方增长。</p>
+</section>
+<section id="layer"><h2>4. Layer 维度 —— YOCO</h2>
+<p>上一节解决的是一次 Attention 要读多少个位置。还有一笔开销容易漏掉。第 25 层已经给前面 128K 个 token 算过 KV，第 26 层为什么还要再算一份？</p>
+<p>在标准 Transformer 里，第 25 层和第 26 层看到的 Hidden States 不同，用的投影矩阵也不同。即使输入的是同一段文字，它们生成的 K、V 也不一样。下面用 H 表示某一层的输入，省略归一化。</p>
+<div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>K</mi><mi mathvariant="normal">ℓ</mi></msub><mo>=</mo><msub><mi>H</mi><mi mathvariant="normal">ℓ</mi></msub><msubsup><mi>W</mi><mi mathvariant="normal">ℓ</mi><mi>K</mi></msubsup><mo separator="true">,</mo><mspace width="1em"/><msub><mi>V</mi><mi mathvariant="normal">ℓ</mi></msub><mo>=</mo><msub><mi>H</mi><mi mathvariant="normal">ℓ</mi></msub><msubsup><mi>W</mi><mi mathvariant="normal">ℓ</mi><mi>V</mi></msubsup></mrow><annotation encoding="application/x-tex">K_{\ell}=H_{\ell}W_{\ell}^{K},\quad V_{\ell}=H_{\ell}W_{\ell}^{V}</annotation></semantics></math></span></div><div class="data-scroll"><table class="numeric compact-data "><thead><tr><th scope="col">层</th><th scope="col">输入</th><th scope="col">投影结果</th></tr></thead><tbody>
+<tr><th scope="row">L25</th><td>H₂₅</td><td>K₂₅，V₂₅</td></tr>
+<tr><th scope="row">L26</th><td>H₂₆</td><td>K₂₆，V₂₆</td></tr>
+</tbody></table></div><div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>48</mn><mo>×</mo><mn>64</mn><mtext> </mtext><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">B</mi></mrow><mo>=</mo><mn>3</mn><mtext> </mtext><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">B</mi></mrow></mrow><annotation encoding="application/x-tex">48\times64\,\mathrm{MiB}=3\,\mathrm{GiB}</annotation></semantics></math></span></div>
+
+<p>这里接着用第 2 节的 MQA 算例。KV Heads 已经减到 1，48 层仍需要 48 份历史 KV。要让不同层共享，需要在训练时就改变它们生成和读取 KV 的方式。</p>
+<h3>YOCO　后半段共享一份全局 KV</h3>
+<p><a href="https://arxiv.org/html/2405.05254v1#S2">YOCO（You Only Cache Once）</a>把 48 层分成两段。前 24 层用局部窗口或递归状态处理上下文。第 24 层的输出经过一次 K、V 投影，得到一份覆盖整个前缀的 KV。后 24 层保留各自的 Q，去读这同一份历史。</p>
+<figure id="fig-yoco-share">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-yoco-share-mobile.svg">
+<img src="diagrams/survey-yoco-share.svg" alt="普通 Attention 与 YOCO 的跨层共享">
+</picture>
+<figcaption>图 5　只画后 24 层的全局 KV。普通 Transformer 每层生成自己的 KV，YOCO 让后半段用不同的 Q 读取同一份 KV。前半段的局部缓存或递归状态另计。 <a href="diagrams/survey-yoco-share.svg">查看原图 ↗</a></figcaption>
+</figure>
+<div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi>K</mi><mo separator="true">,</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">ProjectKV</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>Y</mi><mn>24</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(K,V)=\operatorname{ProjectKV}(Y_{24})</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Y</mi><mi mathvariant="normal">ℓ</mi></msub><mo>=</mo><mi mathvariant="normal">Attn</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>Q</mi><mi mathvariant="normal">ℓ</mi></msub><mo separator="true">,</mo><mi>K</mi><mo separator="true">,</mo><mi>V</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Y_{\ell}=\operatorname{Attn}(Q_{\ell},K,V)</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">ℓ</mi><mo>=</mo><mn>25</mn><mo separator="true">,</mo><mn>26</mn><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mn>48</mn></mrow><annotation encoding="application/x-tex">\ell=25,26,\ldots,48</annotation></semantics></math></span></div>
+
+<p>比如第 25 层和第 26 层可以给同一个历史 token 完全不同的权重，因为 Q25 和 Q26 仍然不同。代价是后半段不能再把各层刚算出来的表示单独写成一份新的全局 KV。按上面的尺寸，后 24 层的全局 KV 从 24 × 64 MiB 减到 64 MiB，前半段的状态和窗口另计。</p>
+<p><strong>MQA 让同一层的多个 Head 共用 KV。YOCO 让不同 Layer 共用 KV。</strong></p>
+<h3>Hybrid Attention　哪些层需要直接回看原文？</h3>
+<p>还可以换个角度考虑。每层都做全局检索，成本高。每层都把历史压进固定大小的 State，又可能丢掉后面需要的细节。能否让大部分层维护 State，隔几层再直接读一次历史？</p>
+<p><a href="https://arxiv.org/html/2608.30320v1#S2">Qwen3.8-Flash-Next</a> 的 48 层分成 12 组，每组前三层用 Gated DeltaNet，第四层负责检索。第四层在前期预训练用 Full Attention，到了 Continued Pre-training 才换成 QSA。</p>
+<figure class="layer-rail"><div class="layer-cells" style="--n:4"><span class="layer-GDN"><small>L1</small><b>GDN</b></span><span class="layer-GDN"><small>L2</small><b>GDN</b></span><span class="layer-GDN"><small>L3</small><b>GDN</b></span><span class="layer-QSA"><small>L4</small><b>QSA</b></span></div><div class="layer-cells" style="--n:4"><span class="layer-GDN"><small>L5</small><b>GDN</b></span><span class="layer-GDN"><small>L6</small><b>GDN</b></span><span class="layer-GDN"><small>L7</small><b>GDN</b></span><span class="layer-QSA"><small>L8</small><b>QSA</b></span></div><figcaption>图中展示换用 QSA 后的排列。每组 3 层 GDN + 1 层 QSA，重复 12 组到 L48。每层都接 MoE，L2 入口注入 N-gram。</figcaption></figure>
+
+<p>这里的 12 个检索层仍然可以各存各的 KV。Hybrid Attention 决定每层用哪种算法，YOCO 决定这些层从哪里拿 KV。两件事可以一起做。</p>
+<h3 id="deepseek-v4">DeepSeek V4 Pro　CSA 和 HCA 怎么排？</h3>
+<p>DeepSeek V4 Pro 的每层都用 Sliding Window Attention（SWA）保留最近 128 个原始位置。再往前的历史，有两种读法。压得轻，细节留得多，但候选太多，需要 Indexer 来选。压得重，每条记录概括的内容更多，可以把压缩后的历史全部读一遍。</p>
+<figure class="layer-rail"><div class="layer-cells" style="--n:5"><span class="layer-HCA"><small>L1</small><b>HCA</b></span><span class="layer-HCA"><small>L2</small><b>HCA</b></span><span class="layer-CSA"><small>L3</small><b>CSA</b></span><span class="layer-HCA"><small>L4</small><b>HCA</b></span><span class="layer-CSA"><small>L5</small><b>CSA</b></span></div><div class="ellipsis">···</div><div class="layer-cells" style="--n:5"><span class="layer-CSA"><small>L57</small><b>CSA</b></span><span class="layer-HCA"><small>L58</small><b>HCA</b></span><span class="layer-CSA"><small>L59</small><b>CSA</b></span><span class="layer-HCA"><small>L60</small><b>HCA</b></span><span class="layer-CSA"><small>L61</small><b>CSA</b></span></div><figcaption>61 层均保留 SWA。HCA 的步长为 128，CSA 的步长为 4。</figcaption></figure>
+
+<p>以 128K 个位置为例。Compressed Sparse Attention（CSA）每隔 4 个位置生成一条压缩记录，约有 32768 条，Indexer 从中选 1024 条。Heavily Compressed Attention（HCA）每 128 个位置压成一条，正好有 1024 条，全部读取。<strong>两层读的条数恰好相同，覆盖历史的方式却不同。</strong> 如果上下文翻倍，HCA 读的条数也翻倍，CSA 的 Top-K 仍是 1024。这里都没把局部窗口算进去。</p>
+<p>这组配置里，每层各自生成压缩 KV。跨层复用要接着看 V4.1-Flash。</p>
+<h3 id="deepseek-ced">DeepSeek V4.1-Flash　Causal Encoder-Decoder 与 CSA2</h3>
+<p>假设模型刚收到一大段工具返回的文本。为了生成第一个新 token，标准做法要让整段文本跑完所有层，才能把最后一层的历史 KV 准备好。<strong>如果后半段的全局 KV 能从中间层直接生成，整段文本还需要逐层算到底吗？</strong></p>
+<p>V4.1-Flash 用了受 YOCO 启发的 Causal Encoder-Decoder（CED）。40 层主干分成前后各 20 层。前 20 层仍有因果遮罩。后半段需要新建全局 KV 时，直接从第 20 层的输出投影。局部窗口保留每层自己的 K、V。</p>
+<figure class="paper-art"><picture><source media="(max-width: 600px)" srcset="diagrams/survey-ced-path-mobile.svg"><img loading="lazy" src="diagrams/survey-ced-path.svg" alt="L20 的输出用于生成 L21 的全局主 KV。后 20 层的局部 SWA KV 仍然逐层计算。"></picture><figcaption>L20 的输出用于生成 L21 的全局主 KV。后 20 层的局部 SWA KV 仍然逐层计算。 <a href="diagrams/survey-ced-path.svg">查看原图 ↗</a></figcaption></figure>
+
+<p>所以长 Prompt 的大部分位置只需跑完前 20 层，就能准备后半段的全局历史。局部状态还得补算。报告里的 Bounded Replay 只让末尾 128 个位置在后半段回放，近似恢复局部窗口。生成新 token 时仍然走完整个 40 层。</p>
+<p>有了共享 KV，接下来还有一个选择。第 21 层的 Indexer 已经挑出了 512 个位置，第 22 层要不要再挑一次？如果每层重选，就重复花检索成本。如果 20 层全用同一张名单，后面的层又没机会换一批位置。CSA2 把这两件事分开。</p>
+<figure id="fig-csa2">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-csa2-mobile.svg">
+<img src="diagrams/survey-csa2.svg" alt="DeepSeek V4.1-Flash 的 CSA2 共享关系">
+</picture>
+<figcaption>图 6　L21 生成全局主 KV。L22 到 L24 复用名单 A，L25 从同一份 KV 重新挑选名单 B。所有层仍用自己的 Q 计算 Attention。图中省略每层的局部窗口。 <a href="diagrams/survey-csa2.svg">查看原图 ↗</a></figcaption>
+</figure>
+<p><strong>Full</strong> 生成主 KV 和用于检索的 Index Key，再选位置。这里的 Full 指完整执行 CSA2 流程，主 Attention 依然是稀疏的。</p>
+<p><strong>Reuse</strong> 沿用已有的 KV 和位置名单。第 22 层仍然用自己的 Q 重算 Attention 权重，所以即便和第 21 层读到了同一批位置，输出也可以不同。</p>
+<p><strong>Reindex</strong> 复用同一份主 KV 和 Index Key，用自己的 Index Query 重新选位置。比如第 25 层可以选到第 21 层名单之外的内容。启用分层检索时，重选范围限于第 21 层另外保留的较大候选池。</p>
+<p>对每个新生成的 token，后 20 层用到 <strong>1 份全局主 KV、5 次选位置、20 次主 Attention</strong>。分别数这三项，才能看清哪些存储和计算被省下来了。</p>
+<p class="refline">层号从 1 开始，官方配置从 0 开始。可对照 <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/config.json">V4 Pro 配置</a>、<a href="https://arxiv.org/html/2606.19348v1">V4 报告</a>、<a href="https://arxiv.org/html/2609.19969v1#S2.SS2">V4.1-Flash 报告 §2.2–2.3</a>、<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/config.json">推理配置</a>和<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py">共享缓存实现</a>。</p>
+</section>
+<section id="hidden"><h2>5. Hidden Dimension —— MLA、Latent MoE</h2>
+<p>前面改了 Head 数、历史位置数和层数。再看每个位置存的那一行。主干需要一个 D 维向量来衔接各层，但缓存和专家内部也必须用这么宽的向量吗？</p>
+<h3 id="deepseek">DeepSeek MLA</h3>
+<p>回到第 2 节。MQA 只存一组 K、V，代价是所有 Query Heads 都得使用同一套内容表示。假如还想保留各个 Head 独立的 K、V 投影，同时少存些数，可以把投影拆成两步。先提取一份共享的低维表示，再让每个 Head 用不同的矩阵从中读出需要的内容。</p>
+<p>这就是 <a href="https://arxiv.org/html/2412.19437v1#S2">DeepSeek V3 的 Multi-head Latent Attention</a>。这里的 Latent 指下面这个 512 维向量。</p>
+<figure id="fig-mla-cache">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-mla-cache-mobile.svg">
+<img src="diagrams/survey-mla-cache.svg" alt="DeepSeek V3 的 MLA 如何存取历史表示">
+</picture>
+<figcaption>图 7　每个历史位置只缓存 512 维的内容表示和 64 维的位置 Key。图 B 按数学关系展开两个 Head，实际推理可以合并部分投影。 <a href="diagrams/survey-mla-cache.svg">查看原图 ↗</a></figcaption>
+</figure>
+<div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>c</mi><mo>=</mo><mi>x</mi><msub><mi>W</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mn>512</mn></msup></mrow><annotation encoding="application/x-tex">c=xW_{\rm down}\in\mathbb R^{512}</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>K</mi><mrow><mi>i</mi><mo separator="true">,</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></mrow></msub><mo>=</mo><mi>c</mi><msubsup><mi>W</mi><mi>i</mi><mi>K</mi></msubsup><mo separator="true">,</mo><mspace width="1em"/><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><mi>c</mi><msubsup><mi>W</mi><mi>i</mi><mi>V</mi></msubsup></mrow><annotation encoding="application/x-tex">K_{i,\rm content}=cW_i^K,\quad V_i=cW_i^V</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi></mrow><mo>=</mo><mo stretchy="false">[</mo><mi>c</mi><mtext> </mtext><mo separator="true">;</mo><mtext> </mtext><msub><mi>K</mi><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">E</mi></mrow></msub><mo stretchy="false">]</mo><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mn>576</mn></msup></mrow><annotation encoding="application/x-tex">\mathrm{cache}=[c\,;\,K_{\rm RoPE}]\in\mathbb R^{576}</annotation></semantics></math></span></div>
+
+<p>不同 Head 用不同的 Wk 和 Wv，所以同一份 c 可以给出不同的内容表示。位置还会影响匹配分数，另外缓存一份经过 RoPE 的 64 维 Key。这样每个历史位置每层存 576 个数。推导时可以分开看各个 Head，推理时可以把部分投影合并到 Query 和输出侧，避免逐个还原历史位置的所有 Head。</p>
+<p>代价是各路内容都要经过 512 维的瓶颈。这个维度越小，能存的独立信息越有限。它是要通过实验选的超参，不能只比谁的缓存更小。</p>
+<h3 id="latent-moe">Latent MoE</h3>
+<p>假设每个 token 会交给 4 个专家，主干宽度是 128。每个专家里的 FFN 都要读入 128 个数，再输出 128 个数。我们可以先用一块共享的矩阵把向量压缩到 64 维，再交给专家。等各个专家的输出加权合并后，再用一块矩阵把结果升回 128 维。</p>
+<figure id="fig-latent-width" class="tensor-lane"><div><div><b>共享降维</b><span>128 → 64</span></div><div><b>4 个专家</b><span>64 → 64</span></div><div><b>汇总后升维</b><span>64 → 128</span></div></div><figcaption>图 8　用一个小矩阵看清维度变化。降维与升维各算一次，中间 4 个专家分别处理同一个 64 维输入。</figcaption></figure>
+<p>固定每个专家的中间宽度 I 和激活数量，专家内部与输入宽度成正比的矩阵乘法就减半了。共享的升降维也要花计算量，所有专家还要共用这个低维输入。是否值得，取决于省下来的成本和丢掉的信息。</p>
+<h3>Nemotron 3 Super 把专家输入压到多窄？</h3>
+<p>看一眼 NVIDIA 的<a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16/blob/main/config.json">公开配置</a>和<a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16/blob/main/modeling_nemotron_h.py">前向代码</a>。它的 Router 看的是原始 4096 维输入，先从 512 个 Routed Experts 里挑出 22 个。要发给这些专家的向量才压成 1024 维。结果加权汇总，再升回 4096 维，和独立的 Shared Expert 输出相加。</p>
+<figure class="tensor-lane"><div><div><b>Router</b><span>4096 维</span></div><div><b>选出的 22 个专家</b><span>各收 1024 维</span></div><div><b>加权汇总后升维</b><span>1024 → 4096</span></div></div><figcaption>每次分发的向量缩到原宽度的四分之一。总通信量还取决于每个 token 选多少专家，以及它们分布在哪些设备上。</figcaption></figure>
+<p>为什么不继续压？<a href="https://arxiv.org/html/2601.18089v1#S4.SS1">LatentMoE 论文图 3</a>固定其他超参数，只调整压缩比。在这组预训练实验里，压缩到四分之一仍能保持模型质量，作者随后沿用了四倍压缩。省下来的预算还可以用来增加专家数量。</p>
+<h3 id="intermediate">Intermediate Size　专家内部还有一个宽度 I</h3>
+<p>回到图 8 的教学算例。一个专家收到 64 维输入，内部两条分支各算出 48 个数，最后再投影回 64 维。以 SwiGLU 为例，Gate 分支控制 Up 分支的每个分量能通过多少。</p>
+<div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>a</mi><mo>=</mo><mi mathvariant="normal">SiLU</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>z</mi><msub><mi>W</mi><mi>g</mi></msub><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="1em"/><mi>b</mi><mo>=</mo><mi>z</mi><msub><mi>W</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">a=\operatorname{SiLU}(zW_g),\quad b=zW_u</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false">(</mo><mi>a</mi><mo>⊙</mo><mi>b</mi><mo stretchy="false">)</mo><msub><mi>W</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">y=(a\odot b)W_d</annotation></semantics></math></span></div><div class="data-scroll"><table class="numeric compact-data "><thead><tr><th scope="col">输入 z</th><th scope="col">中间向量 a、b</th><th scope="col">输出 y</th></tr></thead><tbody>
+<tr><th scope="row">64</th><td>48</td><td>64</td></tr>
+</tbody></table></div><div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>≈</mo><mn>3</mn><mo>×</mo><mn>64</mn><mo>×</mo><mn>48</mn></mrow><annotation encoding="application/x-tex">P_{\rm expert}\approx 3\times64\times48</annotation></semantics></math></span></div>
+
+<p>I 变大，FFN 能同时计算更多中间特征，三块矩阵也都跟着变大。注意这里 I 可以小于输入宽度。第 1 节的 Dense FFN 用 4096 → 11008 → 4096，每个 token 用整块 FFN。到了 MoE，模型可以把中间特征分散到多个较小的专家里。</p>
+</section>
+<section id="expert"><h2>6. Expert 维度 —— Dense FFN → MoE</h2>
+<p>把一个 Dense FFN 的中间宽度翻倍，参数量和每个 token 的矩阵乘法量都会翻倍。假如只想增加模型容量，同时控制单个 token 的开销，能不能让不同 token 使用不同的那一部分参数？</p>
+<figure class="tensor-lane"><div><div><b>Token</b><span>输入向量</span></div><div><b>Dense FFN</b><span>全部权重</span></div><div><b>Output</b><span>输出向量</span></div></div></figure>
+
+<p>把一个大 FFN 拆成若干个小 FFN，每个就是一个 Expert。全部调用一遍并不能省计算。关键在于加一个 Router，让它根据当前向量给专家打分，只把 token 发给入选的几个。图 A 用 4 选 2 举例，E2 和 E4 的入选分数恰好加起来为 1。图 B 还画出了下一小节会讲的 Shared Expert。</p>
+<figure id="fig-moe-path">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-moe-path-mobile.svg">
+<img src="diagrams/survey-moe-path.svg" alt="Top-2 Routing 和 Shared Expert">
+</picture>
+<figcaption>图 9　四选二的教学算例。E2 和 E4 的输出按权重相加。Shared Expert 无需参与 Top-K，直接把输出加到路由分支。 <a href="diagrams/survey-moe-path.svg">查看原图 ↗</a></figcaption>
+</figure>
+<div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>y</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mn>0.6</mn><msub><mi>E</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><mn>0.4</mn><msub><mi>E</mi><mn>4</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y_{\rm routed}=0.6E_2(x)+0.4E_4(x)</annotation></semantics></math></span></div>
+
+<p>这次 E1 和 E3 没有执行。下一个 token 可以选另一组。固定每个专家的大小和 Top-K，增加候选 Expert 主要增加总参数和权重存储。每个 token 真正执行的专家数保持不变，Router 打分和跨卡调度仍有成本。</p>
+<h3>Shared Expert　哪些计算每个 token 都要做？</h3>
+<p>如果许多专家都需要相同的基础变换，各自学一遍就会重复占用容量。可以单独留一个 Shared Expert，每个 token 都走它，让 Routed Experts 有机会学到更有差异的变换。这种分工要靠训练形成。</p>
+<div class="data-scroll"><table class="numeric compact-data "><thead><tr><th scope="col">Qwen3.8-Flash-Next</th><th scope="col">候选</th><th scope="col">每个 token 激活</th></tr></thead><tbody>
+<tr><th scope="row">Routed Experts</th><td>512</td><td>10</td></tr>
+<tr><th scope="row">Shared Expert</th><td>1</td><td>1</td></tr>
+</tbody></table></div><div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mi>E</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi mathvariant="script">S</mi></mrow></munder><msub><mi>w</mi><mi>i</mi></msub><msub><mi>E</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y=E_{\rm shared}(x)+\sum_{i\in\mathcal S}w_iE_i(x)</annotation></semantics></math></span></div><figure class="pt-sample"><figcaption><b>PyTorch · Top-K MoE</b><a href="architecture_examples.py" download>完整示例 ↓</a></figcaption><pre><code><span class="py-kw">def</span> <span class="py-fn">route_one</span>(x, scores, experts,
+              shared, count):
+    weights, ids = scores.<span class="py-fn">topk</span>(count)
+    weights = weights / weights.<span class="py-fn">sum</span>()
+    out = <span class="py-fn">shared</span>(x)
+    <span class="py-kw">for</span> w, i <span class="py-kw">in</span> <span class="py-fn">zip</span>(weights, ids.<span class="py-fn">tolist</span>()):
+        out = out + w * experts[i](x)
+    <span class="py-kw">return</span> out</code></pre><div class="pt-note">一个 token 的教学实现。scores 是非负分数，入选项的和大于零。</div></figure>
+
+<h3>Routing　为什么还需要负载均衡？</h3>
+<p>假设 100 个 token 各选两个专家，一共分派 200 次。4 个专家平均各接 50 次。若其中一个接到 100 次，其他 GPU 可能已经算完，还得等它。即使 Top-K 不变，训练也会慢下来。</p>
+<p><a href="https://arxiv.org/html/2412.19437v1#S2.SS1.SSS2">DeepSeek-V3</a> 把“谁入选”和“入选后占多大权重”分开了。假设最后一个名额有两个候选，原始分分别为 0.52 和 0.50。如果前者太忙，给它加上 −0.03 的偏置，比较时就变成了 0.49 对 0.50。第二个专家拿到名额。</p>
+<p>这个偏置只参与选人。算各个专家的输出占比时，仍从原始分数出发。每个训练步结束后，系统根据刚才的实际负载调节偏置，忙的下调，闲的上调。上面是简化的打分例子。另一种做法是 <a href="https://arxiv.org/abs/2202.09368">Expert Choice</a>，给专家固定名额，让专家挑 token。这样每个专家的工作量容易控制，但不同 token 被选中的次数可能不同。</p>
+<div class="grid-scroll"><table><thead><tr><th scope="col">技术</th><th scope="col">研究的问题</th></tr></thead><tbody>
+<tr><th scope="row">MoE</th><td data-label="研究的问题">如何增加总参数，同时控制激活参数</td></tr>
+<tr><th scope="row">Fine-grained Experts</th><td data-label="研究的问题">Expert 拆得更小会不会更好</td></tr>
+<tr><th scope="row">Shared Expert</th><td data-label="研究的问题">通用知识是否应该单独维护</td></tr>
+<tr><th scope="row">Top-K Routing</th><td data-label="研究的问题">每个 Token 激活多少 Expert</td></tr>
+<tr><th scope="row">Load Balancing</th><td data-label="研究的问题">如何实现 Expert 的负载均衡</td></tr>
+<tr><th scope="row">Latent MoE</th><td data-label="研究的问题">如何降低 Expert 的计算成本</td></tr>
+<tr><th scope="row">Expert Choice</th><td data-label="研究的问题">能否让 Expert 主动选择 Token</td></tr>
+</tbody></table></div>
+<p><strong>研究的问题是一个 Token 到底需要使用多少模型参数。</strong></p>
+</section>
+<section id="residual"><h2>7. Residual Stream 维度 —— HC、mHC、GR</h2>
+<p>标准 Transformer 只有一路 Residual Stream。回到第 1 节的图，一层里有两次 Residual Add。假设某个 token 进入这一层时的向量是 x，Attention 算出的更新是 a，FFN 算出的更新是 f。</p>
+<figure class="tensor-lane"><div><div><b>Layer 1</b><span>输入 x</span></div><div><b>Attention</b><span><span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">h=x+a</annotation></semantics></math></span></span></div><div><b>FFN</b><span><span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>h</mi><mo>+</mo><mi>f</mi></mrow><annotation encoding="application/x-tex">y=h+f</annotation></semantics></math></span></span></div></div><figcaption>每步保留 D 维。Layer 2 的输入是最终的 y。</figcaption></figure>
+
+<p>假设第 2 层的 Attention 想多用一点上一层 Attention 的结果，少用一点 FFN 的结果。比如它想读的是 <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>a</mi><mo>+</mo><mn>0.2</mn><mi>f</mi></mrow><annotation encoding="application/x-tex">x+a+0.2f</annotation></semantics></math></span>。</p>
+<p>问题在于，第 2 层直接拿到的只有 <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>a</mi><mo>+</mo><mi>f</mi></mrow><annotation encoding="application/x-tex">x+a+f</annotation></semantics></math></span>。它可以继续变换这个向量，但残差连接没有把加上 f 之前的 h 单独传下来，所以不能直接给 f 换一个权重。</p>
+<p><strong>如果把加上 f 前后的两个版本都传给下一层呢？</strong></p>
+<div class="calc-caption">Layer 1 留下两路表示，Layer 2 按 0.8 和 0.2 读入</div><div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>a</mi><mo separator="true">,</mo><mspace width="2em"/><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>a</mi><mo>+</mo><mi>f</mi></mrow><annotation encoding="application/x-tex">h=x+a,\qquad y=x+a+f</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>0.8</mn><mi>h</mi><mo>+</mo><mn>0.2</mn><mi>y</mi></mrow><annotation encoding="application/x-tex">0.8h+0.2y</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow></mrow><mo>=</mo><mn>0.8</mn><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>a</mi><mo stretchy="false">)</mo><mo>+</mo><mn>0.2</mn><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>a</mi><mo>+</mo><mi>f</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">{}=0.8(x+a)+0.2(x+a+f)</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow></mrow><mo>=</mo><mi>x</mi><mo>+</mo><mi>a</mi><mo>+</mo><mn>0.2</mn><mi>f</mi></mrow><annotation encoding="application/x-tex">{}=x+a+0.2f</annotation></semantics></math></span></div>
+
+<p>这就是引入多路 Residual 的一个动机。让模型自己学，每次更新往哪几路写、写多少，下一层再从各路读多少。上面用两路和一组手选的权重说明原理。实际训练时，各路可以存不同的混合结果，没有哪一路固定负责存 Attention 或 FFN。</p>
+<p><a href="https://arxiv.org/html/2409.19606v1">Hyper-Connections（HC）</a> 用 R 表示 Residual Stream 的路数。以 R = 4 为例，一个 token 在层间传递四个 D 维向量，shape 从 <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>B</mi><mo separator="true">,</mo><mi>T</mi><mo separator="true">,</mo><mi>D</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[B,T,D]</annotation></semantics></math></span> 变成 <span class="tex-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>B</mi><mo separator="true">,</mo><mi>T</mi><mo separator="true">,</mo><mn>4</mn><mo separator="true">,</mo><mi>D</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[B,T,4,D]</annotation></semantics></math></span>。那 Attention 也要算四次吗？</p>
+<figure id="fig-hc-path">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-hc-path-mobile.svg">
+<img src="diagrams/survey-hc-path.svg" alt="四路 Hyper-Connections 的 Read、Mixing 和 Write">
+</picture>
+<figcaption>图 10　图 A 中四路先 Read，只执行一次 Attention。图 B 中把四路旧表示 X 混合后，分别加上同一个更新 y 乘以各自的写入权重。 <a href="diagrams/survey-hc-path.svg">查看原图 ↗</a></figcaption>
+</figure>
+<p>Attention 只算一次。Read 先把四路聚合成一个 D 维向量，Write 再把同一次 Attention 的结果按不同权重加回四路。FFN 也有自己的一组 Read 和 Write。</p>
+<p>上面的两路例子里，旧表示沿各自的路径往下传。HC 还允许旧表示之间先做一次加权混合。四路对应一张 4 × 4 的 <strong>Mixing Matrix</strong>。比如只看第一路，假设这次的 Attention 输出是 y，下面两种写法只差残差分支。</p>
+<div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>Identity</mtext><mspace width="1em"/><msubsup><mi>x</mi><mn>1</mn><mo mathvariant="normal">′</mo></msubsup><mo>=</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>1</mn></msub><mi>y</mi></mrow><annotation encoding="application/x-tex">\text{Identity}\quad x_1^\prime=x_1+w_1y</annotation></semantics></math></span>
+<span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>Mixing</mtext><mspace width="1em"/><msubsup><mi>x</mi><mn>1</mn><mo mathvariant="normal">′</mo></msubsup><mo>=</mo><mn>0.8</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>0.2</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>w</mi><mn>1</mn></msub><mi>y</mi></mrow><annotation encoding="application/x-tex">\text{Mixing}\quad x_1^\prime=0.8x_1+0.2x_2+w_1y</annotation></semantics></math></span></div><figure class="pt-sample"><figcaption><b>PyTorch · Residual Mixing + Write</b><a href="architecture_examples.py" download>完整示例 ↓</a></figcaption><pre><code><span class="py-kw">def</span> <span class="py-fn">hc_update</span>(x, mix, write, y):
+    <span class="py-kw">return</span> mix @ x + write[:, None] * y</code></pre><div class="pt-note">x 为 [R,D]，mix 为 [R,R]。write 每路一个系数，y 为同一次 Attention 的输出。</div></figure>
+
+<p>混合矩阵一层层连续相乘，某些方向上的值可能越放越大。DeepSeek 的 <a href="https://arxiv.org/abs/2512.24880">mHC</a> 用 Sinkhorn 归一化，让残差混合矩阵的系数非负，每行、每列之和都接近 1。这样单看旧表示的混合，每路拿到的是加权平均。</p>
+<p>怎么知道这个约束有用？<a href="https://arxiv.org/html/2512.24880v1#S5.SS2">mHC 论文图 5 和表 4</a> 对比了 27B 规模的训练曲线与下游任务。先看梯度范数，普通 HC 出现的尖峰在 mHC 上得到缓解。再看任务分数，相比 HC，mHC 在 BBH 和 DROP 上分别高了 2.1 和 2.3 分。</p>
+<p>Qwen3.8-Flash-Next 的 <a href="https://arxiv.org/html/2608.30320v1#S2">Gated Residual</a> 保留各路直接相加的路径，把选择放在 Read 和 Write 上。Read 时，同一路向量中不同通道可以有不同的门值。Write 时，每路用一个标量决定加回多少更新。这样即使最开始四路完全一样，写入的量不同，后面也会逐渐分开。</p>
+<div class="grid-scroll"><table><thead><tr><th scope="col">技术</th><th scope="col">主要研究点</th></tr></thead><tbody>
+<tr><th scope="row">HC</th><td data-label="主要研究点">多路 Residual 之间如何交互</td></tr>
+<tr><th scope="row">mHC</th><td data-label="主要研究点">如何约束 Mixing Matrix，保持深层训练稳定</td></tr>
+
+<tr><th scope="row">Gated Residual</th><td data-label="主要研究点">如何动态控制各路信息的读取和写入</td></tr>
+
+</tbody></table></div>
+<p><strong>研究的问题是信息如何在深层网络中传递，以及每一层应该继承多少之前的信息。</strong></p>
+</section>
+<section id="memory"><h2>8. Memory —— Engram 怎么用 N-gram？</h2>
+<p><strong>N-gram 是一串相邻的 token，Engram 是用这串 token 查表、再决定怎么用查表结果的模块。</strong>先读两句话，读到“卡”就停下来。</p>
+<blockquote>去银行办业务，请带上<strong>银行卡</strong>。<br>今天练字，我们来写“<strong>银行卡</strong>”。</blockquote>
+<p>假设一个字是一个 token。两句话最后三个 token 一模一样，但一句在说办业务，另一句在说练字。模型怎么既能认出“银行卡”这个组合，又能根据前文决定怎么用它？</p>
+<p><strong>第一步，取出几个相邻的 token。这一串就叫 N-gram。</strong> N 代表取几个。读到“卡”时，往左数，取一个是“卡”，取两个是“行卡”，取三个是“银行卡”。所以“银行卡”就是这里的一个 3-gram。“行卡”听起来不像个词也没关系，连续两个 token 就算一个 2-gram。</p>
+<p><strong>第二步，用这串 token 查表，拿到一组数。这组数就是 N-gram Embedding。</strong> 比如把“银行卡”拿去查，假设得到一个只有三维的向量 [0.2, −0.5, 0.8]。这些数在训练中学出来。模型训练好以后，上面两句话拿同一个 3-gram 去查同一张表，就会得到同一个向量。</p>
+<p><strong>第三步，看看前文，再决定用多少。</strong> 如果直接把刚才的向量加回去，两句话在这一步得到的增量就相同。我们还可以让模型读一下前文，给查到的信息打个分。比如第一句用 80%，第二句用 20%。这两个比例只是示意，实际由模型学出来。</p>
+<p>DeepSeek 把<strong>从取 N-gram、查向量，到结合上下文决定写回多少</strong>的整套模块叫作 <a href="https://arxiv.org/html/2601.07372v1#S2"><strong>Engram</strong></a>。一个 Engram 模块可以同时用到 2-gram 和 3-gram。</p>
+<h3>换成“电话卡”，哪一步会变？</h3>
+<p>刚才我们换了前文，查到的 3-gram 向量没变。现在把“银行卡”换成“电话卡”。普通 Token Embedding 仍然查“卡”这一行，2-gram 却从“行卡”变成了“话卡”，3-gram 也换了。看图中 A 的查表结果，再看 B 里两条路径在哪里汇合。</p>
+<figure id="fig-ngram-path">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-ngram-path-mobile.svg">
+<img src="diagrams/survey-ngram-path.svg" alt="单 token 查表和 N-gram 查表">
+</picture>
+<figcaption>图 11a　假设一个汉字对应一个 token。两处“卡”的单字 ID 相同，二元组和三元组可以查到不同的向量。模型在第 2 层入口按上下文调节写入量。 <a href="diagrams/survey-ngram-path.svg">查看原图 ↗</a></figcaption>
+</figure>
+<h3 id="ngram">这么多组合，表怎么存得下？</h3>
+<p>假设词表有 10 万个 token，光是 3-gram 就有 10 万的三次方，也就是 10¹⁵ 种可能。给每种组合留一行，绝大部分行在训练时恐怕一次都用不上。</p>
+<p>实际做法是给表定一个大小，用 Hash 把一串 token ID 映射到某一行。<strong>Hash 决定查哪一行，Pre-training 决定这一行里写什么。</strong>比如训练时反复读到“银行卡”，预测下一个 token 产生的梯度就有机会更新这些行。训练结束、权重固定后，同一串 ID 再来查，拿到的向量就相同。</p>
+<p>这样做会有碰撞。假如“银行卡”和“电话卡”碰巧被分到了同一行，怎么办？多用几组不同的 Hash。即使在第一张表里撞了，另外几张表也可能把它们分开。这就是这里的 Multi-Head Hashing。每个 Head 负责一次查表，和前面算 Q、K、V 的 Attention Head 做的是两件事。</p>
+<h3 id="ngram-lookup">跟着“卡”查一次表</h3>
+<p>做个小算例。给 2-gram 和 3-gram 各分 4 个 Hash Head，每个 Head 查出一个 8 维向量。把查到的向量依次拼接，就得到一个 64 维的 Memory Embedding。</p>
+<figure class="ngram-lookup" aria-label="N-gram 查表维度教学示例">
+<div class="ngram-pair">
+<div><b>2-gram · 行卡</b><i aria-hidden="true"></i><span>4 × 8 = 32 维</span></div>
+<div><b>3-gram · 银行卡</b><i aria-hidden="true"></i><span>4 × 8 = 32 维</span></div>
+</div>
+<div class="ngram-join">Concat</div>
+<div class="ngram-vector"><b>Memory Embedding · 64 维</b><i aria-hidden="true"></i></div>
+<figcaption>每一小格是一次 Lookup 读出的 8 维向量。上面两排拼成下面的一排，一共 8 个向量，都属于“卡”这个位置。</figcaption>
+</figure>
+<h3 id="context-gate">我去水果店买苹果。读到最后一个“果”，接下来怎么算？</h3>
+<p>还是假设一个汉字对应一个 token。这句话有两个“果”，我们只跟着最后一个走。先看图的上半段，输入的 token ID 同时走两条路。</p>
+<p>左边正常跑第 1 层。走到最后的“果”，这个位置已经能读到前面的“水果店”，得到一个带上下文的向量 h。右边只取结尾的“苹果”和“买苹果”，查表、拼接，得到另一个向量 e。这一步只需要 token ID，所以第 1 层还没算完，右边就可以开始查了。</p>
+<figure id="fig-context-gate">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-context-gate-mobile.svg">
+<img src="diagrams/survey-context-gate.svg" alt="我去水果店买苹果。最后一个果的表示 h 一路保留，一路作为 Q 和查表得到的 K 计算门值。门值乘 V，加入卷积分支，最后加回 h 送入第 2 层。">
+</picture>
+<figcaption>图 11b　用 64 维的教学算例演示 Engram，门控按官方示例代码计算。绿色是第 1 层的输出，蓝色来自 N-gram Lookup，橙色是 Context Gate。图中假设匹配分数为 4。<a href="diagrams/survey-context-gate.svg">查看原图 ↗</a></figcaption>
+</figure>
+<p>两条路现在各有一个 64 维的向量。假如我们把右边的 e 投影成 V，直接加到左边的 h 上，会怎样？把句子换成“我去手机店买苹果”就看出来了。两句话的 h 可能不同，可右边查的还是“苹果”和“买苹果”，所以<strong>两次加进去的 V 一模一样</strong>。</p>
+<p>沿图中绿色的线往下走，h 在这里分了两路。最左边那一路原样保留，一直走到 Residual Add。另一路把 h 当作 Query，参与决定这次要加多少 V。</p>
+<p><strong>怎么决定？</strong> 看蓝色分支。同一个 e 经过两组学出来的投影，得到 K 和 V。K 负责跟 Q 匹配，V 负责提供要加进去的内容。这样模型就能分别学习“这份记忆在什么情况下有用”和“它能提供什么”。换了店名，在 Q、K、V 里面，只有 Q 会跟着前文变。</p>
+<p>先对 Q、K 分别做 RMSNorm，再把对应维度相乘求和，除以 √d，得到匹配分数 s。d 是单路向量的维度。<a href="https://arxiv.org/html/2601.07372v1#S2.SS3">Engram 论文公式 4</a> 直接取 α = Sigmoid(s)。<a href="https://github.com/deepseek-ai/Engram/blob/main/engram_demo_v1.py#L340-L349">官方参考代码</a>先对分数的绝对值开平方，保留原来的正负号，再过 Sigmoid。比如 s = −4，送进 Sigmoid 的就是 −2。</p>
+<p><strong>为什么用 Sigmoid？</strong> 普通 Attention 在多个位置之间分配权重。这里只有一份拼好的记忆。如果对单个分数做 Softmax，不管它多小，结果永远是 1。Sigmoid 允许模型把这份记忆的贡献压到接近 0。</p>
+<h3>把“水果店”换成“手机店”，再走一次</h3>
+<p>沿着橙色的线算。假设两句的匹配分数分别是 +4 和 −4，把同一份 V 的前两维 [2, −1] 代进去，看看进入 Short Conv 之前的结果。</p>
+<div class="data-scroll"><table class="numeric compact-data"><thead><tr><th scope="col">计算步骤</th><th scope="col">水果店</th><th scope="col">手机店</th></tr></thead><tbody>
+<tr><th scope="row">无 Gate 时的增量</th><td>[2, −1]</td><td>[2, −1]</td></tr>
+<tr><th scope="row">匹配分数 s</th><td>+4</td><td>−4</td></tr>
+<tr><th scope="row">带符号开方</th><td>+2</td><td>−2</td></tr>
+<tr><th scope="row">Sigmoid 得到 α</th><td>0.881</td><td>0.119</td></tr>
+<tr><th scope="row">α × V</th><td><strong>[1.76, −0.88]</strong></td><td><strong>[0.24, −0.12]</strong></td></tr>
+</tbody></table></div>
+<p>读到这里，Gate 的工作就结束了。<strong>它只调节同一份 V 的强弱。</strong>如果“苹果”在手机店里指的是品牌，理解这个意思还要靠 h 和后续层。表里的分数只是为了演算，模型没有预先规定买水果就该给高分。训练时，预测下一个 token 的 Loss 会通过乘法和 Sigmoid 传回投影权重和查表向量。</p>
+<p>最后回到“水果店”这句。把 0.881 × V 记作 u。图里 u 留一份原值，另一路经过归一化和 Short Conv，结合附近位置的信息。两路相加得到 Δh，再和最左边一直保留的 h 相加。<strong>第 2 层收到的就是 h + Δh。</strong> 到这里，“果”这个位置依然是一个 64 维向量，接下来照常进入 Attention 和 FFN。上节讲过的多路 <a href="#residual">Residual Stream</a> 中，每路可以算出自己的 α。</p>
+<h3 id="engram">把 Context Gate 拿掉，效果会怎样？</h3>
+<p><a href="https://arxiv.org/html/2601.07372v1#S6.SS2">Engram 论文图 5</a> 把记忆模块的参数预算固定，逐项删掉设计，再看验证集 Loss。去掉上下文门控、取消分支各自的融合，或关掉 Tokenizer Compression，都是损失上升较明显的改动。去掉短卷积，损失只小幅上升。这样就能分清，查出一份向量之后，哪些处理值得保留。</p>
+<p>上面的算例沿用的是 <a href="https://arxiv.org/html/2601.07372v1#S2">Engram 原论文</a>里的卷积分支。换到 <a href="https://arxiv.org/html/2609.19969v1#S2.SS4.SSS2">DeepSeek V4.1-Flash</a>，模型保留了上下文门控，省去了这条 Short Conv。它查 2、3、4-gram，按从 1 开始的层号，分别在第 2、15 层写入。</p>
+<h3>表这么大，一定要全放在显存里吗？</h3>
+<p>想想读到“卡”的那一步。输入 ID 已经知道了，模型可以在算第 1 层时就开始取后面要用的行。<a href="https://developers.googleblog.com/en/introducing-gemma-3n-developer-guide/">Google 的 Gemma 3n</a> 也利用了查表的特点，把 Per-Layer Embeddings 放到 CPU 端处理。以 E2B 为例，模型约有 5B 参数，核心 Transformer 约 2B 参数需要放在加速器上。这里解决的是权重常驻空间，和每次查几个相邻 token 是两个不同的问题。</p>
+<p>这里的 Memory 和前面讲的 KV Cache 也容易混。开一段新对话，上一段的 KV Cache 可以清空，“银行卡”对应的表项还在。它们和模型权重一起训练，跨请求复用。表做大了，每个位置依然只读固定几行，代价主要在表占用的空间和把这些行读过来的带宽。</p>
+<h3 id="ngram-ablation">Qwen3.8-Flash-Next 为什么选第 2 层？</h3>
+<p><a href="https://arxiv.org/html/2608.30320v1#S2.SS3.SSS1">Qwen3.8-Flash-Next 的表 7</a> 做了一个很直接的实验。保持 N-gram 表的总参数量相同，试试整张表放在一层，或者拆开分给两层。下面摘了几组结果，第一行是关掉 N-gram 的对照。</p>
+<div class="data-scroll"><table class="numeric compact-data"><thead><tr><th scope="col">注入位置</th><th scope="col">Loss ↓</th><th scope="col">下游平均分 ↑</th></tr></thead><tbody>
+<tr><th scope="row">关闭 N-gram</th><td>1.585</td><td>45.44</td></tr>
+<tr><th scope="row">第 1 层</th><td>1.541</td><td>47.30</td></tr>
+<tr><th scope="row">第 2 层</th><td>1.541</td><td><strong>47.94</strong></td></tr>
+<tr><th scope="row">第 2、15 层</th><td>1.541</td><td>47.01</td></tr>
+<tr><th scope="row">第 2、25 层</th><td><strong>1.540</strong></td><td>47.75</td></tr>
+</tbody></table></div>
+<p>只看 Loss，会选第 2、25 层。再看下游平均分，单放第 2 层反而略高。这组实验里，把同样大的表拆给多层没有稳定收益。第 2 层还有个工程上的好处，输入 ID 一到就知道要读哪几行，GPU 算第 1 层的同时，系统可以从主机内存提前把这些行取来。</p>
+</section>
+<section id="overview"><h2>9. 最后，把所有架构创新放在一张图里</h2>
+<p>这张图按改动发生的位置归类。比如在 Attention 里面，MQA 改的是 KV Heads，QSA 改的是读取位置，MLA 改的是每个位置的缓存表示。它们可以分别研究，图里的方法也不要求在同一个模型里全部启用。</p>
+<figure id="fig-block-map">
+<picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-block-map-mobile.svg">
+<img src="diagrams/survey-block-map.svg" alt="Transformer 架构研究维度总览">
+</picture>
+<figcaption>图 12　按计算位置归类。蓝色区域是 Attention 子层，绿色区域是 FFN 子层，两者一起重复 L 次。Precision 影响整个模型。 <a href="diagrams/survey-block-map.svg">查看原图 ↗</a></figcaption>
+</figure>
+</section>
+<section id="summary"><h2>10. 从 Pre-training Research 的视角再看</h2>
+<h3 id="precision">Precision　同样的张量，每个数存多少位？</h3>
+<p>前面几节都在改元素的数量。如果必须保留这些元素，还可以减少每个元素占用的字节。拿第 2 节的 MQA 来算，同样一层的 K 和 V，总计有 33,554,432 个元素。</p>
+<figure class="bit-cost"><figcaption>同样的 33,554,432 个元素，忽略 scale 与内存对齐</figcaption><div><b>BF16</b><span>16 bit</span><i style="width:100%"></i><strong>64 MiB</strong></div><div><b>FP8</b><span>8 bit</span><i style="width:50%"></i><strong>32 MiB</strong></div><div><b>FP4</b><span>4 bit</span><i style="width:25%"></i><strong>16 MiB</strong></div></figure>
+
+<p>这是忽略缩放因子和对齐的存储算例。位数少了，可表示的数值也少了。假如一组数里既有很大的值，又有很小的值，共用一个缩放因子时，小值可能被舍入成 0。分块设置缩放因子可以缓解这个问题，但得多存一组 scale。</p>
+<p>如果训练完成后才量化，模型可能从未见过这类舍入误差。Quantization-Aware Training（QAT）在训练的前向计算中引入量化误差，让参数有机会适应。比较低精度方案时，要分清改的是权重、激活、梯度还是 KV Cache。一个环节减半，不等于整机显存减半。</p>
+<h3>预训练架构分类汇总</h3>
+<div class="grid-scroll"><table><thead><tr><th scope="col">维度</th><th scope="col">变量</th><th scope="col">核心研究问题</th><th scope="col">代表技术</th></tr></thead><tbody>
+<tr><th scope="row">Sequence</th><td data-label="变量">T</td><td data-label="核心研究问题">读多少历史信息</td><td data-label="代表技术">GDN、QSA、DSA、CSA、HCA、MSA2</td></tr>
+<tr><th scope="row">Head</th><td data-label="变量">Hkv</td><td data-label="核心研究问题">多少个头共享信息</td><td data-label="代表技术">GQA、MQA</td></tr>
+<tr><th scope="row">Layer</th><td data-label="变量">L</td><td data-label="核心研究问题">不同层之间如何复用计算和信息</td><td data-label="代表技术">YOCO、Hybrid Attention、CED、CSA2</td></tr>
+<tr><th scope="row">Hidden</th><td data-label="变量">D</td><td data-label="核心研究问题">需要多高维度的表示</td><td data-label="代表技术">MLA、Latent MoE</td></tr>
+<tr><th scope="row">Intermediate</th><td data-label="变量">I</td><td data-label="核心研究问题">FFN 需要多大的中间空间</td><td data-label="代表技术">SwiGLU、FFN Width</td></tr>
+<tr><th scope="row">Expert</th><td data-label="变量">E</td><td data-label="核心研究问题">需要激活多少参数</td><td data-label="代表技术">MoE、Router、负载均衡</td></tr>
+<tr><th scope="row">Residual</th><td data-label="变量">R</td><td data-label="核心研究问题">信息如何跨层传递</td><td data-label="代表技术">HC、mHC、GR</td></tr>
+<tr><th scope="row">Memory</th><td data-label="变量">M</td><td data-label="核心研究问题">哪些知识可以直接查表</td><td data-label="代表技术">N-gram、Engram</td></tr>
+<tr><th scope="row">Precision</th><td data-label="变量">P</td><td data-label="核心研究问题">每个数需要多少 Bit</td><td data-label="代表技术">BF16、FP8、FP4、QAT</td></tr>
+</tbody></table></div>
+<p>这些分类可以交叉。以 DeepSeek V4.1-Flash 为例，CSA2 既在 Sequence 维度筛选历史位置，也在 Layer 维度复用 KV 和索引。做消融时，可以先固定 KV 的来源，只改变重新选位置的频率，再固定频率，比较不同的 KV 共享范围。这样才容易分清效果变化来自哪一步。</p>
+<p><strong>给定相同的 Pre-training FLOPs、显存预算和推理成本，模型的计算与参数容量应该如何分配，才能让模型效果更好？</strong></p>
+<p>这也是做架构消融和后续 Scaling 实验时要回答的问题。</p>
+</section>
+</article></main>
+<footer class="wrap"><a href="../../#training">← Research Blog · 模型训练</a><a href="/">个人主页</a><a href="#top">回到开头 ↑</a></footer>
+<script>
+const links = [...document.querySelectorAll('nav a')];
+const sections = links.map(a => document.getElementById(a.hash.slice(1)));
+const progress = document.getElementById('progress');
+function updateReadingPosition() {
+  const end = document.documentElement.scrollHeight - innerHeight;
+  const current = scrollY >= end - 2 ? links.length - 1 :
+    Math.max(0, sections.findLastIndex(el => el.getBoundingClientRect().top <= 110));
+  links.forEach((a,i) => {
+    a.classList.toggle('active', i === current);
+    if (i === current) a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  });
+  progress.style.transform = 'scaleX(' + (end > 0 ? scrollY / end : 0) + ')';
+}
+addEventListener('scroll',updateReadingPosition,{passive:true});
+addEventListener('resize',updateReadingPosition);
+updateReadingPosition();
+</script></body></html>

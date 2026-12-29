@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 442" width="760" height="442" role="img" aria-labelledby="t desc" font-family="system-ui,-apple-system,PingFang SC,Microsoft YaHei,sans-serif"><title id="t">FFN 内部的两条分支与逐元素相乘</title><desc id="desc">同一个位置的向量经两次投影，Gate 经过 SiLU，与 Up 的结果逐个通道相乘。Down Projection 还原到 4096 维后，更新量和输入 h₄ 相加。</desc><defs><marker id="m0" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#00695c"/></marker><marker id="m1" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#a74420"/></marker><marker id="m2" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#345d89"/></marker><marker id="m3" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#48635e"/></marker></defs>
+<rect width="100%" height="100%" fill="#f9f8f3"/>
+<text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">A</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">SwiGLU FFN</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">第 4 个位置</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="193" y="65" dy=".34em" text-anchor="middle" font-size="14" font-weight="660" fill="#173d38">h₄   [4096]</text>
+<circle cx="193" cy="82" r="3" fill="#a74420"/>
+<path d="M193 82H16V384H145" fill="none" stroke="#a74420" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<path d="M193 78V95" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="111" y="97" width="164" height="28" rx="5" fill="#fffefa" stroke="#bfcfc8"/>
+<text x="193" y="111" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#173d38">RMSNorm → u₄</text>
+<path d="M193 126V141H112M193 141H280" fill="none" stroke="#00695c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M112 141V156" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<path d="M280 141V156" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="40.5" y="158" width="143" height="30" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="112" y="173" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">u₄ @ W_gate</text>
+<rect x="208.5" y="158" width="143" height="30" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="280" y="173" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#345d89">u₄ @ W_up</text>
+<path d="M112 190V205" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="50" y="208" width="124" height="28" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="112" y="222" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">SiLU</text>
+<text x="111" y="253" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#00695c">g  [11008]</text>
+<text x="280" y="253" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#345d89">up  [11008]</text>
+<path d="M280 190V237" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<path d="M112 267V280H175" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<path d="M280 267V280H211" fill="none" stroke="#345d89" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m2)"/>
+<text x="193" y="280" dy=".34em" text-anchor="middle" font-size="22" font-weight="650" fill="#00695c">⊙</text>
+<path d="M193 292V316" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<text x="207" y="303" dy=".34em" text-anchor="start" font-size="13" font-weight="570" fill="#48635e">[11008]</text>
+<rect x="88" y="317.5" width="210" height="33" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="193" y="334" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">Down  →  f₄  [4096]</text>
+<path d="M193 351V368" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="148" y="370.5" width="90" height="27" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="193" y="384" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">Add</text>
+<path d="M193 399V410" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="193" y="426" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#173d38">y₄   [4096]</text>
+<g transform="translate(380 0)"><text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">B</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">逐元素相乘  ⊙</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">只取 3 个通道</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="190" y="75" dy=".34em" text-anchor="middle" font-size="14" font-weight="600" fill="#173d38">同一列里的两个数相乘</text>
+<text x="115" y="106" dy=".34em" text-anchor="middle" font-size="13" font-weight="590" fill="#48635e">通道 1</text>
+<rect x="76.5" y="126" width="77" height="34" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="115" y="143" dy=".34em" text-anchor="middle" font-size="15" font-weight="640" fill="#00695c">0.5</text>
+<rect x="76.5" y="190" width="77" height="34" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="115" y="207" dy=".34em" text-anchor="middle" font-size="15" font-weight="640" fill="#345d89">4</text>
+<rect x="76.5" y="269" width="77" height="34" rx="5" fill="#fffefa" stroke="#bfcfc8"/>
+<text x="115" y="286" dy=".34em" text-anchor="middle" font-size="15" font-weight="640" fill="#173d38">2</text>
+<text x="115" y="175" dy=".34em" text-anchor="middle" font-size="17" font-weight="600" fill="#173d38">×</text>
+<path d="M115 228V263" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="211" y="106" dy=".34em" text-anchor="middle" font-size="13" font-weight="590" fill="#48635e">通道 2</text>
+<rect x="172.5" y="126" width="77" height="34" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="211" y="143" dy=".34em" text-anchor="middle" font-size="15" font-weight="640" fill="#00695c">0</text>
+<rect x="172.5" y="190" width="77" height="34" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="211" y="207" dy=".34em" text-anchor="middle" font-size="15" font-weight="640" fill="#345d89">3</text>
+<rect x="172.5" y="269" width="77" height="34" rx="5" fill="#fffefa" stroke="#bfcfc8"/>
+<text x="211" y="286" dy=".34em" text-anchor="middle" font-size="15" font-weight="640" fill="#173d38">0</text>
+<text x="211" y="175" dy=".34em" text-anchor="middle" font-size="17" font-weight="600" fill="#173d38">×</text>
+<path d="M211 228V263" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="307" y="106" dy=".34em" text-anchor="middle" font-size="13" font-weight="590" fill="#48635e">通道 3</text>
+<rect x="268.5" y="126" width="77" height="34" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="307" y="143" dy=".34em" text-anchor="middle" font-size="15" font-weight="640" fill="#00695c">−0.2</text>
+<rect x="268.5" y="190" width="77" height="34" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="307" y="207" dy=".34em" text-anchor="middle" font-size="15" font-weight="640" fill="#345d89">5</text>
+<rect x="268.5" y="269" width="77" height="34" rx="5" fill="#fffefa" stroke="#bfcfc8"/>
+<text x="307" y="286" dy=".34em" text-anchor="middle" font-size="15" font-weight="640" fill="#173d38">−1</text>
+<text x="307" y="175" dy=".34em" text-anchor="middle" font-size="17" font-weight="600" fill="#173d38">×</text>
+<path d="M307 228V263" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="38" y="143" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#00695c">g</text>
+<text x="38" y="207" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#345d89">up</text>
+<text x="38" y="286" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#173d38">g ⊙ up</text>
+<path d="M14 320H366" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="68" y="349" dy=".34em" text-anchor="middle" font-size="13.5" font-weight="580" fill="#48635e">0.5 × 4 = 2</text>
+<text x="190" y="349" dy=".34em" text-anchor="middle" font-size="13.5" font-weight="580" fill="#48635e">0 × 3 = 0</text>
+<text x="312" y="349" dy=".34em" text-anchor="middle" font-size="13.5" font-weight="580" fill="#48635e">−0.2 × 5 = −1</text>
+<text x="190" y="386" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">Gate 经过 SiLU 后可以为负，也可以大于 1</text>
+<text x="190" y="414" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">11008 个通道都执行同样的逐元素计算</text></g>
+<path stroke="#bfcfc8" d="M380 12V430"/>
+</svg>

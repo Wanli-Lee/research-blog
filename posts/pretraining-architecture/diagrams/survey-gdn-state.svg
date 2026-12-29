@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 298" width="760" height="298" role="img" aria-labelledby="t desc" font-family="system-ui,-apple-system,PingFang SC,Microsoft YaHei,sans-serif"><title id="t">KV Cache 和 Gated DeltaNet 的 State</title><desc id="desc">普通 Attention 追加一行 K 和一行 V。GDN 在同样大小的矩阵上更新数值。图 B 中的色块示意数值变化，三个时刻的 State 无需同时保留。</desc><defs><marker id="m0" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#00695c"/></marker><marker id="m1" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#a74420"/></marker><marker id="m2" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#345d89"/></marker><marker id="m3" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#48635e"/></marker></defs>
+<rect width="100%" height="100%" fill="#f9f8f3"/>
+<text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">A</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">Full Attention</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">KV Cache</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="66" y="69" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#173d38">t = 2</text>
+<text x="48" y="97" dy=".34em" text-anchor="middle" font-size="14" font-weight="660" fill="#00695c">K</text>
+<text x="84" y="97" dy=".34em" text-anchor="middle" font-size="14" font-weight="660" fill="#a74420">V</text>
+<rect x="32" y="112" width="32" height="18" rx="3" fill="#add1c3" stroke="none"/>
+<rect x="68" y="112" width="32" height="18" rx="3" fill="#e7b497" stroke="none"/>
+<rect x="32" y="135" width="32" height="18" rx="3" fill="#00695c" stroke="none"/>
+<rect x="68" y="135" width="32" height="18" rx="3" fill="#a74420" stroke="none"/>
+<path d="M107 142h40" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="66" y="231" dy=".34em" text-anchor="middle" font-size="14" font-weight="600" fill="#48635e">[2, d]</text>
+<text x="190" y="69" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#173d38">t = 3</text>
+<text x="172" y="97" dy=".34em" text-anchor="middle" font-size="14" font-weight="660" fill="#00695c">K</text>
+<text x="208" y="97" dy=".34em" text-anchor="middle" font-size="14" font-weight="660" fill="#a74420">V</text>
+<rect x="156" y="112" width="32" height="18" rx="3" fill="#add1c3" stroke="none"/>
+<rect x="192" y="112" width="32" height="18" rx="3" fill="#e7b497" stroke="none"/>
+<rect x="156" y="135" width="32" height="18" rx="3" fill="#add1c3" stroke="none"/>
+<rect x="192" y="135" width="32" height="18" rx="3" fill="#e7b497" stroke="none"/>
+<rect x="156" y="158" width="32" height="18" rx="3" fill="#00695c" stroke="none"/>
+<rect x="192" y="158" width="32" height="18" rx="3" fill="#a74420" stroke="none"/>
+<path d="M231 142h40" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="190" y="231" dy=".34em" text-anchor="middle" font-size="14" font-weight="600" fill="#48635e">[3, d]</text>
+<text x="314" y="69" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#173d38">t = 4</text>
+<text x="296" y="97" dy=".34em" text-anchor="middle" font-size="14" font-weight="660" fill="#00695c">K</text>
+<text x="332" y="97" dy=".34em" text-anchor="middle" font-size="14" font-weight="660" fill="#a74420">V</text>
+<rect x="280" y="112" width="32" height="18" rx="3" fill="#add1c3" stroke="none"/>
+<rect x="316" y="112" width="32" height="18" rx="3" fill="#e7b497" stroke="none"/>
+<rect x="280" y="135" width="32" height="18" rx="3" fill="#add1c3" stroke="none"/>
+<rect x="316" y="135" width="32" height="18" rx="3" fill="#e7b497" stroke="none"/>
+<rect x="280" y="158" width="32" height="18" rx="3" fill="#add1c3" stroke="none"/>
+<rect x="316" y="158" width="32" height="18" rx="3" fill="#e7b497" stroke="none"/>
+<rect x="280" y="181" width="32" height="18" rx="3" fill="#00695c" stroke="none"/>
+<rect x="316" y="181" width="32" height="18" rx="3" fill="#a74420" stroke="none"/>
+<text x="314" y="231" dy=".34em" text-anchor="middle" font-size="14" font-weight="600" fill="#48635e">[4, d]</text>
+<text x="190" y="272" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">每多一个 token，K 和 V 各多一行</text>
+<g transform="translate(380 0)"><text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">B</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">Gated DeltaNet</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">State</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="66" y="69" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#173d38">t = 2</text>
+<text x="66" y="96" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#00695c">S2</text>
+<rect x="26" y="112" width="17" height="17" rx="2" fill="#9cc9ba" stroke="none"/>
+<rect x="26" y="132" width="17" height="17" rx="2" fill="#d3e7df" stroke="none"/>
+<rect x="26" y="152" width="17" height="17" rx="2" fill="#e4edf7" stroke="none"/>
+<rect x="26" y="172" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="46" y="112" width="17" height="17" rx="2" fill="#e4edf7" stroke="none"/>
+<rect x="46" y="132" width="17" height="17" rx="2" fill="#d3e7df" stroke="none"/>
+<rect x="46" y="152" width="17" height="17" rx="2" fill="#e4edf7" stroke="none"/>
+<rect x="46" y="172" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="66" y="112" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="66" y="132" width="17" height="17" rx="2" fill="#e4edf7" stroke="none"/>
+<rect x="66" y="152" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="66" y="172" width="17" height="17" rx="2" fill="#4e9684" stroke="none"/>
+<rect x="86" y="112" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="86" y="132" width="17" height="17" rx="2" fill="#e4edf7" stroke="none"/>
+<rect x="86" y="152" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="86" y="172" width="17" height="17" rx="2" fill="#4e9684" stroke="none"/>
+<path d="M110 150h34" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="66" y="231" dy=".34em" text-anchor="middle" font-size="14" font-weight="600" fill="#48635e">[dᵥ, dₖ]</text>
+<text x="190" y="69" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#173d38">t = 3</text>
+<text x="190" y="96" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#00695c">S3</text>
+<rect x="150" y="112" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="150" y="132" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="150" y="152" width="17" height="17" rx="2" fill="#9cc9ba" stroke="none"/>
+<rect x="150" y="172" width="17" height="17" rx="2" fill="#d3e7df" stroke="none"/>
+<rect x="170" y="112" width="17" height="17" rx="2" fill="#4e9684" stroke="none"/>
+<rect x="170" y="132" width="17" height="17" rx="2" fill="#9cc9ba" stroke="none"/>
+<rect x="170" y="152" width="17" height="17" rx="2" fill="#d3e7df" stroke="none"/>
+<rect x="170" y="172" width="17" height="17" rx="2" fill="#e4edf7" stroke="none"/>
+<rect x="190" y="112" width="17" height="17" rx="2" fill="#d3e7df" stroke="none"/>
+<rect x="190" y="132" width="17" height="17" rx="2" fill="#d3e7df" stroke="none"/>
+<rect x="190" y="152" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="190" y="172" width="17" height="17" rx="2" fill="#4e9684" stroke="none"/>
+<rect x="210" y="112" width="17" height="17" rx="2" fill="#d3e7df" stroke="none"/>
+<rect x="210" y="132" width="17" height="17" rx="2" fill="#d3e7df" stroke="none"/>
+<rect x="210" y="152" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="210" y="172" width="17" height="17" rx="2" fill="#4e9684" stroke="none"/>
+<path d="M234 150h34" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="190" y="231" dy=".34em" text-anchor="middle" font-size="14" font-weight="600" fill="#48635e">[dᵥ, dₖ]</text>
+<text x="314" y="69" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#173d38">t = 4</text>
+<text x="314" y="96" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#00695c">S4</text>
+<rect x="274" y="112" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="274" y="132" width="17" height="17" rx="2" fill="#4e9684" stroke="none"/>
+<rect x="274" y="152" width="17" height="17" rx="2" fill="#d3e7df" stroke="none"/>
+<rect x="274" y="172" width="17" height="17" rx="2" fill="#d3e7df" stroke="none"/>
+<rect x="294" y="112" width="17" height="17" rx="2" fill="#9cc9ba" stroke="none"/>
+<rect x="294" y="132" width="17" height="17" rx="2" fill="#d3e7df" stroke="none"/>
+<rect x="294" y="152" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="294" y="172" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="314" y="112" width="17" height="17" rx="2" fill="#e4edf7" stroke="none"/>
+<rect x="314" y="132" width="17" height="17" rx="2" fill="#00695c" stroke="none"/>
+<rect x="314" y="152" width="17" height="17" rx="2" fill="#4e9684" stroke="none"/>
+<rect x="314" y="172" width="17" height="17" rx="2" fill="#9cc9ba" stroke="none"/>
+<rect x="334" y="112" width="17" height="17" rx="2" fill="#d3e7df" stroke="none"/>
+<rect x="334" y="132" width="17" height="17" rx="2" fill="#e4edf7" stroke="none"/>
+<rect x="334" y="152" width="17" height="17" rx="2" fill="#4e9684" stroke="none"/>
+<rect x="334" y="172" width="17" height="17" rx="2" fill="#4e9684" stroke="none"/>
+<text x="314" y="231" dy=".34em" text-anchor="middle" font-size="14" font-weight="600" fill="#48635e">[dᵥ, dₖ]</text>
+<text x="190" y="272" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">每个 Head 更新同一块固定大小的 State</text></g>
+<path stroke="#bfcfc8" d="M380 12V286"/>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 682" width="380" height="682" role="img" aria-labelledby="t desc" font-family="system-ui,-apple-system,PingFang SC,Microsoft YaHei,sans-serif"><title id="t">Top-2 Routing 和 Shared Expert</title><desc id="desc">四选二的教学算例。E2 和 E4 的输出按权重相加。Shared Expert 无需参与 Top-K，直接把输出加到路由分支。</desc><defs><marker id="m0" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#00695c"/></marker><marker id="m1" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#a74420"/></marker><marker id="m2" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#345d89"/></marker><marker id="m3" viewBox="0 0 8 8" markerWidth="7.2" markerHeight="7.2" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#48635e"/></marker></defs>
+<rect width="100%" height="100%" fill="#f9f8f3"/>
+<text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">A</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">Router · Top-2</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">4 选 2</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="140.5" y="57.5" width="99" height="29" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="190" y="72" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#345d89">Token x</text>
+<path d="M190 88V107" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="119" y="109" width="142" height="30" rx="5" fill="#00695c" stroke="#00695c"/>
+<text x="190" y="124" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#fffefa">Router</text>
+<path d="M190 140V156H55M190 156H325" fill="none" stroke="#48635e" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M55 156V170" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="55" y="186" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#48635e">0.1</text>
+<rect x="32" y="243.2" width="46" height="8.8" rx="2" fill="#cdd8d3" stroke="none"/>
+<rect x="21" y="264.5" width="68" height="27" rx="5" fill="#ebeee9" stroke="#d6dbd5"/>
+<text x="55" y="278" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#75847f">E1</text>
+<path d="M145 156V170" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="145" y="186" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#00695c">0.6</text>
+<rect x="122" y="199.2" width="46" height="52.8" rx="2" fill="#00695c" stroke="none"/>
+<rect x="111" y="264.5" width="68" height="27" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="145" y="278" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">E2</text>
+<path d="M235 156V170" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="235" y="186" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#48635e">0.2</text>
+<rect x="212" y="234.4" width="46" height="17.6" rx="2" fill="#cdd8d3" stroke="none"/>
+<rect x="201" y="264.5" width="68" height="27" rx="5" fill="#ebeee9" stroke="#d6dbd5"/>
+<text x="235" y="278" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#75847f">E3</text>
+<path d="M325 156V170" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="325" y="186" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#00695c">0.4</text>
+<rect x="302" y="216.8" width="46" height="35.2" rx="2" fill="#00695c" stroke="none"/>
+<rect x="291" y="264.5" width="68" height="27" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="325" y="278" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">E4</text>
+<path d="M16 253H364" fill="none" stroke="#bfcfc8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="190" y="320" dy=".34em" text-anchor="middle" font-size="13" font-weight="540" fill="#48635e">只有 E2、E4 执行本次专家计算</text>
+<g transform="translate(0 341)"><text x="13" y="23" dy=".34em" text-anchor="start" font-size="13" font-weight="700" fill="#a74420">B</text>
+<text x="39" y="22" dy=".34em" text-anchor="start" font-size="16" font-weight="710" fill="#00695c">Routed + Shared</text>
+<text x="365" y="23" dy=".34em" text-anchor="end" font-size="12.5" font-weight="580" fill="#48635e">同一个 token</text>
+<path d="M12 44H367" fill="none" stroke="#bfcfc8" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="140" y="59" width="100" height="28" rx="5" fill="#e4edf7" stroke="#adc1d8"/>
+<text x="190" y="73" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#345d89">Token x</text>
+<path d="M190 88V108H63M190 108H307" fill="none" stroke="#48635e" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M63 108V125" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="19" y="127" width="88" height="32" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="63" y="143" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">E2</text>
+<path d="M63 160V225H120" fill="none" stroke="#00695c" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="73" y="191" dy=".34em" text-anchor="start" font-size="12" font-weight="660" fill="#00695c">× 0.6</text>
+<path d="M177 108V125" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="133" y="127" width="88" height="32" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="177" y="143" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#00695c">E4</text>
+<path d="M177 160V225H120" fill="none" stroke="#00695c" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="187" y="191" dy=".34em" text-anchor="start" font-size="12" font-weight="660" fill="#00695c">× 0.4</text>
+<path d="M307 108V125" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<rect x="250.5" y="127" width="113" height="32" rx="5" fill="#f8e5d9" stroke="#dfad91"/>
+<text x="307" y="143" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#a74420">Shared</text>
+<path d="M120 225V244" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="59" y="246.5" width="122" height="31" rx="5" fill="#e0efe8" stroke="#99bfb0"/>
+<text x="120" y="262" dy=".34em" text-anchor="middle" font-size="13" font-weight="640" fill="#00695c">Weighted sum</text>
+<path d="M307 160V261H269" fill="none" stroke="#a74420" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m1)"/>
+<text x="317" y="198" dy=".34em" text-anchor="start" font-size="12" font-weight="630" fill="#a74420">常开</text>
+<path d="M183 262H206" fill="none" stroke="#00695c" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m0)"/>
+<rect x="207.5" y="247" width="59" height="30" rx="5" fill="#00695c" stroke="#00695c"/>
+<text x="237" y="262" dy=".34em" text-anchor="middle" font-size="14" font-weight="640" fill="#fffefa">Add</text>
+<path d="M237 278V298" fill="none" stroke="#48635e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#m3)"/>
+<text x="237" y="316" dy=".34em" text-anchor="middle" font-size="14" font-weight="650" fill="#173d38">Output</text></g>
+<path stroke="#bfcfc8" d="M12 341h356"/>
+</svg>

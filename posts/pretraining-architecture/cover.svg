@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 396" width="580" height="396" font-family="system-ui,sans-serif" text-anchor="middle"><title>四个 Query Head 共享几组 KV？</title><defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.1" fill="#809f91" opacity=".38"/></pattern></defs><rect width="580" height="396" rx="14" fill="#eef3ed"/><rect width="580" height="396" fill="url(#dots)"/>
+<text x="109" y="78" font-size="34" font-weight="650" fill="#174c44">MHA</text>
+<path d="M49 156V180 Q49 187 49.0 194 L49.0 218 Q49.0 225 49.0 232 V252" stroke="#568d7f" stroke-width="3" fill="none"/>
+<rect x="33" y="120" rx="7" width="32" height="40" fill="#09685b"/><text x="49" y="147" font-size="20" font-weight="600" fill="white">Q</text>
+<path d="M89 156V180 Q89 187 89.0 194 L89.0 218 Q89.0 225 89.0 232 V252" stroke="#568d7f" stroke-width="3" fill="none"/>
+<rect x="73" y="120" rx="7" width="32" height="40" fill="#09685b"/><text x="89" y="147" font-size="20" font-weight="600" fill="white">Q</text>
+<path d="M129 156V180 Q129 187 129.0 194 L129.0 218 Q129.0 225 129.0 232 V252" stroke="#568d7f" stroke-width="3" fill="none"/>
+<rect x="113" y="120" rx="7" width="32" height="40" fill="#09685b"/><text x="129" y="147" font-size="20" font-weight="600" fill="white">Q</text>
+<path d="M169 156V180 Q169 187 169.00000000000003 194 L169.00000000000003 218 Q169.0 225 169.0 232 V252" stroke="#568d7f" stroke-width="3" fill="none"/>
+<rect x="153" y="120" rx="7" width="32" height="40" fill="#09685b"/><text x="169" y="147" font-size="20" font-weight="600" fill="white">Q</text>
+<rect x="32.0" y="241" width="34" height="42" rx="6" fill="#b65329"/><text x="49.0" y="269" font-size="19" font-weight="600" fill="white">KV</text>
+<rect x="72.0" y="241" width="34" height="42" rx="6" fill="#b65329"/><text x="89.0" y="269" font-size="19" font-weight="600" fill="white">KV</text>
+<rect x="112.0" y="241" width="34" height="42" rx="6" fill="#b65329"/><text x="129.0" y="269" font-size="19" font-weight="600" fill="white">KV</text>
+<rect x="152.0" y="241" width="34" height="42" rx="6" fill="#b65329"/><text x="169.0" y="269" font-size="19" font-weight="600" fill="white">KV</text>
+<text x="109" y="337" fill="#875034" font-size="26" font-weight="570">4 × KV</text>
+<text x="290" y="78" font-size="34" font-weight="650" fill="#174c44">GQA</text>
+<path d="M230 156V180 Q230 187 234.0 194 L246.0 218 Q250.0 225 250.0 232 V252" stroke="#568d7f" stroke-width="3" fill="none"/>
+<rect x="214" y="120" rx="7" width="32" height="40" fill="#09685b"/><text x="230" y="147" font-size="20" font-weight="600" fill="white">Q</text>
+<path d="M270 156V180 Q270 187 266.0 194 L254.0 218 Q250.0 225 250.0 232 V252" stroke="#568d7f" stroke-width="3" fill="none"/>
+<rect x="254" y="120" rx="7" width="32" height="40" fill="#09685b"/><text x="270" y="147" font-size="20" font-weight="600" fill="white">Q</text>
+<path d="M310 156V180 Q310 187 314.0 194 L326.0 218 Q330.0 225 330.0 232 V252" stroke="#568d7f" stroke-width="3" fill="none"/>
+<rect x="294" y="120" rx="7" width="32" height="40" fill="#09685b"/><text x="310" y="147" font-size="20" font-weight="600" fill="white">Q</text>
+<path d="M350 156V180 Q350 187 346.0 194 L334.0 218 Q330.0 225 330.0 232 V252" stroke="#568d7f" stroke-width="3" fill="none"/>
+<rect x="334" y="120" rx="7" width="32" height="40" fill="#09685b"/><text x="350" y="147" font-size="20" font-weight="600" fill="white">Q</text>
+<rect x="233.0" y="241" width="34" height="42" rx="6" fill="#b65329"/><text x="250.0" y="269" font-size="19" font-weight="600" fill="white">KV</text>
+<rect x="313.0" y="241" width="34" height="42" rx="6" fill="#b65329"/><text x="330.0" y="269" font-size="19" font-weight="600" fill="white">KV</text>
+<text x="290" y="337" fill="#875034" font-size="26" font-weight="570">2 × KV</text>
+<text x="471" y="78" font-size="34" font-weight="650" fill="#174c44">MQA</text>
+<path d="M411 156V180 Q411 187 423.0 194 L459.0 218 Q471.0 225 471.0 232 V252" stroke="#568d7f" stroke-width="3" fill="none"/>
+<rect x="395" y="120" rx="7" width="32" height="40" fill="#09685b"/><text x="411" y="147" font-size="20" font-weight="600" fill="white">Q</text>
+<path d="M451 156V180 Q451 187 455.0 194 L467.0 218 Q471.0 225 471.0 232 V252" stroke="#568d7f" stroke-width="3" fill="none"/>
+<rect x="435" y="120" rx="7" width="32" height="40" fill="#09685b"/><text x="451" y="147" font-size="20" font-weight="600" fill="white">Q</text>
+<path d="M491 156V180 Q491 187 487.0 194 L475.0 218 Q471.0 225 471.0 232 V252" stroke="#568d7f" stroke-width="3" fill="none"/>
+<rect x="475" y="120" rx="7" width="32" height="40" fill="#09685b"/><text x="491" y="147" font-size="20" font-weight="600" fill="white">Q</text>
+<path d="M531 156V180 Q531 187 519.0 194 L483.0 218 Q471.0 225 471.0 232 V252" stroke="#568d7f" stroke-width="3" fill="none"/>
+<rect x="515" y="120" rx="7" width="32" height="40" fill="#09685b"/><text x="531" y="147" font-size="20" font-weight="600" fill="white">Q</text>
+<rect x="454.0" y="241" width="34" height="42" rx="6" fill="#b65329"/><text x="471.0" y="269" font-size="19" font-weight="600" fill="white">KV</text>
+<text x="471" y="337" fill="#875034" font-size="26" font-weight="570">1 × KV</text>
+</svg>
