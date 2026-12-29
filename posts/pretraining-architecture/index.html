@@ -14,7 +14,7 @@
 <a href="#transformer"><span>01</span> Transformer</a>
 <a href="#attention"><span>02</span> Head</a>
 <a href="#sequence"><span>03</span> Sequence</a>
-<a href="#layer"><span>04</span> Layer</a>
+<a href="#layer"><span>04</span> Layer · YOCO</a>
 <a href="#hidden"><span>05</span> Hidden</a>
 <a href="#expert"><span>06</span> Expert</a>
 <a href="#residual"><span>07</span> Residual Stream</a>
@@ -278,7 +278,7 @@
 </tbody></table></div>
 <p>表中 W 是窗口宽度，K 是入选位置数。这里只比较 Attention 主体，Indexer 的开销要单算。若它对每个 Query 都扫描整个历史，即使主分支只读 K 个位置，检索部分仍可能随 T 平方增长。</p>
 </section>
-<section id="layer"><h2>4. Layer 维度 —— YOCO</h2>
+<section id="layer"><h2>4. Layer 维度 —— YOCO 与 DeepSeek 的跨层共享</h2>
 <p>上一节解决的是一次 Attention 要读多少个位置。还有一笔开销容易漏掉。第 25 层已经给前面 128K 个 token 算过 KV，第 26 层为什么还要再算一份？</p>
 <p>在标准 Transformer 里，第 25 层和第 26 层看到的 Hidden States 不同，用的投影矩阵也不同。即使输入的是同一段文字，它们生成的 K、V 也不一样。下面用 H 表示某一层的输入，省略归一化。</p>
 <div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>K</mi><mi mathvariant="normal">ℓ</mi></msub><mo>=</mo><msub><mi>H</mi><mi mathvariant="normal">ℓ</mi></msub><msubsup><mi>W</mi><mi mathvariant="normal">ℓ</mi><mi>K</mi></msubsup><mo separator="true">,</mo><mspace width="1em"/><msub><mi>V</mi><mi mathvariant="normal">ℓ</mi></msub><mo>=</mo><msub><mi>H</mi><mi mathvariant="normal">ℓ</mi></msub><msubsup><mi>W</mi><mi mathvariant="normal">ℓ</mi><mi>V</mi></msubsup></mrow><annotation encoding="application/x-tex">K_{\ell}=H_{\ell}W_{\ell}^{K},\quad V_{\ell}=H_{\ell}W_{\ell}^{V}</annotation></semantics></math></span></div><div class="data-scroll"><table class="numeric compact-data "><thead><tr><th scope="col">层</th><th scope="col">输入</th><th scope="col">投影结果</th></tr></thead><tbody>
@@ -294,7 +294,7 @@
 <source media="(max-width: 600px)" srcset="diagrams/survey-yoco-share-mobile.svg">
 <img src="diagrams/survey-yoco-share.svg" alt="普通 Attention 与 YOCO 的跨层共享">
 </picture>
-<figcaption>图 5　只画后 24 层的全局 KV。普通 Transformer 每层生成自己的 KV，YOCO 让后半段用不同的 Q 读取同一份 KV。前半段的局部缓存或递归状态另计。 <a href="diagrams/survey-yoco-share.svg">查看原图 ↗</a></figcaption>
+<figcaption>图 5a　只画后 24 层的全局 KV。普通 Transformer 每层生成自己的 KV，YOCO 让后半段用不同的 Q 读取同一份 KV。前半段的局部缓存或递归状态另计。 <a href="diagrams/survey-yoco-share.svg">查看原图 ↗</a></figcaption>
 </figure>
 <div class="tex-block"><span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi>K</mi><mo separator="true">,</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">ProjectKV</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>Y</mi><mn>24</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(K,V)=\operatorname{ProjectKV}(Y_{24})</annotation></semantics></math></span>
 <span class="tex-line"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Y</mi><mi mathvariant="normal">ℓ</mi></msub><mo>=</mo><mi mathvariant="normal">Attn</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>Q</mi><mi mathvariant="normal">ℓ</mi></msub><mo separator="true">,</mo><mi>K</mi><mo separator="true">,</mo><mi>V</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Y_{\ell}=\operatorname{Attn}(Q_{\ell},K,V)</annotation></semantics></math></span>
@@ -302,6 +302,7 @@
 
 <p>比如第 25 层和第 26 层可以给同一个历史 token 完全不同的权重，因为 Q25 和 Q26 仍然不同。代价是后半段不能再把各层刚算出来的表示单独写成一份新的全局 KV。按上面的尺寸，后 24 层的全局 KV 从 24 × 64 MiB 减到 64 MiB，前半段的状态和窗口另计。</p>
 <p><strong>MQA 让同一层的多个 Head 共用 KV。YOCO 让不同 Layer 共用 KV。</strong></p>
+<p class="refline"><a href="#deepseek-ced">直接看 YOCO 和 DeepSeek-V4.1-Flash 的第 25 层对照 ↓</a></p>
 <h3>Hybrid Attention　哪些层需要直接回看原文？</h3>
 <p>还可以换个角度考虑。每层都做全局检索，成本高。每层都把历史压进固定大小的 State，又可能丢掉后面需要的细节。能否让大部分层维护 State，隔几层再直接读一次历史？</p>
 <p><a href="https://arxiv.org/html/2608.30320v1#S2">Qwen3.8-Flash-Next</a> 的 48 层分成 12 组，每组前三层用 Gated DeltaNet，第四层负责检索。第四层在前期预训练用 Full Attention，到了 Continued Pre-training 才换成 QSA。</p>
@@ -314,12 +315,21 @@
 
 <p>以 128K 个位置为例。Compressed Sparse Attention（CSA）每隔 4 个位置生成一条压缩记录，约有 32768 条，Indexer 从中选 1024 条。Heavily Compressed Attention（HCA）每 128 个位置压成一条，正好有 1024 条，全部读取。<strong>两层读的条数恰好相同，覆盖历史的方式却不同。</strong> 如果上下文翻倍，HCA 读的条数也翻倍，CSA 的 Top-K 仍是 1024。这里都没把局部窗口算进去。</p>
 <p>这组配置里，每层各自生成压缩 KV。跨层复用要接着看 V4.1-Flash。</p>
-<h3 id="deepseek-ced">DeepSeek V4.1-Flash　Causal Encoder-Decoder 与 CSA2</h3>
-<p>假设模型刚收到一大段工具返回的文本。为了生成第一个新 token，标准做法要让整段文本跑完所有层，才能把最后一层的历史 KV 准备好。<strong>如果后半段的全局 KV 能从中间层直接生成，整段文本还需要逐层算到底吗？</strong></p>
-<p>V4.1-Flash 用了受 YOCO 启发的 Causal Encoder-Decoder（CED）。40 层主干分成前后各 20 层。前 20 层仍有因果遮罩。后半段需要新建全局 KV 时，直接从第 20 层的输出投影。局部窗口保留每层自己的 K、V。</p>
+<h3 id="deepseek-ced">DeepSeek 用的也是 YOCO 吗？</h3>
+<p>看 <a href="https://arxiv.org/html/2609.19969v1#S2.SS2">DeepSeek-V4.1-Flash 的报告 §2.2</a>，作者明确说 Causal Encoder-Decoder（CED）受 YOCO 启发。两者的共同点是，<strong>后半段要读的全局历史，在前半段跑完时就有了生成它所需的信息。</strong> 要看区别，跟着同一个位置的 Query 走到第 25 层。</p>
+<p>假设刚读完一份 4096 个 token 的工具输出，要预测下一个 token。第 25 层最后一个位置的 Q 已经算出来了。现在，它去哪里找 K 和 V？</p>
+<figure id="fig-yoco-ced"><picture>
+<source media="(max-width: 600px)" srcset="diagrams/survey-yoco-ced-mobile.svg">
+<img src="diagrams/survey-yoco-ced.svg" alt="YOCO 第 25 层读共享全局 KV。DeepSeek-V4.1-Flash 第 25 层重新选全局位置，同时读本层的局部 KV。">
+</picture><figcaption>图 5b　对照同一个层号。YOCO 沿用上面的 48 层算例，V4.1-Flash 用报告中的 40 层配置。两边的 Q 都由第 25 层自己算。<a href="diagrams/survey-yoco-ced.svg">查看原图 ↗</a></figcaption></figure>
+<p><strong>在 YOCO 里，</strong>第 24 层把整段输入处理完，投影出一份共享 KV。第 25 层的 Q 可以直接读这 4096 个位置。下一层会换一个 Q，仍然读这份 KV。</p>
+<p><strong>在 V4.1-Flash 里，</strong>第 20 层的输出交给第 21 层的投影，生成后 20 层共用的全局主 KV。到了第 25 层，Indexer 会从共享历史中重新选出 512 个位置。另外，模型还保留最近 128 个位置的 Sliding Window Attention（SWA）。这部分 K、V 来自第 25 层自己的输入，换到第 26 层就得重新生成。</p>
 <figure class="paper-art"><picture><source media="(max-width: 600px)" srcset="diagrams/survey-ced-path-mobile.svg"><img loading="lazy" src="diagrams/survey-ced-path.svg" alt="L20 的输出用于生成 L21 的全局主 KV。后 20 层的局部 SWA KV 仍然逐层计算。"></picture><figcaption>L20 的输出用于生成 L21 的全局主 KV。后 20 层的局部 SWA KV 仍然逐层计算。 <a href="diagrams/survey-ced-path.svg">查看原图 ↗</a></figcaption></figure>
-
-<p>所以长 Prompt 的大部分位置只需跑完前 20 层，就能准备后半段的全局历史。局部状态还得补算。报告里的 Bounded Replay 只让末尾 128 个位置在后半段回放，近似恢复局部窗口。生成新 token 时仍然走完整个 40 层。</p>
+<h3 id="prefill-exit">既然全局 KV 已经齐了，为什么还要回放 128 个 token？</h3>
+<p>想象一下，先把第 21 层到第 40 层的历史计算全跳过。要查工具输出开头的一条记录，全局 KV 已经可用。但要看紧挨着结尾的一段话，第 25 层自己的窗口还是空的。<strong>共享全局 KV 解决了长距离回看，留下来的工作是补齐各层的局部窗口。</strong></p>
+<p>这里有个容易忽略的细节。倒数第 128 个 token 在第 25 层需要的表示，可能还依赖第 24 层更早的 token。逐层往回追，依赖会超出这 128 个位置。因此 <a href="https://arxiv.org/html/2609.19969v1#S3.SS2.SSS2">Decoder SWA Bounded Replay</a> 只把最后 128 个位置的第 20 层输出送进后半段，窗口在回放起点截断。这样恢复的是近似状态。这一点和<a href="https://arxiv.org/html/2405.05254v1#S2.SS3">原始 YOCO 的 Prefill Early Exit</a>有区别，后者可以跳过历史位置的后半段计算而保持输出不变。</p>
+<p>放回这份工具输出看，前 20 层处理 4096 个位置，后 20 层回放末尾 128 个位置。前面 3968 个位置仍然能被全局检索到。进入 Decode 以后，每个新 token 仍会走完 40 层。</p>
+<h3 id="csa2-modes">共享同一份 KV，每层也要读同一批位置吗？</h3>
 <p>有了共享 KV，接下来还有一个选择。第 21 层的 Indexer 已经挑出了 512 个位置，第 22 层要不要再挑一次？如果每层重选，就重复花检索成本。如果 20 层全用同一张名单，后面的层又没机会换一批位置。CSA2 把这两件事分开。</p>
 <figure id="fig-csa2">
 <picture>

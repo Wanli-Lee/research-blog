@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 762" width="370" height="762" role="img" aria-labelledby="title desc" text-anchor="middle" font-family="system-ui, PingFang SC, sans-serif"><title id="title">同一个第 25 层，YOCO 和 DeepSeek-V4.1-Flash 分别读什么</title><desc id="desc">YOCO 的后段直接读共享前缀，V4.1-Flash 的第 25 层重选全局位置，并读取本层单独生成的局部 KV。</desc><rect width="100%" height="100%" fill="#f9f8f3"/><path d="M12 381H358" stroke="#b5cabe" stroke-dasharray="4 5"/><g transform="translate(0 0)">
+<text x="185" y="18" dy=".34em" font-size="18" font-weight="720" fill="#194c43">YOCO</text>
+<text x="185" y="42" dy=".34em" font-size="14" font-weight="520" fill="#355851">48 层教学算例 · Cross-Decoder</text>
+<rect x="15" y="64" width="340" height="37" fill="#e1eee7" stroke="#194c43" stroke-opacity=".42" rx="6"/>
+<text x="185" y="82.5" dy=".34em" font-size="14" font-weight="630" fill="#194c43">L24 输出 → 投影出全局 KV</text>
+<path d="M185 101V120m-4 -6 4 6 4 -6" fill="none" stroke="#194c43" stroke-width="1.7"/>
+<rect x="15" y="122" width="340" height="37" fill="#e1eee7" stroke="#194c43" stroke-opacity=".42" rx="6"/>
+<text x="185" y="140.5" dy=".34em" font-size="14" font-weight="630" fill="#194c43">后半段共享同一份全局 KV</text>
+<path d="M185 159V179m-4 -6 4 6 4 -6" fill="none" stroke="#194c43" stroke-width="1.7"/>
+<rect x="15" y="181" width="340" height="36" fill="#e4edf7" stroke="#315b85" stroke-opacity=".42" rx="6"/>
+<text x="185" y="199" dy=".34em" font-size="14" font-weight="630" fill="#315b85">L25 读取可见的全局前缀</text>
+<path d="M185 217V236m-4 -6 4 6 4 -6" fill="none" stroke="#315b85" stroke-width="1.7"/>
+<rect x="15" y="238" width="340" height="38" fill="#eff1ea" stroke="#355851" stroke-opacity=".42" rx="6"/>
+<text x="185" y="257" dy=".34em" font-size="14" font-weight="630" fill="#355851">Q₂₅ 读共享 KV</text>
+<text x="185" y="306" dy=".34em" font-size="15" font-weight="650" fill="#194c43">后半段无需逐层建立局部缓存</text>
+<text x="185" y="335" dy=".34em" font-size="15" font-weight="600" fill="#355851">历史位置可在前半段结束 Prefill</text>
+<text x="185" y="358" dy=".34em" font-size="13" font-weight="450" fill="#355851">保留最后位置的计算来预测下一个 token</text>
+</g>
+<g transform="translate(0 382)">
+<text x="185" y="18" dy=".34em" font-size="18" font-weight="720" fill="#194c43">DeepSeek-V4.1-Flash</text>
+<text x="185" y="42" dy=".34em" font-size="14" font-weight="520" fill="#355851">40 层模型 · CED + CSA2</text>
+<rect x="15" y="64" width="340" height="37" fill="#e1eee7" stroke="#194c43" stroke-opacity=".42" rx="6"/>
+<text x="185" y="82.5" dy=".34em" font-size="14" font-weight="630" fill="#194c43">L20 输出 → L21 生成全局 KV</text>
+<path d="M185 101V120m-4 -6 4 6 4 -6" fill="none" stroke="#194c43" stroke-width="1.7"/>
+<rect x="15" y="122" width="340" height="37" fill="#e1eee7" stroke="#194c43" stroke-opacity=".42" rx="6"/>
+<text x="185" y="140.5" dy=".34em" font-size="14" font-weight="630" fill="#194c43">后半段共享同一份全局 KV</text>
+<path d="M185 159V179m-4 -6 4 6 4 -6" fill="none" stroke="#194c43" stroke-width="1.7"/>
+<rect x="15" y="181" width="340" height="36" fill="#e4edf7" stroke="#315b85" stroke-opacity=".42" rx="6"/>
+<text x="185" y="199" dy=".34em" font-size="14" font-weight="630" fill="#315b85">L25 重新选 512 个全局位置</text>
+<path d="M185 217V236m-4 -6 4 6 4 -6" fill="none" stroke="#315b85" stroke-width="1.7"/>
+<rect x="15" y="238" width="340" height="38" fill="#f9e8da" stroke="#98401d" stroke-opacity=".42" rx="6"/>
+<text x="185" y="257" dy=".34em" font-size="14" font-weight="630" fill="#98401d">Q₂₅ 读选中的 KV + 本层 SWA KV</text>
+<text x="185" y="306" dy=".34em" font-size="15" font-weight="650" fill="#98401d">局部窗口还需要 L25 自己的历史</text>
+<text x="185" y="335" dy=".34em" font-size="15" font-weight="600" fill="#355851">回放末尾 128 个 token</text>
+<text x="185" y="358" dy=".34em" font-size="13" font-weight="450" fill="#355851">近似恢复各层的局部状态</text>
+</g></svg>
