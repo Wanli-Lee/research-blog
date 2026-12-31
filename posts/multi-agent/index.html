@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Agent Swarm · 多个 Agent 一起工作，怎么共享 Context？ · Wanli Li</title>
+<title>Agent Harness · 多个 Agent 一起工作，怎么共享 Context？ · Wanli Li</title>
 <meta name="description" content="读 Letta 的 Studying Swarm Architectures。通过 vLLM 推理加速和 FrontierMemory 两组实验，对比 Metaharness、Message Board 和 Dynamic Workflows。">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="article.css">
 <script src="notes.js" defer></script>
 </head>
 <body id="top">
-<header><div class="wrap"><a href="../../#multi-agent">← Research Blog</a><span class="tag">WANLI LI　/　MULTI-AGENT</span><a href="#sources">原文与实现 ↓</a></div><div id="progress"></div></header>
+<header><div class="wrap"><a href="../../#agent-harness">← Research Blog</a><span class="tag">WANLI LI　/　AGENT HARNESS</span><a href="#sources">原文与实现 ↓</a></div><div id="progress"></div></header>
 <main class="wrap">
 <div class="hero">
 <div>
-<div class="tag">AGENT SWARMS　/　2026.12.31</div>
-<h1><i>Agent Swarm</i>多个 Agent 一起工作，<br>怎么共享 Context？</h1>
-<p>Letta 这篇博客研究的是 Multi-Agent 系统里，多个 Agent 怎么分工、怎么共享上下文。他们比较了三种架构，分别是 Metaharness、Message Board 和 Dynamic Workflows。</p>
+<div class="tag">LETTA　/　2026.12.31</div>
+<h1><i>Agent Harness</i>多个 Agent 一起工作，<br>怎么共享 Context？</h1>
+<p>Letta 研究了三种 Agent Harness，比较它们怎么给多个 Agent 分配任务、怎么在 Agent 之间传递上下文。这三种架构分别是 Metaharness、Message Board 和 Dynamic Workflows。</p>
 <p>他们做了两组实验。第一组给一群 Coding Agent <strong>8 张 B300、6 个小时</strong>，让它们修改 vLLM，给 DeepSeek-V4.1-Flash 的推理加速。第二组给 Agent 一个小时整理过去的交互记录，看看另一个 Agent 用这些记忆能多做对多少题。</p>
 <small>读 Letta 的 <a href="https://www.letta.com/blog/studying-swarm-architectures/">Studying Swarm Architectures</a>　·　Wanli Li</small>
 </div>
@@ -274,6 +274,6 @@ for (const patch of patches) {
 </article>
 </div>
 </main>
-<footer class="wrap"><a href="../../#multi-agent">← Research Blog · Multi-Agent</a><a href="#top">回到开头 ↑</a></footer>
+<footer class="wrap"><a href="../../#agent-harness">← Research Blog · Agent Harness</a><a href="#top">回到开头 ↑</a></footer>
 </body>
 </html>
