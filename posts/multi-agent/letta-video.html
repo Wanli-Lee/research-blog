@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Letta · Swarm progress</title>
+<style>*{box-sizing:border-box}body{margin:0}#clip{max-width:550px;margin:auto}#clip>div{margin:0 auto!important}</style>
+</head>
+<body>
+<div id="clip"></div>
+<script>
+const mount = document.getElementById('clip');
+const update = () => {
+  const h = Math.ceil(mount.getBoundingClientRect().height);
+  if (h > 200) parent.postMessage({type:'letta-clip',height:h},location.origin);
+};
+new ResizeObserver(update).observe(mount);
+function embed() {
+  window.twttr.ready(api=>api.widgets.createTweet('2137912782268068219',mount,{
+    dnt:true, conversation:'none', theme:'light', align:'center',width:550
+  }).then(update));
+}
+</script>
+<script async src="https://platform.twitter.com/widgets.js" onload="embed()"></script>
+</body></html>

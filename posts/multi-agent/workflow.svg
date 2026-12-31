@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" font-family="system-ui,PingFang SC,sans-serif" text-anchor="middle" fill="#1a3c37">
+<title>Workflow 脚本发起三路并行分析，汇总结果，并行尝试优化方案</title>
+<defs>
+<marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerHeight="6" markerWidth="6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#187460"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerHeight="6" markerWidth="6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#ac4b26"/></marker>
+</defs>
+<rect x="115.0" y="10" width="330" height="46" rx="7" fill="#175849" stroke="#175849" stroke-width="1.6"/>
+<text x="280" y="39" font-size="19" fill="#fffef7" font-weight="550">Orchestrator → JavaScript</text>
+<path d="M280 59V90" fill="none" stroke="#187460" stroke-width="2.25"  marker-end="url(#t)"/>
+<path d="M241 58V73H93V90" fill="none" stroke="#187460" stroke-width="2.25"  marker-end="url(#t)"/>
+<path d="M319 58V73H467V90" fill="none" stroke="#187460" stroke-width="2.25"  marker-end="url(#t)"/>
+<rect x="14.0" y="93" width="158" height="46" rx="7" fill="#e5f0e8" stroke="#49937e" stroke-width="1.6"/>
+<text x="93" y="122" font-size="19" fill="#145747" font-weight="550">Attention</text>
+<rect x="201.0" y="93" width="158" height="46" rx="7" fill="#e5f0e8" stroke="#49937e" stroke-width="1.6"/>
+<text x="280" y="122" font-size="19" fill="#145747" font-weight="550">MoE</text>
+<rect x="388.0" y="93" width="158" height="46" rx="7" fill="#e5f0e8" stroke="#49937e" stroke-width="1.6"/>
+<text x="467" y="122" font-size="19" fill="#145747" font-weight="550">KV Cache</text>
+<path d="M93 142V170H205V187" fill="none" stroke="#187460" stroke-width="2.25"  marker-end="url(#t)"/>
+<path d="M467 142V170H355V187" fill="none" stroke="#187460" stroke-width="2.25"  marker-end="url(#t)"/>
+<path d="M280 142V187" fill="none" stroke="#187460" stroke-width="2.25"  marker-end="url(#t)"/>
+<rect x="168.0" y="190" width="224" height="46" rx="7" fill="#175849" stroke="#175849" stroke-width="1.6"/>
+<text x="280" y="219" font-size="19" fill="#fffef7" font-weight="550">Merge results</text>
+<path d="M205 239V254H131V273" fill="none" stroke="#ac4b26" stroke-width="2.25"  marker-end="url(#r)"/>
+<path d="M355 239V254H429V273" fill="none" stroke="#187460" stroke-width="2.25"  marker-end="url(#t)"/>
+<rect x="23.5" y="276" width="215" height="46" rx="7" fill="#f9e7d8" stroke="#c47a50" stroke-width="1.6"/>
+<text x="131" y="305" font-size="19" fill="#933917" font-weight="550">Patch 1</text>
+<rect x="321.5" y="276" width="215" height="46" rx="7" fill="#e5f0e8" stroke="#49937e" stroke-width="1.6"/>
+<text x="429" y="305" font-size="19" fill="#145747" font-weight="550">Patch 2</text>
+</svg>

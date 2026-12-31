@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" font-family="system-ui,PingFang SC,sans-serif" text-anchor="middle" fill="#1a3c37">
+<title>Message Board 中 Worker 可以公开发帖，也可以私聊</title>
+<defs>
+<marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerHeight="6" markerWidth="6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#187460"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerHeight="6" markerWidth="6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#ac4b26"/></marker>
+</defs>
+<rect x="176.0" y="13" width="208" height="46" rx="7" fill="#175849" stroke="#175849" stroke-width="1.6"/>
+<text x="280" y="42" font-size="19" fill="#fffef7" font-weight="550">Orchestrator</text>
+<path d="M280 62V92" fill="none" stroke="#187460" stroke-width="2.25" marker-start="url(#t)" marker-end="url(#t)"/>
+<rect x="65.0" y="95" width="430" height="46" rx="7" fill="#e5f0e8" stroke="#49937e" stroke-width="1.6"/>
+<text x="280" y="124" font-size="19" fill="#145747" font-weight="550">Channel　/　#profiling</text>
+<path d="M93 144V191" fill="none" stroke="#187460" stroke-width="2.25" marker-start="url(#t)" marker-end="url(#t)"/>
+<rect x="14.0" y="194" width="158" height="46" rx="7" fill="#e5f0e8" stroke="#49937e" stroke-width="1.6"/>
+<text x="93" y="223" font-size="19" fill="#145747" font-weight="550">Attention</text>
+<path d="M280 144V191" fill="none" stroke="#187460" stroke-width="2.25" marker-start="url(#t)" marker-end="url(#t)"/>
+<rect x="201.0" y="194" width="158" height="46" rx="7" fill="#e5f0e8" stroke="#49937e" stroke-width="1.6"/>
+<text x="280" y="223" font-size="19" fill="#145747" font-weight="550">MoE</text>
+<path d="M467 144V191" fill="none" stroke="#187460" stroke-width="2.25" marker-start="url(#t)" marker-end="url(#t)"/>
+<rect x="388.0" y="194" width="158" height="46" rx="7" fill="#e5f0e8" stroke="#49937e" stroke-width="1.6"/>
+<text x="467" y="223" font-size="19" fill="#145747" font-weight="550">KV Cache</text>
+<path d="M93 244V289H280V244" fill="none" stroke="#ac4b26" stroke-width="2.25" marker-start="url(#r)" marker-end="url(#r)"/>
+<text x="186" y="277" font-size="18" fill="#a24522" font-weight="550">DM</text>
+<text x="426" y="297" font-size="20" fill="#a24522" font-weight="550">Worker ↔ Worker</text>
+</svg>

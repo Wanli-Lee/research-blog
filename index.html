@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research Blog · Wanli Li</title>
-<meta name="description" content="Wanli Li 的研究手记：模型训练、AI 评测、视频生成与世界模型、具身智能。">
+<meta name="description" content="Wanli Li 的研究手记：Multi-Agent、模型训练、AI 评测、视频生成与世界模型、具身智能。">
 <link rel="canonical" href="https://wanli-lee.github.io/research-blog/">
 <link rel="icon" type="image/png" sizes="180x180" href="assets/icons/blog.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="assets/icons/blog.svg">
@@ -59,11 +59,23 @@ footer{padding:25px 0 50px}
   </div>
   <nav class="topics" aria-label="按研究方向筛选" hidden>
     <a href="#all">全部文章</a>
+    <a href="#multi-agent">Multi-Agent</a>
     <a href="#training">模型训练</a>
     <a href="#evaluation">AI 评测</a>
     <a href="#world">视频生成与世界模型</a>
     <a href="#embodied">具身智能</a>
   </nav>
+  <article data-topic="multi-agent">
+    <a class="story" style="--icon:url(posts/multi-agent/mark.svg)" href="posts/multi-agent/">
+      <img src="posts/multi-agent/cover.svg" width="580" height="396" alt="负责 Profiling、Kernel 和复核的 Agent 通过频道和私信交换消息">
+      <div>
+        <div class="metadata"><span>MULTI-AGENT　/　SWARMS</span><time datetime="2026-12-31">2026.12.31</time></div>
+        <h2>Agent Swarm<br>多个 Agent 一起工作，怎么共享 Context？</h2>
+        <p>Letta 比较了 Metaharness、Message Board 和 Dynamic Workflows。结合 vLLM 推理加速和 FrontierMemory 两组实验，看看 Agent 之间怎么传递信息，花费和成绩有什么差别。</p>
+        <span class="read">阅读文章　→</span>
+      </div>
+    </a>
+  </article>
   <article data-topic="training">
     <a class="story" style="--icon:url(posts/pretraining-architecture/mark.svg)" href="posts/pretraining-architecture/">
       <img src="posts/pretraining-architecture/cover.svg" width="580" height="396" alt="四个 Query Head 分别读取四组、两组和一组 KV">

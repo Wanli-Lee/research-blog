@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Agent Swarm · 多个 Agent 一起工作，怎么共享 Context？ · Wanli Li</title>
+<meta name="description" content="读 Letta 的 Studying Swarm Architectures。通过 vLLM 推理加速和 FrontierMemory 两组实验，对比 Metaharness、Message Board 和 Dynamic Workflows。">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="article.css">
+<script src="notes.js" defer></script>
+</head>
+<body id="top">
+<header><div class="wrap"><a href="../../#multi-agent">← Research Blog</a><span class="tag">WANLI LI　/　MULTI-AGENT</span><a href="#sources">原文与实现 ↓</a></div><div id="progress"></div></header>
+<main class="wrap">
+<div class="hero">
+<div>
+<div class="tag">AGENT SWARMS　/　2026.12.31</div>
+<h1><i>Agent Swarm</i>多个 Agent 一起工作，<br>怎么共享 Context？</h1>
+<p>Letta 这篇博客研究的是 Multi-Agent 系统里，多个 Agent 怎么分工、怎么共享上下文。他们比较了三种架构，分别是 Metaharness、Message Board 和 Dynamic Workflows。</p>
+<p>他们做了两组实验。第一组给一群 Coding Agent <strong>8 张 B300、6 个小时</strong>，让它们修改 vLLM，给 DeepSeek-V4.1-Flash 的推理加速。第二组给 Agent 一个小时整理过去的交互记录，看看另一个 Agent 用这些记忆能多做对多少题。</p>
+<small>读 Letta 的 <a href="https://www.letta.com/blog/studying-swarm-architectures/">Studying Swarm Architectures</a>　·　Wanli Li</small>
+</div>
+<img src="cover.svg" alt="多个 Coding Agent 通过频道和私信交换信息" width="580" height="396">
+</div>
+<div class="layout">
+<nav aria-label="文章目录">
+<span class="tag">CONTENTS　/　目录</span>
+<a href="#swarm">01　什么是 Agent Swarm</a>
+<a href="#manager">02　Metaharness</a>
+<a href="#board">03　Message Board</a>
+<a href="#workflow">04　Dynamic Workflows</a>
+<a href="#compare">05　三种架构对比</a>
+<a href="#experiments">06　实验怎么做</a>
+<a href="#trace">07　看懂执行轨迹</a>
+<a href="#results">08　模型、架构和成本</a>
+<a href="#future">09　接下来的问题</a>
+<a href="#sources">原文与实现</a>
+</nav>
+<article>
+<section id="swarm">
+<h2><i>1.</i> 什么是 Agent Swarm？</h2>
+<p>假设你现在给一个 Coding Agent 一个任务，让它尽可能提高 vLLM 的 Decode Throughput，也就是模型每秒能生成多少个 Token。</p>
+<p>如果只有一个 Agent，它大概会这样做。</p>
+<figure class="flow"><pre>              Single Agent
+                   ↓
+              阅读 vLLM 代码
+                   ↓
+              跑一次 Profiling
+                   ↓
+                找到瓶颈
+                   ↓
+              修改 CUDA Kernel
+                   ↓
+               跑 Benchmark
+                   ↓
+            看结果，再试下一个方案</pre></figure>
+<p>比如它花了两个小时研究 Attention，最后发现怎么改都快不了多少。这时候它再回过头去看 MoE，已经过去了三分之一的时间，Context 里还堆着之前读过的代码、实验日志和各种失败记录。</p>
+<p>那如果同时开十个 Agent 呢？</p>
+<figure class="flow"><pre>优化 vLLM
+    │
+    ├── Agent 1　 Attention
+    ├── Agent 2　 MoE
+    ├── Agent 3　 KV Cache
+    ├── Agent 4　 Scheduler
+    └── …</pre></figure>
+<p>每个 Agent 都有自己独立的 Context Window，可以同时往不同的方向去探索。一群围绕同一个目标协作的 Agent，就叫 <strong>Agent Swarm</strong>。Letta 说的规模通常从五到十个起，也可以扩到上千个。这里的十个只是举例。</p>
+<p>我理解这里能同时扩大的有两样东西。一个是计算量，原来只能依次试的几个方向，现在可以同时试。另一个是 <strong>Active Context</strong>，每个 Worker 都能把自己需要的代码和实验记录留在上下文里。即使开十个窗口，主 Agent 也看不到另外九个窗口里的全部内容。</p>
+<p>负责 Attention 的 Agent 看到了哪些代码、做了哪些实验，负责 KV Cache 的 Agent 怎么知道？如果两边刚好要动同一段代码，又该谁来协调？</p>
+<p>负责启动 Agent、分配任务、传递上下文的这套程序，叫作 <strong>Agent Harness</strong>。Letta 选了三套开源实现，同一个模型可以换三种组织方式，同一种组织方式也可以换模型。</p>
+</section>
+
+<section id="manager">
+<h2><i>2.</i> Metaharness</h2>
+<p>平时用 Coding Agent，你跟主 Agent 说一句“帮我查一下这个项目”，它可能会调几次 <code>spawn_agent</code>，开几个 Subagent 分头去读代码，最后把结果汇总给你。</p>
+<p>这里的主 Agent 叫 <strong>Orchestrator</strong>，下面负责具体工作的 Agent 叫 <strong>Worker</strong>。</p>
+<figure class="diagram">
+<img src="metaharness.svg" width="560" height="330" alt="一个 Orchestrator 分别管理三个有独立 Context 的 Worker。">
+<figcaption>Metaharness　·　主 Agent 通过工具分配任务，每个 Worker 有自己的 Session。</figcaption>
+</figure>
+<p>原文列了 GrokBot、DevinBot 和 OpenAI Dots 几个例子。用户主要跟一个长期在线的主 Agent 打交道。Claude Projects、Cursor Projects 和 DeepSeek SuperAgent 也有类似的组织方式，Worker 的工作范围可以限定在某个项目或代码仓库里。</p>
+<p>这次实测用的是 DeepSeek Harness 的 SuperAgent 原型。每个 Worker 在独立的目录下工作，做完以后把结果返回给主 Agent。</p>
+<p>那这套架构有什么问题呢？</p>
+<p>假设做 Profiling 的 Worker 发现，另一个 Worker 正在优化的 CUDA Kernel，在当前配置下根本就不会被调用。它得先把这件事告诉主 Agent。主 Agent 读完报告，想起来还有人在改这个 Kernel，再把消息转过去。</p>
+<p>只有两三个 Worker 的时候还好。如果同时开几十个，主 Agent 既要给每个人分配任务，又要看各种实验结果，还得判断哪些信息应该转发给谁。<strong>所有人都可以并行写代码，但协调工作集中在了一个 Context 里。</strong></p>
+</section>
+
+<section id="board">
+<h2><i>3.</i> Message Board</h2>
+<p>那能不能给这些 Agent 建个群，让它们自己聊？</p>
+<p>Letta 测的第二套系统叫 <strong>SwarmChat</strong>。你可以把它理解成给 Agent 用的 Slack。每个 Agent 都有自己的会话，可以去公共频道发消息，在一条帖子下面接着讨论，也可以直接私聊另一个 Agent。</p>
+<figure class="diagram">
+<img src="message-board.svg" width="560" height="330" alt="主 Agent 和各个 Worker 都能向公共频道发消息，Worker 之间也能直接私聊。">
+<figcaption>Message Board　·　公共频道里的记录可以回头查，临时要找某一个 Worker 也可以直接发 DM。</figcaption>
+</figure>
+<p>Message Board 本身可以完全去中心化，Moltbook 和通过 Slack 协作的 Agent 都是文中列的例子。这次 SwarmChat 实验里依然有主 Agent。变化在于，刚才那个做 Profiling 的 Worker 可以把 Trace 直接发给正在改 Kernel 的同伴。对方如果怀疑两边跑的配置不一样，还能马上问一句，拿到参数自己核对。</p>
+<h3>那这些 Agent 真的会主动找别人吗？</h3>
+<p>Letta 翻了它们实际的聊天记录，里面有几个例子。</p>
+<ul>
+<li>一个 Worker 想试一个优化方案，发给同伴看了下。<strong>37 秒后</strong>，对方就拿出了证据，说明这条代码路径根本不会执行。</li>
+<li>还有一次，一个 Worker 刚提出想法，<strong>9 秒后</strong>就收到了回复。那一块已经有人用另外一种方法优化过了。</li>
+<li>一个 Worker 在公共频道里指出别人的改动有问题。第二个 Worker 修好了，第三个又检查了一遍，发现还有一个边界条件没处理。<strong>36 秒后</strong>，修法就通过私信发了过去。这时 GPU 实验还没开始跑。</li>
+</ul>
+<p>还有一段协作牵涉到两个文件。一个 Worker 发现同伴负责的代码多做了一遍计算。对方改完以后，顺手加了一个两边都能读到的标志位。这样第一个 Worker 也能根据这个标志，跳过自己那边的一段重复计算。过了三分钟，对方又发来一条消息，提醒它注意一个时序问题。</p>
+<p>这段记录比“两个 Agent 同时改两个文件”多了一步。第一个 Worker 能怎么改，取决于第二个 Worker 愿不愿意顺手把那个标志位传出来。两个人在写代码的过程中把接口一起定了下来。</p>
+</section>
+
+<section id="workflow">
+<h2><i>4.</i> Dynamic Workflows</h2>
+<p>前面两套实现里，主 Agent 用现成的工具派活。到了 Dynamic Workflows，主 Agent 会先写一段可执行的程序，把要开的 Worker 和它们之间的依赖关系写进去。</p>
+<p>还是拿 vLLM 举例。先同时查一下 Attention、MoE 和 KV Cache 各自占了多少时间。等三个结果都回来了，挑出最耗时的部分，同时尝试几种改法，最后把 Benchmark 结果拿回来比较。</p>
+<figure class="flow"><figcaption>主 Agent 写出来的 JavaScript 大概是这样，下面用伪代码说明</figcaption>
+<pre><span>// 并行启动三个 Agent</span>
+const profiles = await Promise.all([
+  agent("分析 Attention 的耗时"),
+  agent("分析 MoE 的耗时"),
+  agent("分析 KV Cache 的访存")
+])
+
+<span>// 汇总结果，选出值得尝试的方案</span>
+const plans = await agent(
+  "根据 Profiling 结果提出优化方案",
+  profiles
+)
+
+<span>// 每个方案交给一个新 Agent</span>
+const patches = await Promise.all(
+  plans.map(plan =&gt; agent("实现方案", plan))
+)
+
+<span>// 逐个测试，避免抢同一组 GPU</span>
+for (const patch of patches) {
+  await agent("运行 Benchmark", patch)
+}</pre></figure>
+<figure class="diagram">
+<img src="workflow.svg" width="560" height="330" alt="主 Agent 生成脚本，同时启动三项分析，收集结果后并行实现多个方案，再运行 Benchmark。">
+<figcaption>Dynamic Workflows　·　一个阶段结束以后，程序把这批 Worker 的输出传给下一批。</figcaption>
+</figure>
+<p>你看这里的 <code>profiles</code>。它就是个 JavaScript 变量，里面放着前三个 Agent 的结果。下一次调用 Agent 的时候，把它作为参数传进去，Context 就这样传过去了。</p>
+<p>为什么叫 Dynamic？因为主 Agent 拿到任务以后才写这段代码。到底开几个 Worker，哪些可以并行，哪些需要等上一步结束，失败了要不要重试，都可以写成程序里的循环和条件判断。</p>
+<p>这里的 Worker 通常是临时创建的，叫 <strong>Ephemeral Worker</strong>。做完这一轮就结束了。SwarmChat 里的 Worker 则可以持续工作几个小时，保留自己之前的记录。</p>
+<p>原文把 Claude Code、Letta Code 和 Codex 的 ultracode 模式列在这一类。<a href="https://arxiv.org/abs/2512.24601">Recursive Language Models</a> 也有类似的做法。模型可以在一个交互式编程环境（REPL）里调用另一个模型，把选好的上下文作为参数传过去。被调用的一方还可以继续往下拆。</p>
+<p>两者的区别在任务执行到一半时最明显。假如第一个 Agent 很早就发现了重要信息，上面这段代码还得等 <code>Promise.all</code> 里的另外两个任务都完成，才会进入下一步。想在中间就通知同伴，得在脚本里专门给它们安排通信方式。</p>
+</section>
+<section id="compare">
+<h2><i>5.</i> 把三种架构放在一起看</h2>
+<div class="grid-scroll"><table>
+<thead><tr><th>架构</th><th>怎么分工</th><th>Context 怎么传</th><th>这次用的实现</th></tr></thead>
+<tbody>
+<tr><td>Metaharness</td><td data-label="怎么分工">主 Agent 通过工具派发任务</td><td data-label="Context 怎么传">Worker 独立工作，主 Agent 汇总、转发</td><td data-label="这次用的实现">DeepSeek SuperAgent</td></tr>
+<tr><td>Message Board</td><td data-label="怎么分工">多个长期在线的 Agent 异步协作</td><td data-label="Context 怎么传">公共频道、Thread、私信</td><td data-label="这次用的实现">SwarmChat</td></tr>
+<tr><td>Dynamic Workflows</td><td data-label="怎么分工">主 Agent 写脚本启动临时 Worker</td><td data-label="Context 怎么传">通过变量和返回值传给下一阶段</td><td data-label="这次用的实现">Letta Code</td></tr>
+</tbody></table></div>
+<p>三组实验都有 Orchestrator。只有 SwarmChat 这组现成支持 Worker 在工作过程中直接互相发消息。其他 Metaharness 实现也可以提供私聊，这取决于具体怎么做。</p>
+</section>
+<section id="experiments">
+<h2><i>6.</i> 两组实验是怎么做的？</h2>
+<h3>实验一，LLM Inference Optimization</h3>
+<p>两项任务单个 Agent 也能完成。Letta 选择耗时比较长的任务，就是想把分工、等待和中途交换信息的影响看得更清楚。</p>
+<div class="grid-scroll"><table><thead><tr><th>实验设置</th><th>具体内容</th></tr></thead><tbody>
+<tr><td>优化对象</td><td>用 vLLM 部署的 DeepSeek-V4.1-Flash</td></tr>
+<tr><td>机器和时间</td><td>每组一台 8 卡 B300，限时 6 小时</td></tr>
+<tr><td>能改什么</td><td>从相同版本的 vLLM 开始改源码，模型权重和计算精度保持不变</td></tr>
+<tr><td>怎么测试</td><td>固定回放来自 <a href="https://inferencex.semianalysis.com/agentx">AgentX</a> 的 170 条 Agent 请求</td></tr>
+<tr><td>看什么指标</td><td>Decode Speedup，即相对原始配置，模型生成 Token 的速度提高了多少</td></tr>
+</tbody></table></div>
+<p>这里有两个角色容易弄混。<strong>DeepSeek-V4.1-Flash 是被加速的模型。</strong>负责写代码的 Agent 用的是下面三个模型。括号里是它们的 Reasoning Effort，也就是推理强度设置。</p>
+<p>Claude Opus 5.5（<code>max</code>）、GPT-6.3 Astra（<code>max</code>）和 Gemini 4 Neon（<code>xhigh</code>）分别跑了三个 Harness。一次实验里，主 Agent 和所有 Worker 用同一个模型。两个任务各有 3 × 3 种组合，这也就是原文两张成本图各有九个点的原因。</p>
+<h3 id="memory">实验二，FrontierMemory</h3>
+<p>第二组实验用的是 <a href="https://frontiermemory.com/">FrontierMemory v1.2</a>。给一群 Agent 大量过去的交互记录，让它们花一个小时，把里面有用的经验整理成一组 Memory 文件。</p>
+<figure class="flow"><pre>        Historical Trajectories
+                   ↓
+              Agent Swarm
+          读取、归纳过去的经验
+                   ↓
+              Memory Files
+                   ↓
+               New Agent
+             用记忆做新任务
+                   ↓
+               Pass Rate</pre></figure>
+<p>最后怎么评价这些 Memory 整理得好不好？换一个 Agent，让它拿着这些文件去做新任务，看最后能做对多少。</p>
+<p>这两道题需要的协作其实挺不一样。改 vLLM 的时候，一个人的新发现随时可能改变另一个人的实验计划。整理历史记录，首先得保证所有记录都有人读，读完了还要能合到一起。</p>
+</section>
+<section id="trace">
+<h2><i>7.</i> 对着视频看一遍这六个小时</h2>
+<p>这是 Letta 发在 X 上的原视频。它把 GPT-6.3 Astra 优化 vLLM 的六小时压到了约 16 秒。横轴是实验时间，黑点旁边的百分比是当时测到的 Decode Speedup。</p>
+<figure class="trace">
+<div class="video-stage">
+<iframe id="letta-video" title="Letta 在 X 发布的 vLLM 加速实验原视频" height="0" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>
+<div id="clip-preview"><a href="https://x.com/Letta_AI/status/2137912782268068219" class="frame" aria-label="去 X 播放 Letta 原视频"><img src="letta-post.png" width="1232" height="1950" alt="执行到两个多小时的静帧。点图打开 Letta 的 X 原视频。"></a>
+<p class="note">这里先显示实验中途的一帧。若播放器未加载，可在 <a href="https://x.com/Letta_AI/status/2137912782268068219">X 查看原视频 ↗</a>。</p></div>
+</div>
+<figcaption><a href="https://x.com/Letta_AI/status/2137912782268068219">Letta 原视频 ↗</a>　·　<a href="letta-post.png">查看两小时左右的截图</a>　·　<a href="https://www.letta.com/blog/studying-swarm-architectures/#cross-worker-collaboration-improves-long-horizon-progress">原文交互回放 ↗</a></figcaption>
+</figure>
+<p>上面<strong class="orange">橙色的 Message Board</strong>，每条横线对应一个 Agent。不同横线之间的连线是消息。看最开始那一段，大家聊得很密，但第一个标出来的加速只有 0.4%。</p>
+<p>中间<strong class="blue">蓝色的 Dynamic Workflows</strong>，一圈就是一批任务分出去再汇合。对照前面那段 JavaScript，左边相当于启动多个 Worker，右边相当于 <code>Promise.all</code> 等到所有结果返回。</p>
+<p>下面灰色的 <strong>Metaharness</strong>，9 个 Worker 分别在独立的 Session 里工作。横线上的小刻度是各自的活动记录。</p>
+<h3>为什么截图里是蓝色领先，文章却说橙色最好？</h3>
+<p>把视频停在第 5 秒附近，差不多就是当时那张截图。蓝色已经做到了 +27.7%，橙色刚到 +16.7%。再往后放几秒，橙色连续出现了 +30.6%、+43.4% 和 +49.8% 三个结果。蓝色到后半段也追到了 +48.2%。</p>
+<div class="grid-scroll"><table class="numeric trace-summary">
+<caption>GPT-6.3 Astra 这一次回放中，每行已标出的最佳加速幅度</caption>
+<thead><tr><th>架构</th><th>约 2.2 小时</th><th>约 4 小时</th><th>6 小时结束</th></tr></thead>
+<tbody>
+<tr><td>Message Board</td><td>+16.7%</td><td>+49.8%</td><td><strong>+49.8%</strong></td></tr>
+<tr><td>Dynamic Workflows</td><td>+27.7%</td><td>+36.8%</td><td>+48.2%</td></tr>
+<tr><td>Metaharness</td><td>+3.1%</td><td>+7.9%</td><td>+19.5%</td></tr>
+</tbody></table></div>
+<p>最后一帧还记了三组不同的计数。SwarmChat 发了 36 条公开帖子和 157 条私信。Dynamic Workflows 调用了 17 次工作流，累计启动了 61 个 Worker。Metaharness 的 9 个 Worker 一共跑了 3,479 轮。这里的 61 是累计启动数，没法从这个数推断某一时刻有多少 Agent 同时在线。</p>
+<p>视频能回答的是这一次谁先跑出来、后来谁追上了。比如这次蓝色最后只落后 1.6 个百分点。要看换模型之后还成不成立，就得回到原文的平均结果。原文的交互图还能切到 FrontierMemory，看另一项任务的执行过程。</p>
+</section>
+<section id="results">
+<h2><i>8.</i> 选哪个模型，还是选哪种架构？</h2>
+<p>先看 Letta 把成本和效果放在一起的这张图。横轴是花了多少钱，纵轴是做得怎么样。每个点代表一种模型和一种架构的组合。</p>
+<figure class="costs">
+<div class="legend"><span><i style="--color:#b84b22"></i>Message Board</span><span><i style="--color:#656967"></i>Metaharness</span><span><i style="--color:#2757aa"></i>Dynamic Workflows</span></div>
+<div class="legend"><span>● Claude Opus 5.5</span><span>■ GPT-6.3 Astra</span><span>▲ Gemini 4 Neon</span></div>
+<div class="cost-charts">
+<img src="cost-vllm.svg" width="370" height="315" alt="推理优化中，三个模型各自最高的点都是 Message Board，Claude 和 Astra 两个点都超过百分之四十。">
+<img src="cost-memory.svg" width="370" height="315" alt="FrontierMemory 中，Gemini 的 Message Board 和 Dynamic Workflows 两个点构成了成本与表现的前沿。">
+</div>
+<figcaption>据 <a href="https://x.com/Letta_AI/status/2137912786932154548">Letta 的成本图</a> 重绘，点的位置为读图近似值。两图的横轴刻度不同。左图计一次完整优化实验的费用，右图计一次整理记忆的费用。</figcaption>
+</figure>
+<p>我看这张图会先找相同的形状。比如第一张图里的三个圆点，都是 Claude Opus 5.5。灰色是 Metaharness，平均加速 12.6%。蓝色是 Dynamic Workflows，约 33%。橙色是 Message Board，到了 42.3%。模型没换，三个结果差了这么多。</p>
+<p>再看方块和三角形。无论是 Astra 还是 Gemini，最高的也都是橙色。<strong>优化 vLLM 这道题，三个模型都在 Message Board 上拿到了各自最好的成绩。</strong>不过 Gemini 的橙色和蓝色离得很近。换架构对它的影响，跟对 Claude 的影响并不一样。</p>
+<p>这里还有个很容易读错的数字。假设原始配置每秒生成 100 个 Token，+12.6% 就是 112.6 个，+42.3% 是 142.3 个。作者说相差三倍多，比的是新增的 42.3 和 12.6，最终吞吐量相差约 26%。</p>
+<h3>为什么还要画一条虚线？</h3>
+<p>假设你选中了第一张图里灰色的圆点。往它左上方看，蓝色的圆点花钱更少，速度还更快。只考虑这两项指标，你就没有理由选那个灰点。</p>
+<p>如果一个点的左上方找不到更便宜、成绩又更好的方案，它就值得单独拿出来看。把这些点连起来，就是原文的 <strong>Pareto Frontier</strong>。沿着它往右走，你可以看到加预算还能买到多少提升。</p>
+<p>再看第二张图，虚线两头都是三角形。整理 Memory 这道题上，Gemini 4 Neon 用两种架构占了成本和成绩最划算的两个位置。这也是作者说，在 FrontierMemory 上选对模型更重要的原因。</p>
+<h3>同一个 Gemini，32 美元和 65 美元差在哪？</h3>
+<p>按原文给出的准确数字，多花 33 美元，Pass Rate 从 57.8% 提到了 66.7%，高了 8.9 个百分点。</p>
+<div class="grid-scroll"><table class="numeric"><caption>FrontierMemory v1.2　·　Gemini 4 Neon</caption>
+<thead><tr><th>架构</th><th>Pass Rate</th><th>Cost</th></tr></thead>
+<tbody><tr><td>Message Board</td><td>57.8%</td><td>$32</td></tr><tr><td>Dynamic Workflows</td><td>66.7%</td><td>$65</td></tr></tbody></table></div>
+<p>换成其他模型，Dynamic Workflows 的表现没那么稳定。比如 Astra 在分配历史记录的时候，就出现过一部分 Trajectory 根本没分给任何 Worker 的情况。后面负责汇总的 Agent 自然也看不到那部分经验。SwarmChat 里的 Worker 可以自行找同伴核对和补充材料。原文也观察到，换模型之后 Message Board 的成绩波动更小。</p>
+<p>成本也得分开看。Dynamic Workflows 可以在代码里限制并发数和重试次数，比较容易控制预算。上表里它实际花了 65 美元，比 Message Board 贵了一倍左右。Message Board 跑得久了也有自己的开销，每多发一条消息，收到它的 Agent 可能又要多做一次推理，而且每个长期在线的 Agent 都带着越来越长的 Context。Metaharness 虽然也有主 Agent，却和 Message Board 一样，很难从一处就看到每个 Worker 后面还会产生多少调用。</p>
+<h3>那多开几个小模型，能不能赶上一个大模型？</h3>
+<p>Letta 还单独做了一个对照。这次也让 DeepSeek-V4.1-Flash 当 Coding Agent，跟 GPT-6.3 Astra 做同一道优化题。</p>
+<div class="grid-scroll"><table class="numeric"><caption>两种模型单独做和用 Dynamic Workflows 组队做，分别让 vLLM 快了多少？</caption>
+<thead><tr><th>Agent 模型</th><th>Single<br>Agent</th><th>Dynamic<br>Workflows</th><th>额外收益<br>百分点</th></tr></thead>
+<tbody><tr><td>DeepSeek-V4.1-Flash</td><td>+6.8%</td><td>+11.3%</td><td>+4.5</td></tr>
+<tr><td>GPT-6.3 Astra</td><td>+13.7%</td><td>+33.6%</td><td>+19.9</td></tr></tbody></table></div>
+<p>单看第一行，一群 Flash 做到了 +11.3%，已经很接近一个 Astra 的 +13.7% 了。</p>
+<p>但 Astra 也可以开一群。两边都用上 Dynamic Workflows 以后，原来差 6.9 个百分点，现在差了 22.3 个百分点。至少在这个实验里，原本更强的模型从并行协作里拿到了更大的收益。</p>
+<h3>实时通信的贡献能单独算出来吗？</h3>
+<p>两项任务合在一起看，Message Board 的平均表现最好，Dynamic Workflows 在部分模型和任务上可以超过它，Metaharness 总体落后。Letta 认为 Message Board 的优势很大一部分来自同伴之间的实时交流。那几段聊天记录说明了协作是怎么发生的。</p>
+<p>读到这里，我会把“能不能互相发消息”和“有没有主 Agent”分开。三组实验都有主 Agent，彼此的区别还包括 Worker 会保留多久、任务怎么派、实际用了多少 Token。仅凭这两张图，还算不出单独打开私聊能多拿几个点。</p>
+</section>
+<section id="future">
+<h2><i>9.</i> Letta 最后还留了三个问题</h2>
+<h3>一个主 Agent 要管多少 Worker？</h3>
+<p>这次大家都用同一种组织结构，一个主 Agent 带一组 Worker。那再加一层，让几个小组分别协调自己组内的工作，会怎么样？如果干脆去掉主 Agent，让 Worker 自己领任务呢？这就是作者说的 <strong>Swarm Topology</strong>。他们准备在后续实验里固定 Message Board，继续比较不同的组织结构。</p>
+<h3>负责分工和负责写代码的，可以用不同模型吗？</h3>
+<p>可以。Letta 在上一篇 <a href="https://www.letta.com/blog/swarm-harness/">Swarm Harnesses</a> 里就试过。主 Agent 用 Opus 5.5，四个 Worker 里两个用 Opus 5.5，两个用 Gemini 4 Carbon。那次混合模型的组合超过了各自只用一种模型的组合。</p>
+<p>这篇把模型固定住，单独换 Harness。把两篇连在一起看，接下来的问题就更具体了。假如主 Agent 要写一段负责分发几千条记录的脚本，它和负责阅读每条记录的 Worker，还需要选同一个模型吗？</p>
+<h3>模型能不能专门学一下怎么协作？</h3>
+<p>前面那张单 Agent 和组队的对照表里，Flash 多拿了 4.5 个百分点，Astra 多拿了 19.9 个百分点。给了同样的调度工具，两个模型利用这些工具的能力差得很远。</p>
+<p>Letta 把最后这个方向叫 <strong>Swarm-native Training</strong>。比如，能不能在训练时就让模型练习长任务里的分工，学会把几个 Worker 的局部修改合成一份能跑的代码？文中实际测的是已有模型配合不同 Harness 的表现。专门为协作训练模型，是作者想继续做的实验。</p>
+</section>
+<section id="sources">
+<div class="tag">READING NOTES　/　SOURCES</div>
+<h2>原文与实现</h2>
+<ol>
+<li>Letta，<a href="https://www.letta.com/blog/studying-swarm-architectures/">Studying Swarm Architectures</a>，2026.12.29。实验设置、执行轨迹、协作案例和数据均出自这篇研究博客。原文的 Swarm execution traces 可以切换任务、拖动时间轴。</li>
+<li><a href="https://github.com/deepseek-ai/dsh-superagent-prototype">DeepSeek Harness · SuperAgent Prototype</a>，查看主 Agent 如何管理独立 Worker。</li>
+<li><a href="https://github.com/Pranjal2041/swarmchat">SwarmChat</a>，查看 Channel、Thread 和 DM 的消息接口。</li>
+<li><a href="https://docs.letta.com/configuration/workflows">Letta Code · Dynamic Workflows</a>，查看 Workflow 脚本怎样调用 Agent 和传递结果。</li>
+<li><a href="https://x.com/Letta_AI/status/2137912782268068219">六小时执行轨迹</a>、<a href="https://x.com/Letta_AI/status/2137912786932154548">成本与成绩</a>、<a href="https://x.com/Letta_AI/status/2137912791487152500">Single Agent 与 Swarm</a>。三条均为 Letta 发布的实验材料。</li>
+<li>原文引用的组织结构研究包括 <a href="https://allpurpose.com/research/collective-intelligence-at-scale">Collective Intelligence at Scale</a>、<a href="https://arxiv.org/abs/2606.10662">共享上下文的去中心化系统</a>和<a href="https://arxiv.org/abs/2610.16120">基于共享工作环境的协调</a>。</li>
+<li>原文在协作训练部分列出了 <a href="https://www.gr.inc/avalonm1.pdf">Avalon-M1</a>、<a href="https://arxiv.org/abs/2612.13552">Training Language Models to Orchestrate Their Own Exploration</a> 和 <a href="https://arxiv.org/abs/2611.08615">s³</a>。</li>
+</ol>
+</section>
+</article>
+</div>
+</main>
+<footer class="wrap"><a href="../../#multi-agent">← Research Blog · Multi-Agent</a><a href="#top">回到开头 ↑</a></footer>
+</body>
+</html>

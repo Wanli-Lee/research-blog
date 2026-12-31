@@ -1,0 +1,37 @@
+@import url("../aligning-claude/article.css");
+.hero h1 i{font-size:clamp(48px,6.2vw,82px)}
+.hero h1{font-size:clamp(28px,3.15vw,42px)}
+.hero img{max-width:540px}
+figure.diagram{margin:25px 0 30px;border-block:1px solid var(--line);background:#fffcf5}
+.diagram img{display:block;width:min(100%,620px);height:auto;margin:auto;padding:12px 0}
+.diagram figcaption{padding:12px 18px;border-top:1px dashed var(--line)}
+.hero{border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(27px,3vw,40px)}
+.hero h1 i{font-size:clamp(47px,6vw,79px)}
+.layout{margin-top:40px}
+h2 i{padding-right:.18em;font-family:Georgia,serif}
+.flow pre{line-height:1.66}
+.flow span{color:#b2dbc9}
+.trace{margin:24px 0}
+.trace .frame{display:block;aspect-ratio:1140/860;overflow:hidden;background:white}
+.trace img{display:block;width:108.07%;max-width:none;height:auto;transform:translate(-2.52%,-42.45%)}
+.trace figcaption{margin:10px 0 0}
+.orange{color:#ac4928}
+.blue{color:#2b48a0}
+@media(max-width:760px){.hero img{max-width:320px}.layout{margin-top:25px}.diagram figcaption{padding:11px}.hero h1{font-size:clamp(23px,6.35vw,30px)}.flow pre{line-height:1.8}}
+#letta-video{display:block;border:0;margin:0 auto;background:transparent;max-width:550px;width:100%}
+#letta-video:not(.ready){position:absolute;left:0;right:0;top:0;height:780px;opacity:0;pointer-events:none}
+#clip-preview[hidden]{display:none}
+.trace figcaption{text-align:center;margin:12px auto 0;max-width:650px}
+.video-stage{position:relative}
+.trace-summary td:first-child,.trace-summary th:first-child{width:33%}
+#trace h3,#results h3,#future h3{margin-top:1.55em}
+section .note a{white-space:normal}
+.costs{margin:25px 0;padding:18px 0 12px;border-block:1px solid var(--line)}
+.legend{display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap;font-size:13px;line-height:1.6;margin:0 0 6px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{background:var(--color);width:13px;height:4px}
+.cost-charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px auto}
+.cost-charts img{width:100%;height:auto;background:#fffdf8}
+#future>h3{color:#195448}
+@media(max-width:700px){.cost-charts{grid-template-columns:1fr;max-width:450px}.legend{font-size:12px;gap:4px 11px}}

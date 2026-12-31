@@ -1,0 +1,39 @@
+<svg viewBox="0 0 370 315" xmlns="http://www.w3.org/2000/svg" role="img" font-family="system-ui,sans-serif" fill="#193734"><title>FrontierMemory，每个点为一种模型与 Harness 的组合，位置为原图近似值</title>
+<text x="15" y="26" font-weight="650" font-size="17">FrontierMemory</text><text x="15" y="50" font-size="13" fill="#48635e">新任务 Pass Rate ↑</text>
+<path d="M50 256.0H342" stroke="#cfdbd6"/>
+<text x="42" y="260.0" font-size="12" text-anchor="end">0%</text>
+<path d="M50 208.5H342" stroke="#cfdbd6"/>
+<text x="42" y="212.5" font-size="12" text-anchor="end">20%</text>
+<path d="M50 161.0H342" stroke="#cfdbd6"/>
+<text x="42" y="165.0" font-size="12" text-anchor="end">40%</text>
+<path d="M50 113.5H342" stroke="#cfdbd6"/>
+<text x="42" y="117.5" font-size="12" text-anchor="end">60%</text>
+<path d="M50 66.0H342" stroke="#cfdbd6"/>
+<text x="42" y="70.0" font-size="12" text-anchor="end">80%</text>
+<text x="50.0" y="279" font-size="12" text-anchor="middle">$0</text>
+<text x="117.38461538461539" y="279" font-size="12" text-anchor="middle">$150</text>
+<text x="184.76923076923077" y="279" font-size="12" text-anchor="middle">$300</text>
+<text x="252.15384615384616" y="279" font-size="12" text-anchor="middle">$450</text>
+<text x="319.53846153846155" y="279" font-size="12" text-anchor="middle">$600</text>
+<path d="M50 66V256H342" fill="none" stroke="#70817a"/>
+<text x="195" y="303" font-size="13" text-anchor="middle">Cost per dream</text>
+<polyline points="64.38,118.73 79.20,97.59" fill="none" stroke="#769189" stroke-dasharray="4 3" stroke-width="1.5"/>
+<g transform="translate(93.13 108.27)" fill="#b84b22" stroke="#fffdf8" stroke-width="1"><title>Claude Opus 5.5 · Message Board</title>
+<circle r="5.9"/></g>
+<g transform="translate(76.50 123.95)" fill="#b84b22" stroke="#fffdf8" stroke-width="1"><title>GPT-6.3 Astra · Message Board</title>
+<rect x="-5.7" y="-5.7" width="11.4" height="11.4"/></g>
+<g transform="translate(64.38 118.73)" fill="#b84b22" stroke="#fffdf8" stroke-width="1"><title>Gemini 4 Neon · Message Board</title>
+<path d="M0 -7 7 5H-7Z"/></g>
+<g transform="translate(321.34 155.77)" fill="#656967" stroke="#fffdf8" stroke-width="1"><title>Claude Opus 5.5 · Metaharness</title>
+<circle r="5.9"/></g>
+<g transform="translate(184.77 192.59)" fill="#656967" stroke="#fffdf8" stroke-width="1"><title>GPT-6.3 Astra · Metaharness</title>
+<rect x="-5.7" y="-5.7" width="11.4" height="11.4"/></g>
+<g transform="translate(129.51 208.50)" fill="#656967" stroke="#fffdf8" stroke-width="1"><title>Gemini 4 Neon · Metaharness</title>
+<path d="M0 -7 7 5H-7Z"/></g>
+<g transform="translate(131.76 113.50)" fill="#2757aa" stroke="#fffdf8" stroke-width="1"><title>Claude Opus 5.5 · Dynamic Workflows</title>
+<circle r="5.9"/></g>
+<g transform="translate(76.06 182.14)" fill="#2757aa" stroke="#fffdf8" stroke-width="1"><title>GPT-6.3 Astra · Dynamic Workflows</title>
+<rect x="-5.7" y="-5.7" width="11.4" height="11.4"/></g>
+<g transform="translate(79.20 97.59)" fill="#2757aa" stroke="#fffdf8" stroke-width="1"><title>Gemini 4 Neon · Dynamic Workflows</title>
+<path d="M0 -7 7 5H-7Z"/></g>
+</svg>

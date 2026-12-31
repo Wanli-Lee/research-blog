@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" font-family="system-ui,PingFang SC,sans-serif" text-anchor="middle" fill="#1a3c37">
+<title>Metaharness 中主 Agent 负责转发</title>
+<defs>
+<marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerHeight="6" markerWidth="6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#187460"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerHeight="6" markerWidth="6" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#ac4b26"/></marker>
+</defs>
+<rect x="176.0" y="14" width="208" height="46" rx="7" fill="#175849" stroke="#175849" stroke-width="1.6"/>
+<text x="280" y="43" font-size="19" fill="#fffef7" font-weight="550">Orchestrator</text>
+<rect x="14.0" y="176" width="158" height="46" rx="7" fill="#e5f0e8" stroke="#49937e" stroke-width="1.6"/>
+<text x="93" y="205" font-size="19" fill="#145747" font-weight="550">Attention</text>
+<text x="93" y="254" font-size="18" fill="#144b42" font-weight="550">Context A</text>
+<rect x="201.0" y="176" width="158" height="46" rx="7" fill="#e5f0e8" stroke="#49937e" stroke-width="1.6"/>
+<text x="280" y="205" font-size="19" fill="#145747" font-weight="550">MoE</text>
+<text x="280" y="254" font-size="18" fill="#144b42" font-weight="550">Context B</text>
+<rect x="388.0" y="176" width="158" height="46" rx="7" fill="#e5f0e8" stroke="#49937e" stroke-width="1.6"/>
+<text x="467" y="205" font-size="19" fill="#145747" font-weight="550">KV Cache</text>
+<text x="467" y="254" font-size="18" fill="#144b42" font-weight="550">Context C</text>
+<path d="M93 173V106H205V64" fill="none" stroke="#ac4b26" stroke-width="2.25"  marker-end="url(#r)"/>
+<path d="M280 64V173" fill="none" stroke="#ac4b26" stroke-width="2.25"  marker-end="url(#r)"/>
+<path d="M355 64V106H467V173" fill="none" stroke="#187460" stroke-width="2.25" marker-start="url(#t)" marker-end="url(#t)"/>
+<text x="120" y="90" font-size="18" fill="#a24522" font-weight="550">① 报告</text>
+<text x="336" y="149" font-size="18" fill="#a24522" font-weight="550">② 转发</text>
+<text x="280" y="306" font-size="20" fill="#a24522" font-weight="550">Worker → Orchestrator → Worker</text>
+</svg>
